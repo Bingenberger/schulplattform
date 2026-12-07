@@ -1,0 +1,12 @@
+{
+  "app": "fahrradausbildung",
+  "artifacts": [],
+  "images": {
+    "fahrradausbildung": "ghcr.io/bingenberger/fahrradausbildung:0.2.1@sha256:bb231e6a1570213ea1d82b71c89a632cdaa887450688d262b1862234b49114f9"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

@@ -1,0 +1,22 @@
+VM-Abnahme Update 0.3.7 -> 0.3.8 (7. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+Apps: abgen, bildergalerie, fahrradausbildung. Host-Code 17ebdfb + Bundle 0.3.7, danach aktueller Host-Code + Bundle 0.3.8.
+App-Tests abgen 1702ce9 (ccdbc08 = nur Versionsnummern): Lint ok, Pakete 783, Server gegen PostgreSQL 116/116,
+Web 350/352 (bekannte Umgebungsartefakte); Plattform 239 bestanden.
+
+$ ./install.sh apply --bundle 0.3.7 ...                                 -> completed
+Bestand unter abgen 0.2.0: Anmeldung 200, Arbeitsblatt 201, gelistet, PDF 200 (%PDF-, 21877 Bytes), /api/health version 0.1.0
+$ ./install.sh plan --bundle 0.3.8 ...                                  -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.8 ... --reconfigure                   -> completed (Release 0.3.8)
+  abgen 0.3.1 / abgen-pdf 0.3.1 (Revision ccdbc08), alle healthy; sp-abgen-postgres-1 nicht neu gestartet
+  drizzle-Migrationen 8 (0000-0007), Tabelle public.folders vorhanden
+Nach dem Update (gleiches Konto, gleiches Arbeitsblatt):
+  Anmeldung 200, Arbeitsblatt 200 und gelistet, PDF 200 (%PDF-, 21877 Bytes), /api/health version 0.3.1, database ok, pdf ok
+  Ordner anlegen 201, Arbeitsblatt in Ordner 200, Ordnerliste enthält es; Schulordner (Admin) 201
+  bildergalerie CORS *, rad /health/ready 200 (unverändert)
+$ ./install.sh app-reset abgen  (über script(1) mit Terminal)
+  Enter -> Kontoliste, "Nichts geändert."
+  E-Mail (Großschreibung) -> Einmal-Passwort im Terminal (hier verdeckt), Sitzungen beendet; altes Passwort danach abgewiesen
+  ohne Terminal -> exit 1
+$ ./install.sh backup --app abgen                                       -> ok, offsite ok, healthy
+$ ./install.sh restore-probe abgen                                      -> ok
+Nicht geprüft: echter Server, Oberfläche im Browser.

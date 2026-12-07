@@ -1,0 +1,12 @@
+{
+  "app": "bildergalerie",
+  "artifacts": [],
+  "images": {
+    "bildergalerie": "ghcr.io/bingenberger/bildergalerie:0.1.2@sha256:9166ed51908e180eb5d07e43ce149d29f2eb61d1779d16e33fcb420e664f02bc"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}
