@@ -174,3 +174,19 @@ der Image-Build ab (die CI baut kein Image). Getesteter Stand und Tag `v0.2.0`: 
   Dateien unter Node 26 auf dem vollständigen Checkout 12/12 bestanden.
 - Patch `patches/abgen/changes.patch`: `git format-patch 50db999..6359b80`, per `git am --3way` auf der
   Basis angewendet = Baum von `6359b80`.
+
+## abgen 0.3.1 (Release 0.3.8, Dezember 2026)
+
+Tag `v0.3.1` = `ccdbc08`: **Ordner** für eigene Arbeitsblätter und die Schulbibliothek (0.3.0) plus
+korrigierte Versionsnummern (0.3.1; der Tag `v0.3.0` saß vor dem Nachziehen der Nummern, sein Image
+meldet unter `/api/health` noch 0.1.0 und wird nicht verwendet). Gegenüber dem getesteten `1702ce9`
+ändert `ccdbc08` nur Versionsnummern und CHANGELOG.
+
+- Neue Migration `0007_ordner.sql`, rein additiv (Tabelle `folders`, Spalten `documents.folder_id`
+  und `school_folder_id`, Fremdschlüssel mit `ON DELETE set null`). Läuft im bestehenden
+  Migrationsschritt; an der Plattform ändert sich nichts außer Image, Patch und Bundle.
+- Prüfungen aus sauberem `git archive 1702ce9`: Image-Build runtime/pdf/tests, Lint ok, Pakete 783
+  bestanden, Server gegen PostgreSQL 16 (`TEST_DATABASE_URL`) 116/116 inkl. Ordner-Vertragstests,
+  Web 350/352 (dieselben drei Umgebungsartefakte wie bei 0.2.0).
+- Patch `patches/abgen/changes.patch`: `git format-patch 50db999..ccdbc08`, per `git am --3way` auf
+  der Basis angewendet = Baum von `ccdbc08`.
