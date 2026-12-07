@@ -899,3 +899,48 @@ def test_nextcloud_files_command(tmp_path, monkeypatch):
     answers[:] = [""]
     assert appsetup.set_nextcloud_files(platform) is False
     assert not any(key.startswith("SW_NEXTCLOUD") for key in _wissen_env(layout))
+
+
+def test_app_reset_runs_the_shipped_script_in_the_running_app_with_the_typed_email(tmp_path, monkeypatch):
+    import io
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from schulplattform import appsetup
+    from schulplattform.state import StateError
+    calls = []
+    layout, stack, domains = render(tmp_path, sample())
+    stack.compose = lambda *argv, **kw: calls.append((argv, kw))
+    platform = SimpleNamespace(stack=stack, layout=layout, current_domains=lambda: domains)
+    typed = []
+    class Tty(io.StringIO):
+        def write(self, text):                                      # prompt goes to the screen, not the input
+            return len(text)
+    monkeypatch.setattr(appsetup, "open_tty", lambda: nullcontext(Tty(typed.pop(0))))
+    assert "abgen" in stack.apps
+    typed[:] = ["  Lehrerin@Schule.example \n"]
+    appsetup.reset_app(platform, "abgen")
+    (argv, kw), = calls
+    script = (appsetup.RESET_DIR / "abgen.mjs").read_text()
+    assert argv == ("abgen", "exec", "app", "node", "--input-type=module", "-e", script, "--", "lehrerin@schule.example")
+    assert kw == {"tty": True, "capture": False}
+    assert "/dev/tty" in script and "setPassword" in script and "deleteSessionsForUser" in script
+    calls.clear(); typed[:] = ["\n"]
+    appsetup.reset_app(platform, "abgen")                         # empty: list accounts only
+    assert calls[0][0][-1] == "--"
+    calls.clear(); typed[:] = ["kein-mail; rm -rf /\n"]
+    with pytest.raises(StateError, match="Ungültige"):
+        appsetup.reset_app(platform, "abgen")
+    with pytest.raises(StateError, match="kein app-reset"):
+        appsetup.reset_app(platform, "schulwissen")
+    assert not calls
+    stack.apps = tuple(a for a in stack.apps if a != "abgen")
+    with pytest.raises(StateError, match="not installed"):
+        appsetup.reset_app(platform, "abgen")
+
+
+def test_every_app_reset_script_exists():
+    from schulplattform import appsetup
+    from schulplattform.catalogue import APPS
+    for app in APPS.values():
+        if app.reset:
+            assert (appsetup.RESET_DIR / app.reset[1]).is_file(), app.id

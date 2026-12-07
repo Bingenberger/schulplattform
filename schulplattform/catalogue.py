@@ -94,6 +94,9 @@ class App:
     # Documented local first access, console only. ("run"|"exec", argv with {name}/{email}/{display})
     # or ("host-hash", (hash-file[, name-file]), env-name-for-username) for Werkzeug hash projections.
     setup: tuple = ()
+    # Console password reset for a forgotten personal account: script in schulplattform/app_resets/,
+    # run with "compose exec app <interpreter> -e <script> -- <email>"; empty email only lists accounts.
+    reset: tuple = ()             # (interpreter argv, script file name)
     drain: str = ""               # "" | "quiz" | "worksheet"
     # Operator-provided host directories (runtime-relative), created empty and mounted read-only.
     host_dirs: tuple = ()
@@ -423,6 +426,7 @@ secrets:
         checks=(Check("GET", "/api/auth/me", 401),
                 Check("POST", "/_platform/prepare-stop", 404, (("X-Abgen-Request", "1"),))),
         setup=("exec", ("node", "apps/server/dist/setup.js", "{email}", "{display}")),
+        reset=(("node", "--input-type=module"), "abgen.mjs"),
         drain="worksheet",
         override="""services:
   app:

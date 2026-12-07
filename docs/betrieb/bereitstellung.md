@@ -64,10 +64,20 @@ Ein zweiter Aufruf ändert nichts. Ein abgebrochener Aufruf setzt beim letzten n
 ```sh
 ./install.sh admin-setup              # persönlicher Plattform-Admin, Passwort + TOTP
 ./install.sh app-setup schulwissen    # Erstzugang je App, nur bei Bedarf
+./install.sh app-reset abgen          # Passwort vergessen: Einmal-Passwort für ein Konto (siehe unten)
 ./install.sh reconcile                # nachgezogene DNS-Einträge aktivieren (läuft auch stündlich per Timer)
 ./install.sh domain-change APP HOST  # Hostname einer installierten App wechseln (configure allein ändert ihn nicht)
 ./install.sh status
 ```
+
+**Passwort vergessen (`app-reset`).** `app-setup` legt nur den allerersten Zugang an und ändert
+bestehende Konten nie. Gibt es niemanden mehr mit Admin-Rechten, der das Passwort in der App
+zurücksetzen könnte, hilft `./install.sh app-reset APP` (bisher für **abgen**). Der Befehl fragt
+nach der E-Mail-Adresse des Kontos; leer oder unbekannt listet er nur die Konten und ändert
+nichts. Sonst setzt er ein Einmal-Passwort, das nur im Terminal erscheint, beendet alle Sitzungen
+des Kontos und lässt beim nächsten Anmelden ein neues Passwort wählen – wie der Knopf
+„Passwort zurücksetzen“ in der abgen-Verwaltung. Ohne Terminal (z. B. per Skript) bricht er ab,
+ohne etwas zu ändern. Die App muss laufen.
 
 Sobald mindestens ein Hostname unter **Staging** `aktiv` ist (damit sind Port 80/443 und DNS-Weg bewiesen):
 1. Mit `./install.sh configure` die ACME-Umgebung auf `production` stellen (oder in `/etc/schulplattform/platform.toml` `acme_environment = "production"` setzen und mit `./install.sh configure --check` prüfen).

@@ -90,6 +90,7 @@ Das Release fixiert jedes Image über Version **und** Digest. Ein verändertes B
 ./install.sh apply --bundle releases/0.3.7 --trusted-key release-keys/schulplattform-release.pub
 ./install.sh admin-setup    # persönlicher Plattform-Admin mit TOTP
 ./install.sh app-setup APP  # Erstzugang je App, bei Bedarf
+./install.sh app-reset APP  # Passwort vergessen: Einmal-Passwort im Terminal (bisher: abgen)
 ```
 
 Beginnen Sie mit `acme_environment = "staging"` und stellen Sie auf `production` um, wenn alle Hostnamen aktiv sind.

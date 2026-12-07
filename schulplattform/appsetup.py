@@ -8,6 +8,7 @@ import getpass
 import json
 import os
 import re
+from pathlib import Path
 
 from .catalogue import APPS
 from .state import StateError
@@ -76,6 +77,28 @@ def setup_app(platform, app_id):
         platform.stack.compose(app_id, "exec", "app", *argv, tty=True, capture=False)
     else:
         raise StateError("Unknown setup kind")
+
+
+RESET_DIR = Path(__file__).with_name("app_resets")
+
+
+def reset_app(platform, app_id):
+    """One-time password for a forgotten personal account; shown only on the terminal."""
+    if app_id not in APPS or not APPS[app_id].reset:
+        resettable = ", ".join(sorted(a for a, app in APPS.items() if app.reset))
+        raise StateError(f"Für {app_id} gibt es kein app-reset (verfügbar: {resettable})")
+    if app_id not in platform.stack.apps:
+        raise StateError("App is not installed")
+    interpreter, script = APPS[app_id].reset
+    code = (RESET_DIR / script).read_text()
+    with open_tty() as tty:
+        tty.write("E-Mail-Adresse des Kontos (leer = nur Konten auflisten): ")
+        tty.flush()
+        email = tty.readline().strip()
+    if email and not re.fullmatch(PATTERNS["email"][0], email.lower()):
+        raise StateError("Ungültige E-Mail-Adresse; nichts geändert")
+    argv = [*interpreter, "-e", code, "--", *([email.lower()] if email else [])]
+    platform.stack.compose(app_id, "exec", "app", *argv, tty=True, capture=False)
 
 
 YOUTUBE_KEY = "tafel-youtube-key"
