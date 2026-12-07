@@ -1,0 +1,23 @@
+VM-Abnahme Update 0.3.6 -> 0.3.7 (7. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+Apps: abgen, bildergalerie, fahrradausbildung. Host-Code 9d610e1 + Bundle 0.3.6, danach neuer Host-Code + Bundle 0.3.7.
+App-Tests: abgen 6359b80 Lint ok, Pakete/Server 859 bestanden, Web 332/334 im Image (Rest unter Node 26 bestanden);
+bildergalerie 6cdb802 32 bestanden; fahrradausbildung 7dc7c1e 778 bestanden, 4 übersprungen; Plattform 237 bestanden.
+
+$ ./install.sh apply --bundle 0.3.6 ...                                 -> completed, alle drei aktiv
+Bestand unter abgen 0.1.0 (scripts/abgen_fixture.py SEED + exampleDocument über die API):
+  Anmeldung 200, Arbeitsblatt angelegt 201, gelistet, PDF 200 (%PDF-, 27666 Bytes)
+  Galeriesuche 404 (gab es in 0.1.0 nicht); bildergalerie 0.1.1 ohne CORS-Header
+$ ./install.sh plan --bundle 0.3.7 ...                                  -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.7 ... --reconfigure                   -> completed (Release 0.3.7)
+  abgen 0.2.0 / abgen-pdf 0.2.0 / bildergalerie 0.1.2 / fahrradausbildung 0.2.1, alle healthy
+  sp-abgen-postgres-1 StartedAt unverändert (keine neue DB-Migration)
+  abgen-Web: GALLERY_ORIGIN https://bilder.schule.test, GALLERY_TOKEN_FILE /run/secrets/gallery-token; PDF-Dienst ohne Token
+Nach dem Update (gleiches Konto, gleiches Arbeitsblatt):
+  Anmeldung 200, Arbeitsblatt 200 und gelistet, PDF 200 (%PDF-, 21877 Bytes)
+  bildergalerie /api/v1/images mit Origin: null -> 200, Access-Control-Allow-Origin: *; /license ohne CORS-Header
+  rad.schule.test /health/ready 200
+  abgen-Galeriesuche 502: Container trauen der Test-CA nicht (wie Tafel/Grundschulbuch in früheren VM-Läufen);
+  mit NODE_EXTRA_CA_CERTS=Test-CA erreicht der abgen-Container die Galerie-API mit Token: 200
+$ ./install.sh backup --app abgen                                       -> ok, offsite ok, healthy
+$ ./install.sh restore-probe abgen                                      -> ok
+Nicht geprüft: echter Server, Oberfläche im Browser, Streckenplan-PDF ohne Kartenbilder in der VM.

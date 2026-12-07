@@ -1,0 +1,31 @@
+{
+  "app": "bildergalerie",
+  "artifacts": [],
+  "images": {
+    "bildergalerie": "ghcr.io/bingenberger/bildergalerie:0.1.2@sha256:9166ed51908e180eb5d07e43ce149d29f2eb61d1779d16e33fcb420e664f02bc"
+  },
+  "inspection": {
+    "bildergalerie": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "6cdb802f33c82b19bc1fc93904868d53df4bd3c9",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/bildergalerie",
+        "org.opencontainers.image.version": "0.1.2"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "6cdb802f33c82b19bc1fc93904868d53df4bd3c9",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "6cdb802f33c82b19bc1fc93904868d53df4bd3c9"
+}

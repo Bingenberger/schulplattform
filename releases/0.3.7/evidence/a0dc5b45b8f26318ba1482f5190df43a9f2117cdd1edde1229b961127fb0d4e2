@@ -1,0 +1,12 @@
+{
+  "app": "bildergalerie",
+  "artifacts": [],
+  "item": "restore",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "6cdb802f33c82b19bc1fc93904868d53df4bd3c9",
+  "schemaVersion": 1,
+  "status": "open",
+  "summary": "No restore evidence recorded for bildergalerie.",
+  "testedCommit": "6cdb802f33c82b19bc1fc93904868d53df4bd3c9"
+}
