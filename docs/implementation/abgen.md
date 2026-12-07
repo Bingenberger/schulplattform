@@ -154,3 +154,23 @@ Pillow/pyzbar. Der Browser läuft im festgelegten abgen-Playwright-Image.
 
 Zehn-App-Integration im Plattformrepository: `fa9f648f4e08f14ecacf693085fe882786a8b39d`.
 [Geprüfter Commitbeleg](evidence/abgen-ten-app-work-package-commit.log).
+
+## abgen 0.2.0 (Release 0.3.7, Dezember 2026)
+
+Stand `origin/main` 3465beb (222 Commits seit v0.1.0: HTML-Fassung ohne Server, Schulgalerie,
+KI-Anleitung, Selbsteinschätzung, Silbenbögen, Schrift Avela Buch, Öffnen per Link u. a.) plus
+`6359b80` **Docker-Build: KI-Anleitung ins Image übernehmen**. Die Web-Oberfläche bindet
+`docs/ki-anleitung.md` ein, `.dockerignore` und die Builder-Stage ließen `docs/` aus, deshalb brach
+der Image-Build ab (die CI baut kein Image). Getesteter Stand und Tag `v0.2.0`: `6359b80`.
+
+- Keine neue Datenbank-Migration (`apps/server/drizzle` unverändert, 0000–0006); Dokumentmodell-
+  Migrationen laufen beim Laden. Der Drain beim Stoppen (`/_platform/prepare-stop`) ist unverändert.
+- Neu: Bildsuche in der Schulgalerie (`GALLERY_ORIGIN`, `GALLERY_TOKEN_FILE`). Die Plattform setzt
+  beides wie bei Tafel und Grundschulbuch (`gallery_origin` in `[apps.abgen]`); das Token bekommt nur
+  der Web-Dienst, nie der PDF-Dienst und nie eine fremde Galerie.
+- Prüfungen aus sauberem `git archive 6359b80`: Image-Build runtime/pdf/tests, Typecheck (im Build),
+  Lint ok, Paket- und Server-Tests 859 bestanden (model 109, images 15, text 76, generators 235,
+  render 336, server 88); Web 332 von 334 im Image (Node 22, ohne `docs/`), die drei betroffenen
+  Dateien unter Node 26 auf dem vollständigen Checkout 12/12 bestanden.
+- Patch `patches/abgen/changes.patch`: `git format-patch 50db999..6359b80`, per `git am --3way` auf der
+  Basis angewendet = Baum von `6359b80`.

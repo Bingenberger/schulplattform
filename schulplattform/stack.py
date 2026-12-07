@@ -290,7 +290,7 @@ class Stack:
             "runtime": str(self.layout.runtime),
             "postgres16": catalogue.INFRASTRUCTURE["postgres16"],
             "postgres18": catalogue.INFRASTRUCTURE["postgres18"],
-            # Optional features of grundschultafel and grundschulbuch (gallery, YouTube search, dictionary).
+            # Optional features of grundschultafel, grundschulbuch and abgen (gallery, YouTube search, dictionary).
             "gallery_origin": json.dumps(self.gallery_origin(app_id)),
             "gallery_token_file": json.dumps("/run/secrets/gallery-token" if self.own_gallery(app_id) else ""),
             # bildergalerie: publicly searchable unless switched off in platform.toml

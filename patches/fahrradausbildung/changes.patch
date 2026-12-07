@@ -1,7 +1,7 @@
 From 8d1e4991a73967917def574ee75f321e181feb3b Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 3 Nov 2026 09:14:17 +0100
-Subject: [PATCH 1/6] Add explicit PostgreSQL migration, shared worker limits
+Subject: [PATCH 1/7] Add explicit PostgreSQL migration, shared worker limits
  and standalone isolation
 
 ---
@@ -1346,7 +1346,7 @@ index 0000000..cee6ad5
 From dc699c4ad8218b8928083111e511723caf279faf Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 3 Nov 2026 09:29:35 +0100
-Subject: [PATCH 2/6] Add explicit PostgreSQL migration, shared worker limits
+Subject: [PATCH 2/7] Add explicit PostgreSQL migration, shared worker limits
  and standalone isolation
 
 ---
@@ -1426,7 +1426,7 @@ index 07b7251..02c5d6d 100644
 From 4e007ffd20e5236cf82b7d4a9f72f873fa1ae2fe Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 3 Nov 2026 11:12:59 +0100
-Subject: [PATCH 3/6] Add explicit PostgreSQL migration, shared worker limits
+Subject: [PATCH 3/7] Add explicit PostgreSQL migration, shared worker limits
  and standalone isolation
 
 ---
@@ -1464,7 +1464,7 @@ index 89ae578..d79a55c 100644
 From 92b6e590cab5f88087d1a4521e4a53fa90f272cd Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 08:19:22 +0100
-Subject: [PATCH 4/6] Publish versioned amd64 release images to GHCR on version
+Subject: [PATCH 4/7] Publish versioned amd64 release images to GHCR on version
  tags
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -1542,7 +1542,7 @@ index 0000000..836a712
 From 19c91fa7e1f3addf79d61525dc1534a673ca49bb Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 12:17:55 +0100
-Subject: [PATCH 5/6] README: Installation im Rahmen der Schulplattform und
+Subject: [PATCH 5/7] README: Installation im Rahmen der Schulplattform und
  Standalone; veraltete Angaben korrigiert
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -1611,7 +1611,7 @@ index 5bc8f03..433be0f 100644
 From 5b44977b20d5b2a6230755ac0594a89a97dde026 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Sat, 7 Nov 2026 18:56:35 +0100
-Subject: [PATCH 6/6] Optionale PIN-Abfrage vor der Posten-App
+Subject: [PATCH 6/7] Optionale PIN-Abfrage vor der Posten-App
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -2430,6 +2430,74 @@ index 98420cb..ede215b 100644
  # --------------------------------------------------------------------------- Systemadmin
  
  
+-- 
+2.43.0
+
+
+From 7dc7c1e05350f19e0f1041f42a6037e6ec5e2c17 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Tue, 10 Nov 2026 14:00:47 +0100
+Subject: [PATCH 7/7] Streckenplan: abgeschaltete Kartenbilder klar benennen
+
+Ist FP_KARTEN_KACHELN leer, meldete der Streckenplan "Die Kartenbilder
+konnten nicht geladen werden", obwohl gar nichts geladen wurde. Jetzt
+steht dort, dass die Kartenbilder auf dem Server abgeschaltet sind.
+PLATFORM.md verweist auf den Schalter karten = true der Schulplattform.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ PLATFORM.md                        | 3 ++-
+ app/pdf.py                         | 1 +
+ app/vorlagen/pdf/streckenplan.html | 5 ++++-
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/PLATFORM.md b/PLATFORM.md
+index 7e2f76d..abbd38f 100644
+--- a/PLATFORM.md
++++ b/PLATFORM.md
+@@ -96,7 +96,8 @@ alle Postengeräte online synchronisieren, lokalen Stand prüfen, erst dann umst
+ und Geräte neu einrichten. Nicht synchronisierte Browserdaten sind kein Serverbackup.
+ Offline-Sperren können erst beim Wiederverbinden wirken.
+ 
+-Serverseitige Kartenkacheln sind im Compose standardmäßig deaktiviert; bei Ausfall
++Serverseitige Kartenkacheln sind im Compose standardmäßig deaktiviert (in der Schulplattform:
++`karten = true` unter `[apps.fahrradausbildung]` schaltet sie ein); bei Ausfall
+ bleiben PDF/Kernbetrieb verfügbar. Die interaktive Kartenseite kann weiterhin die
+ vorhandenen externen Karten-, Routing- und Suchanbieter ansprechen. Deren
+ Nutzungsbedingungen, Attribution und datenschutzrechtliche Freigabe bleiben
+diff --git a/app/pdf.py b/app/pdf.py
+index ec025e3..ef7332e 100644
+--- a/app/pdf.py
++++ b/app/pdf.py
+@@ -210,4 +210,5 @@ def streckenplan_pdf(strecke: Strecke, schule_name: str) -> bytes:
+         verortet=len(verortet),
+         blaetter=blaetter,
+         zoom_posten=ZOOM_POSTEN,
++        karten_aus=not einstellungen().karten_kacheln,
+     )
+diff --git a/app/vorlagen/pdf/streckenplan.html b/app/vorlagen/pdf/streckenplan.html
+index a8e2b6f..efb8a3f 100644
+--- a/app/vorlagen/pdf/streckenplan.html
++++ b/app/vorlagen/pdf/streckenplan.html
+@@ -28,7 +28,8 @@
+     </figure>
+   {% else %}
+     <p class="ohne-karte">Keine Übersichtskarte: {% if blaetter and not verortet and not laenge_m %}Für diese Strecke ist
+-      noch kein Verlauf eingezeichnet und kein Posten verortet.{% else %}Die Kartenbilder konnten nicht geladen
++      noch kein Verlauf eingezeichnet und kein Posten verortet.{% elif karten_aus %}Kartenbilder sind auf diesem
++      Server abgeschaltet (Einstellung FP_KARTEN_KACHELN ist leer).{% else %}Die Kartenbilder konnten nicht geladen
+       werden.{% endif %}</p>
+   {% endif %}
+ 
+@@ -64,6 +65,8 @@
+   {% elif b.posten.lat is none %}
+     <p class="ohne-karte">Dieser Posten hat noch keinen Standort auf der Karte.
+       Nachtragen unter „Strecken → {{ strecke.name }} → Auf der Karte planen".</p>
++  {% elif karten_aus %}
++    <p class="ohne-karte">Kartenbilder sind auf diesem Server abgeschaltet (Einstellung FP_KARTEN_KACHELN ist leer).</p>
+   {% else %}
+     <p class="ohne-karte">Die Kartenbilder konnten nicht geladen werden.</p>
+   {% endif %}
 -- 
 2.43.0
 

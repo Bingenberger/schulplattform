@@ -514,6 +514,25 @@ def test_grundschulbuch_never_sends_the_token_to_a_foreign_gallery(tmp_path):
     assert env["GALLERY_ORIGIN"] == "" and env["GALLERY_TOKEN_FILE"] == ""
 
 
+def test_abgen_uses_the_own_gallery_with_token_and_never_sends_it_elsewhere(tmp_path):
+    layout, _, _ = render(tmp_path, sample())
+    app = yaml.load((layout.generated / "abgen.yml").read_text(), Loader=_TagLoader)["services"]["app"]
+    assert app["environment"]["GALLERY_ORIGIN"] == "https://bildergalerie.schule.example"
+    assert app["environment"]["GALLERY_TOKEN_FILE"] == "/run/secrets/gallery-token"
+    assert f"{layout.runtime / 'gallery-api-token'}:/run/secrets/gallery-token:ro" in app["volumes"]
+    data = sample(**{"apps.abgen.gallery_origin": "https://pix.example.org"})
+    cfg.validate(data)
+    layout, _, _ = render(tmp_path / "external", data)
+    env = yaml.load((layout.generated / "abgen.yml").read_text(), Loader=_TagLoader)["services"]["app"]["environment"]
+    assert env["GALLERY_ORIGIN"] == "https://pix.example.org" and env["GALLERY_TOKEN_FILE"] == ""
+    layout, _, _ = render(tmp_path / "off", sample(**{"apps.bildergalerie.enabled": False}))
+    env = yaml.load((layout.generated / "abgen.yml").read_text(), Loader=_TagLoader)["services"]["app"]["environment"]
+    assert env["GALLERY_ORIGIN"] == "" and env["GALLERY_TOKEN_FILE"] == ""
+    # The pdf service never gets the token.
+    pdf = yaml.load((layout.generated / "abgen.yml").read_text(), Loader=_TagLoader)["services"]["pdf"]
+    assert "GALLERY_TOKEN_FILE" not in pdf.get("environment", {}) and "volumes" not in pdf
+
+
 def test_gallery_origin_survives_toml_roundtrip(tmp_path):
     data = sample(**{"apps.grundschultafel.gallery_origin": "https://pix.example.org"})
     path = tmp_path / "platform.toml"
@@ -601,6 +620,8 @@ def test_wizard_asks_for_the_woerterbuch(tmp_path, stored, typed, expected):
         answers += ["", ""]
         if app == "bildergalerie":
             answers += [""]                         # publicly searchable?
+        if app == "abgen":
+            answers += [""]                         # gallery
         if app in ("grundschultafel", "grundschulbuch"):
             answers += ["", typed if app == "grundschultafel" else ""]
     answers += [""] * 12
@@ -804,6 +825,8 @@ def test_wizard_keeps_hand_written_karten(tmp_path):
     for app in APP_IDS:
         answers += ["", ""]
         if app == "bildergalerie":
+            answers += [""]
+        if app == "abgen":
             answers += [""]
         if app in ("grundschultafel", "grundschulbuch"):
             answers += ["", ""]

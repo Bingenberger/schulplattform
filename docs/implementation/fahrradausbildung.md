@@ -160,3 +160,10 @@ Plattform-Quellpaket: 85585f7; [Commit-Rohbeleg](evidence/fahrrad-work-package-c
 | VM-Update 0.3.1 → 0.3.2 mit Bestand (`evidence/fahrradausbildung-vm-0.3.2.log`) | 0008 → 0009, alle Zeilen unverändert, PIN setzen/abweisen/entfernen, Mandantentrennung |
 
 Nicht geprüft: PIN-Abfrage auf einem echten iPad, Abnahme auf dem echten Server.
+
+## fahrradausbildung 0.2.1 (Release 0.3.7, Dezember 2026)
+
+Commit `7dc7c1e` (Tag `v0.2.1`): Ist `FP_KARTEN_KACHELN` leer (Plattform ohne `karten = true`), sagt
+der Streckenplan jetzt, dass Kartenbilder auf dem Server abgeschaltet sind, statt „konnten nicht
+geladen werden“. Keine Migration (Schema bleibt 0009). App-Tests im `browser-tests`-Image gegen
+PostgreSQL 16: 778 bestanden, 4 übersprungen.

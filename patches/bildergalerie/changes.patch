@@ -1,7 +1,7 @@
 From 4b1fe55a259a2e0f0dd00c49839937fe8dfe02fc Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Sat, 7 Nov 2026 14:51:46 +0100
-Subject: [PATCH] Plattform-Version: Container-Vertrag, JSON-API v1, kein
+Subject: [PATCH 1/3] Plattform-Version: Container-Vertrag, JSON-API v1, kein
  Standardkonto
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -7462,6 +7462,195 @@ index 0a01719..0000000
 -
 -except Exception as e:
 -    print(f"Error: {e}")
+-- 
+2.43.0
+
+
+From 3acd4a0388bc257e3ea662920b749935649c544e Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sat, 7 Nov 2026 15:09:51 +0100
+Subject: [PATCH 2/3] Publish versioned amd64 release images to GHCR on version
+ tags
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/release-image.yml | 61 +++++++++++++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+ create mode 100644 .github/workflows/release-image.yml
+
+diff --git a/.github/workflows/release-image.yml b/.github/workflows/release-image.yml
+new file mode 100644
+index 0000000..b26c3a4
+--- /dev/null
++++ b/.github/workflows/release-image.yml
+@@ -0,0 +1,61 @@
++# Managed by the Schulplattform repository (templates/release/app-release-workflow.yml).
++# Builds the amd64 release image(s) of a version tag and publishes them to GHCR
++# with SBOM and provenance attestations. Uses only the runner's Docker CLI; no
++# third-party actions. The standalone docker-compose.yml is unaffected.
++name: Release image
++
++on:
++  push:
++    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
++
++permissions:
++  contents: read
++  packages: write
++
++concurrency:
++  group: release-${{ github.ref }}
++  cancel-in-progress: false
++
++jobs:
++  image:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 90
++    steps:
++      - name: Checkout tagged commit
++        env:
++          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++        run: |
++          set -eu
++          git init -q src
++          # The token makes the fetch work for private repositories as well.
++          auth="$(printf 'x-access-token:%s' "${REPO_TOKEN}" | base64 -w0)"
++          git -C src -c http.extraheader="AUTHORIZATION: basic ${auth}" \
++            fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
++          git -C src checkout -q FETCH_HEAD
++      - name: Build and publish
++        env:
++          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          IMAGES: "bildergalerie=final"
++        run: |
++          set -eu
++          cd src
++          version="${GITHUB_REF_NAME#v}"
++          owner="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
++          printf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
++          docker buildx create --use --name release --driver docker-container >/dev/null
++          : > ../digests.txt
++          for entry in ${IMAGES}; do
++            name="${entry%%=*}"; target="${entry#*=}"
++            set -- --platform linux/amd64 --provenance=mode=max --sbom=true \
++              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
++              --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
++              --label "org.opencontainers.image.version=${version}" \
++              --tag "ghcr.io/${owner}/${name}:${version}" \
++              --metadata-file "../meta-${name}.json" --push
++            if [ "${target}" != "-" ]; then set -- "$@" --target "${target}"; fi
++            docker buildx build "$@" .
++            digest="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["containerimage.digest"])' "../meta-${name}.json")"
++            printf 'ghcr.io/%s/%s:%s@%s\n' "${owner}" "${name}" "${version}" "${digest}" >> ../digests.txt
++          done
++          { echo '### Published images'; echo; echo '```'; cat ../digests.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
++          docker logout ghcr.io
+-- 
+2.43.0
+
+
+From 41bbda5779ceb79d8147fb9c0bcce50bb35b055a Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Mon, 7 Dec 2026 11:56:38 +0100
+Subject: [PATCH 3/3] =?UTF-8?q?CORS=20f=C3=BCr=20=C3=B6ffentliche=20API=20?=
+ =?UTF-8?q?und=20Bilder?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bei öffentlicher Galerie tragen /api/v1/* und /media/* für nicht
+angemeldete Anfragen Access-Control-Allow-Origin: *. So kann die
+HTML-Fassung von abgen direkt aus dem Browser suchen und Bilder
+übernehmen. Ohne Anmeldedaten; private Galerie, angemeldete
+Sitzungen, Oberfläche und Downloads bleiben ohne Freigabe.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ API.md            |  5 ++++-
+ PLATFORM.md       |  1 +
+ app.py            |  5 +++++
+ tests/test_api.py | 27 +++++++++++++++++++++++++++
+ 4 files changed, 37 insertions(+), 1 deletion(-)
+
+diff --git a/API.md b/API.md
+index 585f80e..7275ed3 100644
+--- a/API.md
++++ b/API.md
+@@ -10,7 +10,10 @@ Grundschultafel; Änderungen nur abwärtskompatibel (neue Felder), sonst `/api/v
+   `Authorization: Bearer <token>`; das Token liegt in der Datei aus `GALLERY_API_TOKEN_FILE`.
+   Ohne Token-Datei gibt es dann keinen anonymen Zugriff. Das Token öffnet nur API und Bilder,
+   nicht die Oberfläche.
+-- Kein CORS: Die API ist für Server-zu-Server-Abrufe gedacht (die Tafel holt alles serverseitig ab).
++- CORS: Bei öffentlicher Galerie tragen `/api/v1/*` und `/media/*` für nicht angemeldete Anfragen
++  `Access-Control-Allow-Origin: *`, damit auch Browser-Anwendungen (z. B. die HTML-Fassung von abgen)
++  suchen und Bilder laden können. Ohne Anmeldedaten (`*` schließt Cookies aus); eine private Galerie
++  und angemeldete Sitzungen bekommen keine Freigabe.
+ 
+ ## Endpunkte
+ 
+diff --git a/PLATFORM.md b/PLATFORM.md
+index 4a67c97..23415e8 100644
+--- a/PLATFORM.md
++++ b/PLATFORM.md
+@@ -39,6 +39,7 @@
+ - Nicht freigegebene Bilder sehen nur Angemeldete; die API zeigt sie nie.
+ - Alle Oberflächen-Bibliotheken und Schriften liegen unter `static/vendor` (keine Abrufe fremder Server).
+ - Sicherheitskopfzeilen: CSP ohne fremde Quellen, `frame-ancestors 'none'`, `nosniff`.
++- CORS nur bei öffentlicher Galerie, nur für `/api/v1/*` und `/media/*` und nur anonym (`Access-Control-Allow-Origin: *`, ohne Anmeldedaten).
+ 
+ ## Standalone
+ 
+diff --git a/app.py b/app.py
+index 4bd4cb1..6fa135a 100644
+--- a/app.py
++++ b/app.py
+@@ -67,6 +67,11 @@ def create_app(config_class=Config, overrides=None):
+         response.headers.setdefault("X-Frame-Options", "DENY")
+         response.headers.setdefault("Referrer-Policy", "same-origin")
+         response.headers.setdefault("Content-Security-Policy", CSP)
++        # Öffentliche Galerie: API und Bilder dürfen auch Browser fremder Seiten lesen (z. B. die
++        # HTML-Fassung von abgen). Nur anonym und ohne Anmeldedaten – „*“ schließt Cookies aus.
++        if (app.config["PUBLIC"] and not current_user.is_authenticated
++                and request.path.startswith(("/api/v1/", "/media/"))):
++            response.headers["Access-Control-Allow-Origin"] = "*"
+         if current_user.is_authenticated:
+             response.headers["Cache-Control"] = "no-store"
+             response.headers["Vary"] = "Cookie"
+diff --git a/tests/test_api.py b/tests/test_api.py
+index c4ec25a..e181ee7 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -106,3 +106,30 @@ def test_media_rejects_traversal_and_foreign_files(app, client):
+                  "/media/display/nicht-vorhanden.webp", "/media/display/" + filename.replace(".png", ".svg"),
+                  "/media/display/secret.webp", "/download/..%2F..%2Fdb%2Fgallery.db"):
+         assert client.get(path).status_code == 404, path
++
++
++def test_public_api_and_media_allow_browser_reads(app, client):
++    """Öffentliche Galerie: API und Bilder sind auch aus dem Browser lesbar (CORS, ohne Anmeldedaten)."""
++    _, filename = add_image(app)
++    stem = filename.rsplit(".", 1)[0]
++    origin = {"Origin": "null"}
++    for path in ("/api/v1/images", "/api/v1/tags", f"/media/thumbnails/{stem}.webp", f"/media/display/{stem}.webp"):
++        response = client.get(path, headers=origin)
++        assert response.status_code == 200, path
++        assert response.headers["Access-Control-Allow-Origin"] == "*", path
++        assert "Access-Control-Allow-Credentials" not in response.headers, path
++    # Oberfläche, Downloads der Originale und schreibende Endpunkte bleiben ohne Freigabe
++    for path in ("/", "/license", f"/download/{filename}"):
++        assert "Access-Control-Allow-Origin" not in client.get(path, headers=origin).headers, path
++
++
++def test_no_browser_reads_for_logged_in_users_or_private_gallery(app, client, make_app):
++    _, filename = add_image(app)
++    create_user(app)
++    login(client)
++    assert "Access-Control-Allow-Origin" not in client.get("/api/v1/images", headers={"Origin": "null"}).headers
++    private = make_app(PUBLIC=False, API_TOKEN="t" * 43)
++    response = private.test_client().get("/api/v1/images", headers={"Origin": "null",
++                                                                    "Authorization": "Bearer " + "t" * 43})
++    assert response.status_code == 200
++    assert "Access-Control-Allow-Origin" not in response.headers
 -- 
 2.43.0
 

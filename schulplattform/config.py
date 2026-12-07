@@ -22,7 +22,7 @@ DEFAULT_PATH = Path("/etc/schulplattform/platform.toml")
 DEFAULT_NETWORK_BASE = "10.231.0.0/16"
 # Apps that fetch images from a gallery (server side). Absent = the platform's own bildergalerie
 # when it is enabled; "" = off; otherwise the given https origin (e.g. an external gallery).
-GALLERY_APPS = ("grundschultafel", "grundschulbuch")
+GALLERY_APPS = ("grundschultafel", "grundschulbuch", "abgen")
 # Apps that fetch word lists, pictures and recordings from a Grundschul-Wörterbuch (server side).
 # Absent = the platform's own gswb when it is enabled; "" = off; otherwise the given https origin.
 WOERTERBUCH_APPS = ("grundschultafel", "grundschulbuch")

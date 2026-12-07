@@ -415,8 +415,10 @@ secrets:
     App("abgen", 10, 3000, "/api/health/ready", ("app", "pdf"), database_services=("postgres",),
         images={"app": "abgen", "pdf": "abgen-pdf"},
         compose_env={"ABGEN_SECRETS_DIR": "abgen"},
+        # gallery-api-token: shared with bildergalerie; sent only to the platform's own gallery.
         secrets=(("abgen/db-admin", "random:abgen-db-admin"), ("abgen/db-app", "random:abgen-db-app"),
-                 ("abgen/database-url", "url:postgresql://abgen:{abgen-db-app}@postgres:5432/abgen")),
+                 ("abgen/database-url", "url:postgresql://abgen:{abgen-db-app}@postgres:5432/abgen"),
+                 ("gallery-api-token", "random:gallery-api-token")),
         migrations=(("node", "apps/server/dist/db/migrate.js"),),
         checks=(Check("GET", "/api/auth/me", 401),
                 Check("POST", "/_platform/prepare-stop", 404, (("X-Abgen-Request", "1"),))),
@@ -434,6 +436,10 @@ secrets:
       DATABASE_URL_FILE: /run/secrets/database_url
       INTERNAL_WEB_ORIGIN: http://abgen-web:3000
       PDF_SERVICE_URL: http://pdf:3001
+      GALLERY_ORIGIN: {gallery_origin}
+      GALLERY_TOKEN_FILE: {gallery_token_file}
+    volumes:
+      - {runtime}/gallery-api-token:/run/secrets/gallery-token:ro
     networks:
       default:
         aliases: [abgen-web]

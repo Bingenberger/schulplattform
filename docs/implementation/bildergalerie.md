@@ -121,3 +121,11 @@ lassen; stattdessen die Wörterbuchbilder **einmalig** als freigegebene Galerie-
 Lemma importieren (Duplikate per Prüfsumme erkennbar). Damit findet die Tafel-Galerie auch diese Motive,
 ohne dass eine App von der anderen abhängt. Aufwand: ein Importskript (etwa ein halber Tag) plus
 Lizenzklärung für die Wörterbuchbilder.
+
+## bildergalerie 0.1.2 (Release 0.3.7, Dezember 2026)
+
+Commit `41bbda5` (Merge `6cdb802`, Tag `v0.1.2`): Bei öffentlicher Galerie tragen `/api/v1/*` und
+`/media/*` für nicht angemeldete Anfragen `Access-Control-Allow-Origin: *`, damit die HTML-Fassung von
+abgen direkt aus dem Browser suchen kann. Ohne Anmeldedaten (kein `Allow-Credentials`); private Galerie,
+angemeldete Sitzungen, Oberfläche, Lizenzseite und Downloads der Originale bleiben ohne Freigabe.
+App-Tests im `tests`-Image: 32 bestanden. Image `bildergalerie:0.1.2` (Revision `6cdb802`).
