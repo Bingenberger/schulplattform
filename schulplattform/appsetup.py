@@ -101,6 +101,33 @@ def reset_app(platform, app_id):
     platform.stack.compose(app_id, "exec", "app", *argv, tty=True, capture=False)
 
 
+def rebuild_gswb_words(platform, backup=None):
+    """Rewrite the dictionary database from the word data shipped in the gswb image.
+
+    Editorial changes made on the server (JSONs in the data volume) are replaced, so the
+    operator confirms on the terminal and a backup of gswb is taken first. Teacher word
+    lists and error reports stay."""
+    if "gswb" not in platform.stack.apps:
+        raise StateError("gswb is not installed")
+    if not platform.stack.healthy("gswb"):
+        raise StateError("gswb läuft nicht gesund; erst ./install.sh apply --reconfigure, nichts geändert")
+    with open_tty() as tty:
+        tty.write("Die Wörterdatenbank wird aus den Wortdaten des Images neu geschrieben.\n"
+                  "Änderungen der Redaktion auf diesem Server gehen verloren; Wortlisten und\n"
+                  "Fehlermeldungen bleiben. Vorher wird gswb gesichert. Fortfahren? (ja/nein): ")
+        tty.flush()
+        answer = tty.readline().strip().lower()
+    if answer != "ja":
+        raise StateError("Abgebrochen; nichts geändert")
+    if backup is None:
+        from .backups import BackupService
+        backup = BackupService(platform).backup
+    result = backup("gswb")
+    print(f"Sicherung erstellt: {result['archive']}")
+    code = (RESET_DIR / "gswb_rebuild.py").read_text()
+    platform.stack.compose("gswb", "exec", "-T", "app", "python", "-c", code, capture=False, timeout=1800)
+
+
 YOUTUBE_KEY = "tafel-youtube-key"
 
 

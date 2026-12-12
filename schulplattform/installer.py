@@ -6,7 +6,7 @@ Production commands (root on Ubuntu 24.04):
   plan    --bundle B --trusted-key K
   apply   --bundle B --trusted-key K [--reconfigure]
   status | reconcile [--app X] | domain-change APP HOST | start APP | stop APP
-  admin-setup | app-setup APP | app-reset APP | smtp-password | youtube-key | gallery-ai-key [FILE|--off] | nextcloud-oidc | nextcloud-files | backup [--app X|--all] | restore-probe APP
+  admin-setup | app-setup APP | app-reset APP | gswb-rebuild | smtp-password | youtube-key | gallery-ai-key [FILE|--off] | nextcloud-oidc | nextcloud-files | backup [--app X|--all] | restore-probe APP
 The local pilot commands (pilot-*) remain for development.
 """
 import argparse
@@ -126,7 +126,7 @@ def warnings(host):
 
 
 PRODUCTION = ["configure", "plan", "apply", "status", "reconcile", "domain-change", "start", "stop",
-              "admin-setup", "app-setup", "app-reset", "smtp-password", "youtube-key", "gallery-ai-key", "nextcloud-oidc", "nextcloud-files", "nextcloud-index", "backup", "restore-probe",
+              "admin-setup", "app-setup", "app-reset", "gswb-rebuild", "smtp-password", "youtube-key", "gallery-ai-key", "nextcloud-oidc", "nextcloud-files", "nextcloud-index", "backup", "restore-probe",
               "restore",
               "import-key", "import", "restore-platform"]
 
@@ -309,6 +309,9 @@ def _main(argv=None):
             parser.error('app-reset APP')
         from .appsetup import reset_app
         reset_app(platform_, target[0])
+    elif args.action == 'gswb-rebuild':
+        from .appsetup import rebuild_gswb_words
+        rebuild_gswb_words(platform_)
     elif args.action == 'smtp-password':
         import getpass
         from .secrets import SecretStore

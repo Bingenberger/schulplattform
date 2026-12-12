@@ -65,6 +65,7 @@ Ein zweiter Aufruf ändert nichts. Ein abgebrochener Aufruf setzt beim letzten n
 ./install.sh admin-setup              # persönlicher Plattform-Admin, Passwort + TOTP
 ./install.sh app-setup schulwissen    # Erstzugang je App, nur bei Bedarf
 ./install.sh app-reset abgen          # Passwort vergessen: Einmal-Passwort für ein Konto (siehe unten)
+./install.sh gswb-rebuild             # Wörterdatenbank aus den Wortdaten des gswb-Images neu schreiben (siehe unten)
 ./install.sh reconcile                # nachgezogene DNS-Einträge aktivieren (läuft auch stündlich per Timer)
 ./install.sh domain-change APP HOST  # Hostname einer installierten App wechseln (configure allein ändert ihn nicht)
 ./install.sh status
@@ -78,6 +79,15 @@ nichts. Sonst setzt er ein Einmal-Passwort, das nur im Terminal erscheint, beend
 des Kontos und lässt beim nächsten Anmelden ein neues Passwort wählen – wie der Knopf
 „Passwort zurücksetzen“ in der abgen-Verwaltung. Ohne Terminal (z. B. per Skript) bricht er ab,
 ohne etwas zu ändern. Die App muss laufen.
+
+**Wörterdatenbank neu schreiben (`gswb-rebuild`).** Seit gswb 0.2.0 bringt das Image die
+geprüften Wortdaten mit. Ein Update tauscht nur das Programm aus, die Wörter in der Datenbank
+bleiben, wie sie sind. Erst `./install.sh gswb-rebuild` schreibt sie neu. Der Befehl fragt
+nach (`ja`) und sichert gswb vorher (wie `backup --app gswb`). Dann importiert er die Wortdaten
+und ersetzt die Wort-JSONs der Redaktion im Volume. Änderungen, die die Redaktion auf dem
+Server gemacht hat, gehen dabei verloren. Wortlisten der Lehrkräfte und Fehlermeldungen
+bleiben erhalten. Besteht der Import die Prüfung nicht, bleibt alles unverändert. Die App muss
+gesund laufen.
 
 Sobald mindestens ein Hostname unter **Staging** `aktiv` ist (damit sind Port 80/443 und DNS-Weg bewiesen):
 1. Mit `./install.sh configure` die ACME-Umgebung auf `production` stellen (oder in `/etc/schulplattform/platform.toml` `acme_environment = "production"` setzen und mit `./install.sh configure --check` prüfen).

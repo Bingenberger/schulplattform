@@ -938,6 +938,42 @@ def test_app_reset_runs_the_shipped_script_in_the_running_app_with_the_typed_ema
         appsetup.reset_app(platform, "abgen")
 
 
+def test_gswb_rebuild_asks_backs_up_first_then_runs_the_shipped_script(tmp_path, monkeypatch):
+    import io
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from schulplattform import appsetup
+    from schulplattform.state import StateError
+    events = []
+    layout, stack, domains = render(tmp_path, sample())
+    stack.compose = lambda *argv, **kw: events.append(("compose", argv, kw))
+    stack.healthy = lambda app: True
+    platform = SimpleNamespace(stack=stack, layout=layout, current_domains=lambda: domains)
+    typed = []
+    class Tty(io.StringIO):
+        def write(self, text):
+            return len(text)
+    monkeypatch.setattr(appsetup, "open_tty", lambda: nullcontext(Tty(typed.pop(0))))
+    backup = lambda app: events.append(("backup", app)) or {"archive": "gswb-x.tar.gpg"}
+    typed[:] = ["nein\n"]
+    with pytest.raises(StateError, match="Abgebrochen"):
+        appsetup.rebuild_gswb_words(platform, backup=backup)
+    assert not events
+    typed[:] = [" Ja \n"]
+    appsetup.rebuild_gswb_words(platform, backup=backup)
+    script = (appsetup.RESET_DIR / "gswb_rebuild.py").read_text()
+    assert events[0] == ("backup", "gswb")
+    assert events[1][1] == ("gswb", "exec", "-T", "app", "python", "-c", script)
+    assert events[1][2]["capture"] is False
+    assert "/app/seed/import_words" in script and "--rebuild" in script
+    stack.healthy = lambda app: False
+    with pytest.raises(StateError, match="nicht gesund"):
+        appsetup.rebuild_gswb_words(platform, backup=backup)
+    stack.apps = tuple(a for a in stack.apps if a != "gswb")
+    with pytest.raises(StateError, match="not installed"):
+        appsetup.rebuild_gswb_words(platform, backup=backup)
+
+
 def test_every_app_reset_script_exists():
     from schulplattform import appsetup
     from schulplattform.catalogue import APPS
