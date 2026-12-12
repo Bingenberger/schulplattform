@@ -1,0 +1,62 @@
+{
+  "acceptance": {
+    "amd64Build": "dfbe18b99062c60cc41e81981ebd08ef4901484f2d542016d1a0eb667b0c6bf1",
+    "domainRollback": "47a2a67df77c92cc1c1e7f5a716f8c1ce5c70004964801e4b756444aea88948a",
+    "licenses": "9755d1a5a71eb4441560265de78f8039c81e160c29acd1cc2e4d283567988311",
+    "negativeAccess": "c32ec9c23a91372534c279fbdb9c46a744f68581ea4479b4b146aacb92fddcc9",
+    "restore": "7f4c8e2f610fc3d2ce460955cfe875741160bff9aa6ec2cc0c71cc7be192686b",
+    "sbom": "306804c01ccbdd8446743ac63e1d88c6132715a6d112ea3d6c42aacb5596a553",
+    "standalone": "c9341212a23bbdb519bdbab0342dea3e1ccc3ef0bfcea5f691a8a29ae3c3ed4d"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/gswb/docker-compose.yml"
+  ],
+  "database": {
+    "account": "gswb",
+    "engine": "sqlite",
+    "name": "gswb"
+  },
+  "domainEnvironment": [],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "gswb",
+  "image": "ghcr.io/bingenberger/gswb:0.2.0@sha256:01f3c543afff2caa447940f40a278d73b46ed28c7858e0523aaa668470bdc372",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "dictionary",
+      "mount": "/app/data",
+      "owner": "10001:10001"
+    },
+    {
+      "backup": true,
+      "id": "images",
+      "mount": "/app/static/images",
+      "owner": "10001:10001"
+    },
+    {
+      "backup": true,
+      "id": "audio",
+      "mount": "/app/static/audio",
+      "owner": "10001:10001"
+    },
+    {
+      "backup": true,
+      "id": "uploads",
+      "mount": "/app/static/uploads",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 512,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab"
+}

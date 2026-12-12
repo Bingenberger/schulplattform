@@ -2,7 +2,7 @@
   {
     "app": "abgen",
     "baseCommit": "50db999ccc689cdad3a6b2c930d24dee650eaec2",
-    "implementationCommit": "ccdbc080864d9a80c18118ea7333f80442582167",
+    "implementationCommit": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604",
     "patch": "patches/abgen/changes.patch"
   },
   {
@@ -14,7 +14,7 @@
   {
     "app": "gswb",
     "baseCommit": "7c2875b0439395487431ffaf543b0bbb3f37a8bf",
-    "implementationCommit": "7c46741a56918f9c8dfd90d45ccc992734f87e45",
+    "implementationCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab",
     "patch": "patches/gswb/changes.patch"
   },
   {
@@ -38,7 +38,7 @@
   {
     "app": "fahrradausbildung",
     "baseCommit": "d9a9a6c8e02dd7fd5a14a5e2151948d7ec32c207",
-    "implementationCommit": "7dc7c1e05350f19e0f1041f42a6037e6ec5e2c17",
+    "implementationCommit": "b887ad17d9f9e0fce22e6bb8424a3d1f0636fa0a",
     "patch": "patches/fahrradausbildung/changes.patch"
   },
   {

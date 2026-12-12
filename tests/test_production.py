@@ -964,7 +964,7 @@ def test_gswb_rebuild_asks_backs_up_first_then_runs_the_shipped_script(tmp_path,
     script = (appsetup.RESET_DIR / "gswb_rebuild.py").read_text()
     assert events[0] == ("backup", "gswb")
     assert events[1][1] == ("gswb", "exec", "-T", "app", "python", "-c", script)
-    assert events[1][2]["capture"] is False
+    assert events[1][2]["capture"] is False and events[1][2]["tty"] is True   # output reaches the operator
     assert "/app/seed/import_words" in script and "--rebuild" in script
     stack.healthy = lambda app: False
     with pytest.raises(StateError, match="nicht gesund"):

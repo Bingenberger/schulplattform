@@ -1,0 +1,28 @@
+VM-Abnahme Update 0.3.8 -> 0.3.9 (12. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+Apps: gswb, fahrradausbildung, abgen. Host-Code ecc7e54 + Bundle 0.3.8, danach aktueller Host-Code + Bundle 0.3.9.
+App-Tests: gswb d685cb4 34/34, vollständiger Import 5760 Wörter ohne Prüffehler; fahrradausbildung b887ad1
+779 bestanden / 4 übersprungen (PostgreSQL); abgen 1c4f26e (v0.3.4) Pakete 783, Server 107 + 9 übersprungen (ohne DB),
+Web 368/369 (dictionary.test.ts Zeitgrenze unter Parallel-Last, einzeln grün). Plattform 240 bestanden.
+
+$ ./install.sh apply --bundle 0.3.8 ...                                 -> completed
+Bestand gswb 0.1.1: 5814 Wörter (alte JSONs 7c46741 ins Volume, Import mit altem Skript), /word/Hund 200, /grundwortschatz 404
+abgen /api/health version 0.3.1, rad /health/ready 200
+$ ./install.sh plan --bundle 0.3.9 ...                                  -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.9 ... --reconfigure                   -> zweimal abgebrochen, dritter Lauf completed (Release 0.3.9)
+  Abbruch 1: Dashboard-Healthcheck > 3 s (Dashboard unverändert); Abbruch 2: fahrrad-Worker starben beim Start.
+  Ursache Laptop-Last (Load 7-9 durch fremden Prozess): Import app.main im Container 45-60 s unter cpus=1,
+  einzeln 0.2.2 8.8 s / 0.2.1 9.8 s (gleich); nach Neustart healthy in 40 s. Code-Änderung 0.2.1->0.2.2 berührt den Start nicht.
+  Danach gswb 0.2.0, fahrradausbildung 0.2.2, abgen/abgen-pdf 0.3.4, alle healthy
+Nach dem Update, vor dem Neuaufbau: weiterhin 5814 Wörter ohne Klassenstufe (Update ändert die Wörter nicht);
+  /grundwortschatz 200, /liste/neu 200, abgen /api/health 0.3.4 database ok pdf ok, rad /health/ready 200
+  Wortliste "VM-Liste" (Hund) und eine Fehlermeldung angelegt, /liste/vmtest 200
+$ ./install.sh gswb-rebuild  (ohne Terminal)                           -> "Kein Terminal verfügbar", nichts geändert
+$ ./install.sh gswb-rebuild  (Terminal, "nein")                        -> exit 1, "Abgebrochen; nichts geändert", keine Sicherung
+$ ./install.sh gswb-rebuild  (Terminal, "ja")                          -> Sicherung gswb-20261212T102250Z.spbk, exit 0
+  5760 Wörter, 5760 mit Klassenstufe, 498 mit Grundwortschatz NRW; Wortliste und Fehlermeldung erhalten;
+  import_words im Volume: 5760 Dateien; /word/Hund, /grundwortschatz, /liste/vmtest, /ueben?liste=vmtest, /health/ready 200
+  Ausgabe des Imports erschien zunächst nicht im Terminal -> compose exec mit tty=True; erneuter Lauf zeigt
+  "Import erfolgreich: 5760 Woerter ..." und die Hinweiszahl; zweiter Lauf gleiches Ergebnis (wiederholbar)
+Fehlerfall (lokal, gleiches Image): kaputte JSON in der Vorlage -> "Import abgebrochen; Datenbank und Wort-JSONs sind unverändert."
+$ ./install.sh restore-probe gswb                                       -> ok
+Nicht geprüft: echter Server, Oberfläche im Browser, Medien (Bilder/Audio) umbenannter Wörter (z. B. Schneeeule).

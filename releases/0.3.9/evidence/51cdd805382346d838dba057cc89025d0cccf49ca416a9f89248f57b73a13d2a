@@ -1,0 +1,46 @@
+{
+  "app": "abgen",
+  "artifacts": [],
+  "images": {
+    "abgen": "ghcr.io/bingenberger/abgen:0.3.4@sha256:3d643a990e242c4ffdb360f07d12d8906b1c7160e34e65f271c497ef7b581ac3",
+    "abgen-pdf": "ghcr.io/bingenberger/abgen-pdf:0.3.4@sha256:21b8c00c4f27f36e58635a3c704cc5c4913ed6b71e2d8240eb2fe9864fc49066"
+  },
+  "inspection": {
+    "abgen": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/abgen",
+        "org.opencontainers.image.version": "0.3.4"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    },
+    "abgen-pdf": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/abgen",
+        "org.opencontainers.image.version": "0.3.4"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604"
+}

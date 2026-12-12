@@ -125,7 +125,7 @@ def rebuild_gswb_words(platform, backup=None):
     result = backup("gswb")
     print(f"Sicherung erstellt: {result['archive']}")
     code = (RESET_DIR / "gswb_rebuild.py").read_text()
-    platform.stack.compose("gswb", "exec", "-T", "app", "python", "-c", code, capture=False, timeout=1800)
+    platform.stack.compose("gswb", "exec", "-T", "app", "python", "-c", code, tty=True, capture=False, timeout=1800)
 
 
 YOUTUBE_KEY = "tafel-youtube-key"
