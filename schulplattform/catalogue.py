@@ -187,6 +187,9 @@ APPS = {app.id: app for app in [
     environment: !override
       SW_MEDIEN_VERZEICHNIS: /medien
       SW_WORKER: "2"
+      # Nextcloud indexing runs from the platform timer in its own container (nextcloud-index),
+      # so a huge file cannot push the web workers out.
+      SW_HINTERGRUND: "false"
       FORWARDED_ALLOW_IPS: {proxy_ip}
       SW_PROXY_IPS: {proxy_ip}
     secrets: [session_key, database_url, oidc_client_secret, nextcloud_password]

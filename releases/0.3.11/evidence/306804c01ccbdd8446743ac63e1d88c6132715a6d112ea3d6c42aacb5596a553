@@ -1,0 +1,12 @@
+{
+  "app": "gswb",
+  "artifacts": [],
+  "images": {
+    "gswb": "ghcr.io/bingenberger/gswb:0.2.0@sha256:01f3c543afff2caa447940f40a278d73b46ed28c7858e0523aaa668470bdc372"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

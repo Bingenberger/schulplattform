@@ -1,0 +1,12 @@
+{
+  "app": "schulwissen",
+  "artifacts": [],
+  "images": {
+    "schulwissen": "ghcr.io/bingenberger/schulwissen:0.2.0@sha256:237b1db2ea194944cc73394b092f69c4f989f528bfbeff75156659e698fbe128"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

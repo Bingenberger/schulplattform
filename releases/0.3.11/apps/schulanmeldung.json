@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "94617413a87d46d15333e4381d0a986e350316d8e830091175bfc46d48368a5d",
+    "domainRollback": "b3b6d9063047c03f7bf2a15e1261d2db54dd7e1d125eaac420a5681a7276151e",
+    "licenses": "dc7549b2b812e2654547cc67b36345e1562eff622f727aba17dd0d2a62cf5b97",
+    "negativeAccess": "0be8937f86ac9f648f12c4df48f8d00ddea75dfc8158ed842c4b18102040eebe",
+    "restore": "ee2faa953b581ef42e62ce678aab9c2dc56eb1fe4f07ebde1d959b07bfd23b0b",
+    "sbom": "e57f31fcf67e7ff911e9213eb541fb6592940565b02502dd29a7b7ac47f298a4",
+    "standalone": "8965755dcb50deb7ed5835888840edd21f6bf09c8a9907a3bfde97b88a67c6a6"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/schulanmeldung/docker-compose.yml"
+  ],
+  "database": {
+    "account": "schulanmeldung",
+    "engine": "sqlite",
+    "name": "schulanmeldung"
+  },
+  "domainEnvironment": [
+    "SL_OFFICE_PUBLIC_BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "schulanmeldung",
+  "image": "ghcr.io/bingenberger/schulanmeldung:0.1.2@sha256:66dd186a5a64aeca2f0861f696a69dd36515708fb5033cc4eb8d0c19ed43c54d",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 768,
+    "workers": 2
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "9c0bcc5bb0922726e9aea6d11fdaa10065279da2"
+}

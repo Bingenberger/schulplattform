@@ -592,11 +592,28 @@ class Stack:
             pending.unlink()
         self.compose("infra", "up", "-d", "--pull", "never", "--remove-orphans", "--wait", "--wait-timeout", "120")
 
+    def schulwissen_old_data(self):
+        """True while schulwissen's database still holds the schema of the versions before 0.2.0.
+
+        Schulwissen 0.2.0 is a rebuild that starts with an empty database; its platform_migrate
+        refuses the old schema. Same tables the app checks (kern_dokument, the dropped apps)."""
+        self.compose("schulwissen", "up", "-d", "--pull", "never", "--no-build", "--wait", "--wait-timeout", "120",
+                     "db")
+        output = self.compose("schulwissen", "exec", "-T", "db", "psql", "-U", "postgres", "-d", "schulwissen",
+                              "-tAc", SCHULWISSEN_OLD_TABLES)
+        count = str(output or "").strip()
+        return count.isdigit() and int(count) > 0
+
     def migrate(self, app_id):
         app = APPS[app_id]
         if app.database_services:
             self.compose(app_id, "up", "-d", "--pull", "never", "--no-build", "--wait", "--wait-timeout", "120",
                          *app.database_services)
+        if app_id == "schulwissen" and self.schulwissen_old_data():
+            # Otherwise only "Command failed: docker compose ... (exit 1)" would reach the operator.
+            raise StateError("Schulwissen: Die Datenbank stammt noch aus der alten Version; Schulwissen ab 0.2.0 "
+                             "beginnt leer. Erst ./install.sh schulwissen-umstieg (sichert und leert), dann "
+                             "apply erneut. Die alte Version läuft bis dahin weiter.")
         for argv in app.migrations:
             self.compose(app_id, "run", "--rm", "--no-deps", "--pull", "never", app.migration_service, *argv,
                          timeout=1800)
@@ -681,6 +698,11 @@ class Stack:
         path = self.layout.management / "apps.json"
         self._write(path, json.dumps(entries, ensure_ascii=False, indent=2), 0o644)
 
+
+# Tables only the schulwissen versions before 0.2.0 had (counted in its database).
+SCHULWISSEN_OLD_TABLES = ("SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND (tablename = 'kern_dokument' "
+                          "OR tablename LIKE 'eintragstypen\\_%' OR tablename LIKE 'fachdaten\\_%' "
+                          "OR tablename LIKE 'deutsch\\_%')")
 
 DISPLAY = {"gswb": "Wörterbuch", "schulwissen": "Schulwissen", "zackboing": "Zackboing", "schulhelfer": "Schulhelfer",
            "losverkauf": "Losverkauf", "grundschultafel": "Grundschultafel",

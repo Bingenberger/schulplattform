@@ -6,7 +6,7 @@ Production commands (root on Ubuntu 24.04):
   plan    --bundle B --trusted-key K
   apply   --bundle B --trusted-key K [--reconfigure]
   status | reconcile [--app X] | domain-change APP HOST | start APP | stop APP
-  admin-setup | app-setup APP | app-reset APP | gswb-rebuild | smtp-password | youtube-key | gallery-ai-key [FILE|--off] | nextcloud-oidc | nextcloud-files | backup [--app X|--all] | restore-probe APP
+  admin-setup | app-setup APP | app-reset APP | gswb-rebuild | schulwissen-umstieg | smtp-password | youtube-key | gallery-ai-key [FILE|--off] | nextcloud-oidc | nextcloud-files | backup [--app X|--all] | restore-probe APP
 The local pilot commands (pilot-*) remain for development.
 """
 import argparse
@@ -126,7 +126,7 @@ def warnings(host):
 
 
 PRODUCTION = ["configure", "plan", "apply", "status", "reconcile", "domain-change", "start", "stop",
-              "admin-setup", "app-setup", "app-reset", "gswb-rebuild", "smtp-password", "youtube-key", "gallery-ai-key", "nextcloud-oidc", "nextcloud-files", "nextcloud-index", "backup", "restore-probe",
+              "admin-setup", "app-setup", "app-reset", "gswb-rebuild", "schulwissen-umstieg", "smtp-password", "youtube-key", "gallery-ai-key", "nextcloud-oidc", "nextcloud-files", "nextcloud-index", "backup", "restore-probe",
               "restore",
               "import-key", "import", "restore-platform"]
 
@@ -265,12 +265,10 @@ def _main(argv=None):
         if not args.quiet:
             _print_status(platform_, None)
     elif args.action == 'nextcloud-index':
-        # Timer job: schulwissen's search folders and linked Nextcloud files. Without the technical
-        # account or while the app is stopped (backup, update) there is nothing to do.
-        if not platform_.stack.files_block('schulwissen'):
-            if not args.quiet:
-                print('Nextcloud-Indexierung übersprungen: technischer Zugang nicht eingerichtet '
-                      '(./install.sh nextcloud-files).')
+        # Timer job: schulwissen's search folders. Since 0.2.0 the Betreuung may set up the Nextcloud
+        # access in the browser instead of ./install.sh nextcloud-files, so the app itself decides
+        # ("nichts zu tun"); while it is stopped (backup, update) there is nothing to do.
+        if 'schulwissen' not in platform_.stack.apps:
             return 0
         if platform_.stack.service_state('schulwissen', 'app')['health'] != 'healthy':
             if not args.quiet:
@@ -312,6 +310,9 @@ def _main(argv=None):
     elif args.action == 'gswb-rebuild':
         from .appsetup import rebuild_gswb_words
         rebuild_gswb_words(platform_)
+    elif args.action == 'schulwissen-umstieg':
+        from .appsetup import schulwissen_umstieg
+        schulwissen_umstieg(platform_)
     elif args.action == 'smtp-password':
         import getpass
         from .secrets import SecretStore

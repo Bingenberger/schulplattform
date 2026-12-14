@@ -29,7 +29,7 @@ git clone https://github.com/Bingenberger/schulplattform.git /opt/schulplattform
 cd /opt/schulplattform
 ```
 
-`main` enthält das signierte Release-Bundle (`releases/0.3.10`). Den Vertrauensschlüssel getrennt beziehen. Vergleichen Sie den Fingerabdruck auf einem **anderen Weg** (z. B. telefonisch oder aus dieser Dokumentation auf einem anderen Gerät):
+`main` enthält das signierte Release-Bundle (`releases/0.3.11`). Den Vertrauensschlüssel getrennt beziehen. Vergleichen Sie den Fingerabdruck auf einem **anderen Weg** (z. B. telefonisch oder aus dieser Dokumentation auf einem anderen Gerät):
 
 ```sh
 python3 -c "import hashlib,base64;k=open('release-keys/schulplattform-release.pub').read().split('\n')[1];print('SHA256:'+hashlib.sha256(base64.b64decode(k)[-32:]).hexdigest())"
@@ -41,8 +41,8 @@ python3 -c "import hashlib,base64;k=open('release-keys/schulplattform-release.pu
 ```sh
 ./install.sh preflight          # nur lesend; muss "blockers": [] zeigen
 ./install.sh configure          # Fragen auf dem Terminal: Domains, Let's-Encrypt-Kontakt, IP, SMTP, Backup
-./install.sh smtp-password --bundle releases/0.3.10 --trusted-key release-keys/schulplattform-release.pub  # nur bei SMTP mit Anmeldung; Eingabe unsichtbar
-./install.sh plan --bundle releases/0.3.10 --trusted-key release-keys/schulplattform-release.pub
+./install.sh smtp-password --bundle releases/0.3.11 --trusted-key release-keys/schulplattform-release.pub  # nur bei SMTP mit Anmeldung; Eingabe unsichtbar
+./install.sh plan --bundle releases/0.3.11 --trusted-key release-keys/schulplattform-release.pub
 ```
 
 `plan` zeigt die offenen Abnahmepunkte des Release, etwa die Lizenzprüfung A0.
@@ -52,7 +52,7 @@ Beginnen Sie mit `acme_environment = "staging"`.
 ## 5. Installieren
 
 ```sh
-./install.sh apply --bundle releases/0.3.10 --trusted-key release-keys/schulplattform-release.pub
+./install.sh apply --bundle releases/0.3.11 --trusted-key release-keys/schulplattform-release.pub
 ```
 
 Erwartet: Am Ende eine Tabelle je App mit `aktiv`, `zertifikat-ausstehend` oder `dns-ausstehend` samt dem fehlenden DNS-Eintrag.
@@ -66,6 +66,7 @@ Ein zweiter Aufruf ändert nichts. Ein abgebrochener Aufruf setzt beim letzten n
 ./install.sh app-setup schulwissen    # Erstzugang je App, nur bei Bedarf
 ./install.sh app-reset abgen          # Passwort vergessen: Einmal-Passwort für ein Konto (siehe unten)
 ./install.sh gswb-rebuild             # Wörterdatenbank aus den Wortdaten des gswb-Images neu schreiben (siehe unten)
+./install.sh schulwissen-umstieg      # einmalig vor Schulwissen 0.2.0: alte Daten sichern, dann leeren (siehe unten)
 ./install.sh reconcile                # nachgezogene DNS-Einträge aktivieren (läuft auch stündlich per Timer)
 ./install.sh domain-change APP HOST  # Hostname einer installierten App wechseln (configure allein ändert ihn nicht)
 ./install.sh status
@@ -89,6 +90,16 @@ Server gemacht hat, gehen dabei verloren. Wortlisten der Lehrkräfte und Fehlerm
 bleiben erhalten. Besteht der Import die Prüfung nicht, bleibt alles unverändert. Die App muss
 gesund laufen.
 
+**Umstieg auf Schulwissen 0.2.0 (`schulwissen-umstieg`).** Schulwissen 0.2.0 ist ein Neuaufbau und
+beginnt mit einer **leeren Datenbank**; Inhalte der alten Version (bisher nur Testdaten) werden
+nicht übernommen. `apply` bricht deshalb bei der alten Datenbank mit einem Hinweis ab, die alte
+Version läuft dann weiter. `./install.sh schulwissen-umstieg` fragt nach (`ja`), sichert
+Schulwissen (wie `backup --app schulwissen`; die Sicherung passt nur zur alten Version), stoppt
+die App und leert Datenbank und Anhänge. Danach `apply` (erneut) und mit
+`./install.sh app-setup schulwissen` das erste Konto anlegen; den Rest richtet die Betreuung im
+Browser ein (`BETREUUNG.md` im Schulwissen-Repo). Gehört die Datenbank schon zur neuen Version,
+tut der Befehl nichts.
+
 Sobald mindestens ein Hostname unter **Staging** `aktiv` ist (damit sind Port 80/443 und DNS-Weg bewiesen):
 1. Mit `./install.sh configure` die ACME-Umgebung auf `production` stellen (oder in `/etc/schulplattform/platform.toml` `acme_environment = "production"` setzen und mit `./install.sh configure --check` prüfen).
 2. `./install.sh apply --bundle … --trusted-key … --reconfigure` ausführen. Daten, Schlüssel und Volumes bleiben erhalten; Caddy lädt die neue Konfiguration und bestellt echte Zertifikate.
@@ -107,14 +118,14 @@ Den Backup-Schlüssel `/var/lib/schulplattform/secrets/backup-key` **außerhalb 
 
 ## Aktualisieren auf ein neues Release
 
-Beispiel: von 0.2.x oder 0.3.x auf 0.3.10 (oder von 0.1.1 direkt auf 0.3.10, dann kommen die neuen Apps dazu). Ab 0.3.6 fragt `configure` auch nach **grundschulbuch** (Hostname-Vorschlag `buch.<domain>`, DNS-Eintrag vorher setzen). Ab 0.3.7 fragt `configure` bei **abgen** nach der Bildergalerie (leer = eigene). Beim Sprung über 0.3.9 (gswb 0.2.0) nach dem Update einmal `./install.sh gswb-rebuild` ausführen, damit die Wörterdatenbank die neuen Wortdaten bekommt.
+Beispiel: von 0.2.x oder 0.3.x auf 0.3.10 (oder von 0.1.1 direkt auf 0.3.10, dann kommen die neuen Apps dazu). Ab 0.3.6 fragt `configure` auch nach **grundschulbuch** (Hostname-Vorschlag `buch.<domain>`, DNS-Eintrag vorher setzen). Ab 0.3.7 fragt `configure` bei **abgen** nach der Bildergalerie (leer = eigene). Beim Sprung über 0.3.9 (gswb 0.2.0) nach dem Update einmal `./install.sh gswb-rebuild` ausführen, damit die Wörterdatenbank die neuen Wortdaten bekommt. Beim Sprung über 0.3.11 (Schulwissen 0.2.0, Neuaufbau mit leerer Datenbank) **vor** `apply` einmal `./install.sh schulwissen-umstieg` und danach `./install.sh app-setup schulwissen` (siehe Abschnitt 6).
 
 ```sh
 cd /opt/schulplattform
-git pull --ff-only                    # neuer Host-Code und Bundle releases/0.3.10
-./install.sh plan --bundle releases/0.3.10 --trusted-key release-keys/schulplattform-release.pub
+git pull --ff-only                    # neuer Host-Code und Bundle releases/0.3.11
+./install.sh plan --bundle releases/0.3.11 --trusted-key release-keys/schulplattform-release.pub
 ./install.sh configure                # neue Apps: installieren j/n und Hostname; bisherige Antworten sind vorbelegt
-./install.sh apply --bundle releases/0.3.10 --trusted-key release-keys/schulplattform-release.pub --reconfigure
+./install.sh apply --bundle releases/0.3.11 --trusted-key release-keys/schulplattform-release.pub --reconfigure
 ./install.sh status
 ```
 
@@ -184,7 +195,9 @@ Der Schlüssel wird unsichtbar eingegeben, unter `/var/lib/schulplattform/runtim
 ## Nextcloud-Anmeldung (App `schulwissen`)
 
 Schulwissen kann Nextcloud als OpenID-Connect-Anbieter nutzen (Schaltfläche **Mit Nextcloud anmelden**).
-Unter der Plattform gilt **nicht** die `.env` aus dem Schulwissen-Repo bzw. `PHASE4.md`: die
+Ab Schulwissen 0.2.0 kann die Betreuung das auch selbst im Browser einrichten (Verwaltung → Anmeldung,
+siehe `BETREUUNG.md` im Schulwissen-Repo); der Weg hier über die Plattform hat Vorrang.
+Unter der Plattform gilt **nicht** die `.env` aus dem Schulwissen-Repo: die
 Umgebungsdatei `/var/lib/schulplattform/runtime/wissen.env` wird bei jedem `apply` neu erzeugt.
 
 1. In der Nextcloud (App „OpenID Connect Provider“) einen vertraulichen Client anlegen:
@@ -212,7 +225,7 @@ Das Geheimnis liegt unter `/var/lib/schulplattform/runtime/wissen-oidc` (Teil de
 Erneuter Aufruf ersetzt es; leere Eingabe schaltet die Nextcloud-Anmeldung wieder aus. Solange
 Geheimnis, `nextcloud_issuer` oder `nextcloud_client_id` fehlen, bleibt die Anmeldung aus und
 Schulwissen startet normal. Weil sich `platform.toml` geändert hat, braucht das nächste `apply`
-`--reconfigure`. Konten verbinden: siehe `PHASE4.md` im Schulwissen-Repo, Abschnitt „Konten verbinden“.
+`--reconfigure`. Wer sich zum ersten Mal mit Nextcloud anmeldet, bekommt ein Konto im Kollegium.
 
 ## Kartenbilder im PDF (App `fahrradausbildung`)
 
@@ -238,7 +251,7 @@ betroffen; sie lädt die Karten im Browser.
 
 Damit das Kollegium Dateien aus der Nextcloud verlinken kann, braucht Schulwissen ein eigenes
 **technisches Nextcloud-Konto** mit App-Passwort. Das ist unabhängig von der Nextcloud-Anmeldung
-oben; beides geht einzeln oder zusammen. Die Werte `SW_NEXTCLOUD_*` aus `DEPLOYMENT.md` im
+oben; beides geht einzeln oder zusammen. Die Werte `SW_NEXTCLOUD_*` aus `.env.example` im
 Schulwissen-Repo gehören unter der Plattform **nicht** in eine `.env`, sondern so eingetragen:
 
 1. In der Nextcloud ein Konto anlegen, etwa `schulwissen`, und ihm **nur Leserechte** auf die
@@ -263,13 +276,17 @@ Plattform-Sicherung). Erneuter Aufruf ersetzt es; leere Eingabe schaltet die Dat
 aus. Solange Passwort, `nextcloud_files_url` oder `nextcloud_files_user` fehlen, fehlt nur die
 Dateiauswahl. Nach Änderungen an `platform.toml` braucht das nächste `apply` `--reconfigure`.
 
-**Suchordner und Inhaltssuche** (ab Schulwissen 0.1.1, Migration 0014): Ganze Nextcloud-Ordner
-werden unter **Verwaltung → Nextcloud-Suchordner** eingetragen (Pfad aus Sicht des technischen
-Kontos, z. B. `Kollegium/Konzepte`, Gruppen oder „alle Schulkonten“ freigeben). Das Einlesen
-übernimmt der Timer `schulplattform-nextcloud-index.timer`. Er läuft alle 15 Minuten und
-überspringt sich, solange der technische Zugang fehlt oder Schulwissen gestoppt ist. Den Timer
-legt `apply` an, die Schritte im Schulwissen-Repo (`PHASE4.md`, `schulwissen-nextcloud.timer`)
-entfallen deshalb. Sofort anstoßen und die Ausgabe sehen:
+Ab Schulwissen 0.2.0 kann die Betreuung den technischen Zugang und die Anmeldung mit Nextcloud
+auch selbst im Browser eintragen (Verwaltung → Nextcloud bzw. Anmeldung). Was die Plattform setzt,
+hat Vorrang; die Felder sind dann gesperrt („von der Schulplattform gesetzt“).
+
+**Suchordner und Inhaltssuche:** Ganze Nextcloud-Ordner trägt die Betreuung unter
+**Verwaltung → Ordner** ein (Pfad aus Sicht des technischen Kontos). Das Einlesen
+übernimmt der Timer `schulplattform-nextcloud-index.timer`; die eingebaute Hintergrundarbeit der App
+ist unter der Plattform abgeschaltet (`SW_HINTERGRUND=false`). Der Timer läuft alle 15 Minuten und
+überspringt sich, solange Schulwissen gestoppt ist; ohne Nextcloud-Zugang meldet die App
+„nichts zu tun“. Den Timer
+legt `apply` an; einen eigenen Timer aus dem Schulwissen-Repo braucht es nicht. Sofort anstoßen und die Ausgabe sehen:
 
 ```sh
 ./install.sh nextcloud-index
@@ -279,10 +296,8 @@ Ein Lauf liest höchstens zehn Suchordner und 50 Dateien. Große Bestände brauc
 
 Jeder Lauf bekommt einen eigenen, danach gelöschten Container mit eigenem Speicherlimit. Eine sehr
 große oder beschädigte Datei kann deshalb die Webanwendung nicht mehr verdrängen. Bricht das Auslesen
-einer Datei ab (ab Schulwissen 0.1.2), rückt sie ans Ende und ist danach nur über den Dateinamen
-durchsuchbar. Den Grund zeigt die Datei in der Verwaltung („Indexierung: letzter Fehler“). Ändert sich
-die Datei in der Nextcloud oder wird der Ordner über „Beim nächsten Lauf vollständig neu indexieren“
-vorgemerkt, wird sie wieder ausgelesen.
+einer Datei ab (ab Schulwissen 0.1.2, in 0.2.0 nachgebaut), kommt sie nicht wieder an die Reihe und ist danach nur über den Dateinamen
+durchsuchbar, bis sie sich in der Nextcloud ändert.
 
 ## Grundschulbuch (App `grundschulbuch`)
 

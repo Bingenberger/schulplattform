@@ -1,0 +1,36 @@
+{
+  "app": "schulwissen",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/schulwissen-image.json",
+      "sha256": "eb65bcc1a893fa1b6d24e88725cae13b927b6ee41bf7ca88f3583a56bf16b704"
+    }
+  ],
+  "images": {
+    "schulwissen": "ghcr.io/bingenberger/schulwissen:0.2.0@sha256:237b1db2ea194944cc73394b092f69c4f989f528bfbeff75156659e698fbe128"
+  },
+  "inspection": {
+    "schulwissen": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "fb41df5ca77c5b769acac189cbcba3aff6809c9c",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/schulwissen",
+        "org.opencontainers.image.version": "0.2.0"
+      },
+      "os": "linux",
+      "user": "schulwissen"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "fb41df5ca77c5b769acac189cbcba3aff6809c9c",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "fb41df5ca77c5b769acac189cbcba3aff6809c9c"
+}

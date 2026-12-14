@@ -1,0 +1,23 @@
+VM-Abnahme Update 0.3.10 -> 0.3.11 (14. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+App: schulwissen 0.2.0 (Neuaufbau, leere Datenbank). Erst Host-Code 44354e3 + Bundle 0.3.10, dann neuer Host-Code + Bundle 0.3.11.
+App-Tests schulwissen fb41df5 (Tag v0.2.0): 421/421, ruff sauber. Neu darin: harter Abbruch beim Auslesen einer
+Nextcloud-Datei blockiert die Indexierung nicht (Fix aus 0.1.2 nachgebaut, Test). Image-Smoke-Test lokal: platform_migrate
+auf leerer DB, /health/ready 200, / 302 -> /anmelden, admin_anlegen, nextcloud_indexieren ohne Zugang "nichts zu tun".
+
+$ ./install.sh apply --bundle 0.3.10 ...                                 -> completed, schulwissen 0.1.2 healthy
+$ ./install.sh app-setup schulwissen (alt@schule.test) + Datei im Volume medien   -> Altbestand, altes Schema erkannt
+$ ./install.sh plan --bundle 0.3.11 ...                                 -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.11 ... --reconfigure  (ohne Umstieg)  -> exit 1: "Schulwissen: Die Datenbank stammt noch
+    aus der alten Version ... Erst ./install.sh schulwissen-umstieg ..."; App 0.1.2 läuft gesund weiter, https 302
+$ ./install.sh schulwissen-umstieg  -> "nein": Abgebrochen; nichts geändert, keine Sicherung (exit 1)
+$ ./install.sh schulwissen-umstieg  -> "ja": Sicherung schulwissen-20261214T215357Z.spbk, App gestoppt,
+    Volume medien leer, Datenbank leer (0 Tabellen), Hinweis auf apply + app-setup
+$ ./install.sh apply --bundle 0.3.11 ...                                -> completed, schulwissen 0.2.0 healthy,
+    SW_HINTERGRUND=false, SW_SMTP_HOST=mailrelay
+$ ./install.sh app-setup schulwissen (betreuung@schule.test)            -> Konto angelegt, Startpasswort nur am Terminal
+  HTTPS-Anmeldung über den Proxy: Startseite mit Checkliste, /verwaltung/ 200; altes Konto existiert nicht mehr
+$ ./install.sh nextcloud-index                                          -> "Keine Nextcloud-Verbindung eingerichtet – nichts zu tun."
+$ ./install.sh schulwissen-umstieg (zweiter Aufruf)                     -> "schon die Datenbank der neuen Version; nichts zu tun"
+$ ./install.sh backup --app schulwissen                                 -> ok, offsite ok
+$ ./install.sh restore-probe schulwissen                                -> ok; /health/ready 200
+Nicht geprüft: echter Server, Nextcloud-Anbindung (Ordner, Anmeldung) gegen eine echte Nextcloud.

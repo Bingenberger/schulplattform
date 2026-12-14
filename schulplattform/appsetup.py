@@ -128,6 +128,44 @@ def rebuild_gswb_words(platform, backup=None):
     platform.stack.compose("gswb", "exec", "-T", "app", "python", "-c", code, tty=True, capture=False, timeout=1800)
 
 
+def schulwissen_umstieg(platform, backup=None):
+    """Switch schulwissen to the rebuilt 0.2.0: back up the old data, then empty database and attachments.
+
+    Schulwissen 0.2.0 starts with an empty database and refuses the old schema (contents were test
+    data only). Run once before (or after a refused) apply of the first release with 0.2.0; the
+    backup belongs to the old version. Does nothing once the database has the new schema."""
+    if "schulwissen" not in platform.stack.apps:
+        raise StateError("schulwissen is not installed")
+    stack = platform.stack
+    if not stack.schulwissen_old_data():
+        print("Schulwissen hat schon die Datenbank der neuen Version; nichts zu tun.")
+        return
+    with open_tty() as tty:
+        tty.write("Schulwissen ab 0.2.0 beginnt mit einer leeren Datenbank. Alle Seiten, Konten und\n"
+                  "Anhänge der alten Version werden gelöscht; vorher wird Schulwissen gesichert.\n"
+                  "Fortfahren? (ja/nein): ")
+        tty.flush()
+        answer = tty.readline().strip().lower()
+    if answer != "ja":
+        raise StateError("Abgebrochen; nichts geändert")
+    if backup is None:
+        from .backups import BackupService
+        backup = BackupService(platform).backup
+    result = backup("schulwissen")
+    print(f"Sicherung erstellt: {result['archive']} (passt nur zur alten Version)")
+    stack.compose("schulwissen", "stop", "--timeout", "130", *reversed(APPS["schulwissen"].services))
+    # Attachments first: should this fail, the old database is still there and the command can run again.
+    from .backups import APP_UID, HELPER
+    stack.command([stack.docker, "run", "--rm", "--network", "none", "--read-only", "--user", APP_UID,
+                   "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                   "-v", "sp-schulwissen_medien:/medien", HELPER, "find", "/medien", "-mindepth", "1", "-delete"])
+    stack.compose("schulwissen", "exec", "-T", "db", "psql", "-U", "postgres", "-d", "postgres",
+                  "--set", "ON_ERROR_STOP=1", "-c", "DROP DATABASE schulwissen WITH (FORCE)",
+                  "-c", "CREATE DATABASE schulwissen OWNER schulwissen")
+    print("Schulwissen ist geleert. Jetzt ./install.sh apply … (mit dem Bundle der neuen Version), "
+          "danach ./install.sh app-setup schulwissen für das erste Konto.")
+
+
 YOUTUBE_KEY = "tafel-youtube-key"
 
 

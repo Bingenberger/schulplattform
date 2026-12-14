@@ -1,0 +1,53 @@
+{
+  "acceptance": {
+    "amd64Build": "0abef9bf85356c895f858381d0040901b967b062d69c951657a10388f2ac361e",
+    "domainRollback": "68c6d4cf9dc9b663da13d8ca6d3bf9f72aa7932f7e40eacb0778cf3883895815",
+    "licenses": "38bb31ddec92d60a1b129c688b2541f22d2923dd5968089599ad57c99ed89f4d",
+    "negativeAccess": "59c10416e5feeb0ab1a0cddf04a39d8af8c30854e1a8330cf8011a2b034a3bb9",
+    "restore": "7959cb6f70b2f9751e52e508568124ef259f9b0ea89254124aa7ca0f5e6e1d9e",
+    "sbom": "881c0633b76e1aad7f4a1883419fddb2974128b90d0ccfb3ca623c11b8c43fe0",
+    "standalone": "df16385fe9db15c94ec9b23c4e134d728bb16e1dd0ab1b13c2f2a2b0a75903fd"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/schulwissen/docker-compose.yml"
+  ],
+  "database": {
+    "account": "schulwissen",
+    "engine": "postgres16",
+    "name": "schulwissen"
+  },
+  "domainEnvironment": [
+    "SW_ALLOWED_HOSTS",
+    "SW_OEFFENTLICHE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "schulwissen",
+  "image": "ghcr.io/bingenberger/schulwissen:0.2.0@sha256:237b1db2ea194944cc73394b092f69c4f989f528bfbeff75156659e698fbe128",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "pgdaten",
+      "mount": "/var/lib/postgresql/data",
+      "owner": "70:70"
+    },
+    {
+      "backup": true,
+      "id": "medien",
+      "mount": "/medien",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 768,
+    "workers": 2
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "fb41df5ca77c5b769acac189cbcba3aff6809c9c"
+}

@@ -427,7 +427,10 @@ def test_nextcloud_index_runs_in_its_own_container(tmp_path, monkeypatch):
     from schulplattform import installer, production
     calls = []
     stack = types.SimpleNamespace(
-        files_block=lambda app: "files",
+        apps=("gswb", "schulwissen"),
+        # Since schulwissen 0.2.0 the Betreuung may set up Nextcloud in the browser: no platform
+        # files block needed, the app itself says "nichts zu tun".
+        files_block=lambda app: "",
         service_state=lambda app, service: {"health": "healthy"},
         compose=lambda app, *args, **kw: calls.append((app, args)) or "",
     )
@@ -438,6 +441,73 @@ def test_nextcloud_index_runs_in_its_own_container(tmp_path, monkeypatch):
     [(app, args)] = calls
     assert app == "schulwissen" and args[:3] == ("run", "--rm", "--no-deps")
     assert "exec" not in args and args[-4:] == ("manage.py", "nextcloud_indexieren", "--anzahl", "50")
+
+
+def test_schulwissen_indexes_only_from_the_platform_timer(tmp_path):
+    layout, stack, domains = render(tmp_path, sample())
+    override = yaml.load((layout.generated / "schulwissen.yml").read_text(), Loader=_TagLoader)
+    assert override["services"]["app"]["environment"]["SW_HINTERGRUND"] == "false"
+
+
+def _schulwissen_stack(tmp_path, old_tables):
+    layout, stack, domains = render(tmp_path, sample())
+    events = []
+
+    def compose(app, *argv, **kw):
+        events.append(("compose", app, argv))
+        return f"{old_tables}\n" if "psql" in argv and "-tAc" in argv else ""
+    stack.compose = compose
+    stack.command = lambda argv, **kw: events.append(("command", tuple(argv))) or ""
+    return layout, stack, domains, events
+
+
+def test_schulwissen_migrate_refuses_the_old_database_with_a_hint(tmp_path):
+    from schulplattform.state import StateError
+    layout, stack, domains, events = _schulwissen_stack(tmp_path, 7)
+    with pytest.raises(StateError, match="schulwissen-umstieg"):
+        stack.migrate("schulwissen")
+    assert not any("platform_migrate" in e[2] for e in events if e[0] == "compose")
+    layout, stack, domains, events = _schulwissen_stack(tmp_path / "neu", 0)
+    stack.migrate("schulwissen")
+    assert ("compose", "schulwissen", ("run", "--rm", "--no-deps", "--pull", "never", "app", "python", "manage.py",
+                                       "platform_migrate")) in events
+
+
+def test_schulwissen_umstieg_asks_backs_up_then_empties(tmp_path, monkeypatch):
+    import io
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from schulplattform import appsetup
+    from schulplattform.state import StateError
+    layout, stack, domains, events = _schulwissen_stack(tmp_path, 3)
+    platform = SimpleNamespace(stack=stack, layout=layout)
+    typed = []
+
+    class Tty(io.StringIO):
+        def write(self, text):
+            return len(text)
+    monkeypatch.setattr(appsetup, "open_tty", lambda: nullcontext(Tty(typed.pop(0))))
+    backup = lambda app: events.append(("backup", app)) or {"archive": "schulwissen-x.spbk"}
+    typed[:] = ["nein\n"]
+    with pytest.raises(StateError, match="Abgebrochen"):
+        appsetup.schulwissen_umstieg(platform, backup=backup)
+    assert all(e[0] == "compose" and ("psql" in e[2] or e[2][0] == "up") for e in events)  # only looked
+    events.clear()
+    typed[:] = ["ja\n"]
+    appsetup.schulwissen_umstieg(platform, backup=backup)
+    kinds = [e[0] if e[0] != "compose" else e[2][0] for e in events]
+    assert kinds.index("backup") < kinds.index("stop") < kinds.index("command")
+    [wipe] = [e[1] for e in events if e[0] == "command"]
+    assert "sp-schulwissen_medien:/medien" in wipe and wipe[-4:] == ("/medien", "-mindepth", "1", "-delete")
+    drop = events[-1][2]
+    assert "DROP DATABASE schulwissen WITH (FORCE)" in drop and "CREATE DATABASE schulwissen OWNER schulwissen" in drop
+    # New schema already: nothing to ask, nothing deleted.
+    layout, stack, domains, events = _schulwissen_stack(tmp_path / "neu", 0)
+    appsetup.schulwissen_umstieg(SimpleNamespace(stack=stack, layout=layout), backup=backup)
+    assert not any(e[0] in ("backup", "command") for e in events)
+    stack.apps = tuple(a for a in stack.apps if a != "schulwissen")
+    with pytest.raises(StateError, match="not installed"):
+        appsetup.schulwissen_umstieg(SimpleNamespace(stack=stack, layout=layout), backup=backup)
 
 
 def test_tafel_gallery_and_video_search_stay_off_until_configured(tmp_path):
