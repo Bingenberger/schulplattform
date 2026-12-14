@@ -1,0 +1,52 @@
+{
+  "acceptance": {
+    "amd64Build": "344605c47af9188610144d359c5c138fd7d2cf454120791bd75513c807cea8d7",
+    "domainRollback": "512d583aa6d95cdf838720096f3eaef988d344ff988c53a6322565fd0347374b",
+    "licenses": "64ca922517792a33791122cdf4fd39e4c9e9fd6b515b3b596abaf4acb8a80923",
+    "negativeAccess": "93fd8d67a7bdfb6a821ec4e12458f87d6ed5a6c133d2b875fe06ee7bd2d10a80",
+    "restore": "a0dc5b45b8f26318ba1482f5190df43a9f2117cdd1edde1229b961127fb0d4e2",
+    "sbom": "2ae93aef748cc55514a6c9f5f72e01b010d4fbd7287df89f1230ef48698b88ec",
+    "standalone": "65495dbf804649181a644eb7bf518e22ba9dc19e5f4fe3719975e2160718a599"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/bildergalerie/docker-compose.yml"
+  ],
+  "database": {
+    "account": "bildergalerie",
+    "engine": "sqlite",
+    "name": "bildergalerie"
+  },
+  "domainEnvironment": [
+    "BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "bildergalerie",
+  "image": "ghcr.io/bingenberger/bildergalerie:0.1.2@sha256:9166ed51908e180eb5d07e43ce149d29f2eb61d1779d16e33fcb420e664f02bc",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "db",
+      "mount": "/data/db",
+      "owner": "10001:10001"
+    },
+    {
+      "backup": true,
+      "id": "media",
+      "mount": "/data/media",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 512,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "6cdb802f33c82b19bc1fc93904868d53df4bd3c9"
+}

@@ -80,7 +80,7 @@
   {
     "app": "schulanmeldung",
     "baseCommit": "b6b6c3d98573a0131a401f04eafab48b61f9b42e",
-    "implementationCommit": "28d9652a293e188a3dbecc320cc982c614f1cb48",
+    "implementationCommit": "9c0bcc5bb0922726e9aea6d11fdaa10065279da2",
     "patch": "patches/schulanmeldung/changes.patch"
   },
   {

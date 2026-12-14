@@ -1,0 +1,53 @@
+{
+  "acceptance": {
+    "amd64Build": "38cd65cec2e906b1c9ab62a79b7cc193f84f34ed983bd617085b792df3e4a4a6",
+    "domainRollback": "1ff2979f1778f53594cf65653087e479d31e7c8df00987d330dd55081aa77741",
+    "licenses": "1f8241357dd9c17af04c5cb89c574814b3dbae1194ee8495dacba426502d4617",
+    "negativeAccess": "18c4666ab2e05c5cb91857e2978f1bbb952f3ecf38ccf0c8dcbc30f2357389ad",
+    "restore": "cf12fda29e794a72e8a2eeed54b259e7f874c133c1369250436af0d531fc002e",
+    "sbom": "dfe3785ef1fa3df11c67b6b13766142901471636626777fa4fa43cd971c173da",
+    "standalone": "37876dc9a3fa7f2c91e9d7dfffbd340eac1b8717539a6dbc965cb3e45cedab6d"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/fahrradausbildung/docker-compose.yml",
+    "compose/fahrradausbildung/docker/init-postgres.sh"
+  ],
+  "database": {
+    "account": "fahrrad",
+    "engine": "postgres16",
+    "name": "fahrrad"
+  },
+  "domainEnvironment": [
+    "FP_OEFFENTLICHE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "fahrradausbildung",
+  "image": "ghcr.io/bingenberger/fahrradausbildung:0.2.2@sha256:371991d4fe4a93a285f349bc8e23a2db25267aa6285e849a72a1f58b63d031e9",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "pgdata",
+      "mount": "/var/lib/postgresql/data",
+      "owner": "70:70"
+    },
+    {
+      "backup": true,
+      "id": "vorlagen",
+      "mount": "/vorlagen",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 768,
+    "workers": 2
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "b887ad17d9f9e0fce22e6bb8424a3d1f0636fa0a"
+}

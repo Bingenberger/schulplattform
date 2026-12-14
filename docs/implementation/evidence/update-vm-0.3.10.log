@@ -1,0 +1,16 @@
+VM-Abnahme Update 0.3.9 -> 0.3.10 (14. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+App: schulanmeldung (SL-Office). Host-Code 2143f48 (unverändert), Bundle 0.3.9, danach Bundle 0.3.10.
+App-Tests schulanmeldung 9c0bcc5 (Tag v0.1.2): 451/451 (Dockerfile-Target tests). Einziger Commit seit 0.1.1:
+Upload-Route erlaubt Einbetten durch eigene Seiten (PDF-Vorschau), keine Migration. Proxy setzt keine Frame-Header.
+
+$ ./install.sh apply --bundle 0.3.9 ...                                 -> completed, schulanmeldung 0.1.1 healthy
+Prüfskript im App-Container (echtes Image, echte DB, Testkonto + Testdatei danach entfernt; Dokumentzuordnung gepatcht):
+  0.1.1: GET /uploads/<pdf> 200, X-Frame-Options DENY, frame-ancestors 'self' fehlt  (Fehler nachgestellt)
+$ ./install.sh plan --bundle 0.3.10 ...                                 -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.10 ... --reconfigure                  -> completed, app + worker 0.1.2 healthy
+  0.1.2: GET /uploads/<pdf> 200, X-Frame-Options SAMEORIGIN, frame-ancestors 'self'
+         GET /login weiterhin DENY / frame-ancestors 'none'; über den Proxy https://anmeldung.schule.test/login 200, DENY
+  /health/ready 200
+$ ./install.sh backup --app schulanmeldung                              -> ok, offsite ok
+$ ./install.sh restore-probe schulanmeldung                             -> ok
+Nicht geprüft: echter Server, PDF-Vorschau im Browser mit echtem Dokument.

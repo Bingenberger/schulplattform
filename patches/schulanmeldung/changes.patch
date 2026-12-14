@@ -1,3 +1,50 @@
+From 5dcc86a0d5323abbb3e62389ca2638f3deb973f4 Mon Sep 17 00:00:00 2001
+From: Bingenberger <florian@foerster.rocks>
+Date: Thu, 5 Nov 2026 09:11:20 +0100
+Subject: [PATCH 1/4] Plattform-Integration: Container, Erinnerungsdienst,
+ Readiness, Proxy-Vertrauen
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- /health/live und /health/ready (alembic_version == Heads der Migrationen; legt nichts an)
+- `flask create-admin`: persönlicher Administrator ohne Standardpasswort; 2FA beim ersten Login
+- sl_worker.py: stündliche Terminerinnerungen als eigener Dienst mit Herzschlag
+  (ersetzt den systemd-Timer im Container)
+- SL_OFFICE_PROXY_IPS: X-Forwarded-* nur von expliziten Proxy-Adressen
+- SL_OFFICE_SECRET_KEY_FILE, SL_OFFICE_BACKUP_FOLDER
+- Dockerfile (Digest, Hash-Lockfile, UID 10001, /data), Unterschrift nicht im Image,
+  docker-compose.yml mit app und worker, gunicorn.conf.py ohne Zugriffsprotokoll
+- Gunicorn 21.2.0 -> 26.2.0 (Request-Smuggling-Lücke, behoben ab 22.0)
+- Tests: Readiness vor/nach Upgrade, unbekannte Revision, Proxy-Vertrauen,
+  Schlüsseldatei, create-admin
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .dockerignore          |  14 ++++++
+ Dockerfile             |  20 +++++++++
+ PLATFORM.md            |  45 +++++++++++++++++++
+ README.md              |   7 +++
+ app.py                 |  19 +++++++-
+ config.py              |  23 +++++++++-
+ docker-compose.yml     |  65 +++++++++++++++++++++++++++
+ gunicorn.conf.py       |  12 +++++
+ requirements.lock      |  32 +++++++++++++
+ requirements.txt       |   2 +-
+ sl_office/platform.py  |  82 +++++++++++++++++++++++++++++++++
+ sl_worker.py           |  44 ++++++++++++++++++
+ tests/test_platform.py | 100 +++++++++++++++++++++++++++++++++++++++++
+ 13 files changed, 462 insertions(+), 3 deletions(-)
+ create mode 100644 .dockerignore
+ create mode 100644 Dockerfile
+ create mode 100644 PLATFORM.md
+ create mode 100644 docker-compose.yml
+ create mode 100644 gunicorn.conf.py
+ create mode 100644 requirements.lock
+ create mode 100644 sl_office/platform.py
+ create mode 100644 sl_worker.py
+ create mode 100644 tests/test_platform.py
+
 diff --git a/.dockerignore b/.dockerignore
 new file mode 100644
 index 0000000..13cf7d7
@@ -596,3 +643,256 @@ index 0000000..ab41d56
 +
 +if __name__ == "__main__":
 +    unittest.main()
+-- 
+2.43.0
+
+
+From fbe5993faa0ad93551e1c1f9e235377bd0805500 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Thu, 5 Nov 2026 09:12:07 +0100
+Subject: [PATCH 2/4] Publish versioned amd64 release images to GHCR on version
+ tags
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/release-image.yml | 56 +++++++++++++++++++++++++++++
+ 1 file changed, 56 insertions(+)
+ create mode 100644 .github/workflows/release-image.yml
+
+diff --git a/.github/workflows/release-image.yml b/.github/workflows/release-image.yml
+new file mode 100644
+index 0000000..6051cb4
+--- /dev/null
++++ b/.github/workflows/release-image.yml
+@@ -0,0 +1,56 @@
++# Managed by the Schulplattform repository (templates/release/app-release-workflow.yml).
++# Builds the amd64 release image(s) of a version tag and publishes them to GHCR
++# with SBOM and provenance attestations. Uses only the runner's Docker CLI; no
++# third-party actions. The standalone docker-compose.yml is unaffected.
++name: Release image
++
++on:
++  push:
++    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
++
++permissions:
++  contents: read
++  packages: write
++
++concurrency:
++  group: release-${{ github.ref }}
++  cancel-in-progress: false
++
++jobs:
++  image:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 90
++    steps:
++      - name: Checkout tagged commit
++        run: |
++          set -eu
++          git init -q src
++          git -C src fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
++          git -C src checkout -q FETCH_HEAD
++      - name: Build and publish
++        env:
++          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          IMAGES: "schulanmeldung=final"
++        run: |
++          set -eu
++          cd src
++          version="${GITHUB_REF_NAME#v}"
++          owner="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
++          printf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
++          docker buildx create --use --name release --driver docker-container >/dev/null
++          : > ../digests.txt
++          for entry in ${IMAGES}; do
++            name="${entry%%=*}"; target="${entry#*=}"
++            set -- --platform linux/amd64 --provenance=mode=max --sbom=true \
++              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
++              --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
++              --label "org.opencontainers.image.version=${version}" \
++              --tag "ghcr.io/${owner}/${name}:${version}" \
++              --metadata-file "../meta-${name}.json" --push
++            if [ "${target}" != "-" ]; then set -- "$@" --target "${target}"; fi
++            docker buildx build "$@" .
++            digest="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["containerimage.digest"])' "../meta-${name}.json")"
++            printf 'ghcr.io/%s/%s:%s@%s\n' "${owner}" "${name}" "${version}" "${digest}" >> ../digests.txt
++          done
++          { echo '### Published images'; echo; echo '```'; cat ../digests.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
++          docker logout ghcr.io
+-- 
+2.43.0
+
+
+From 28d9652a293e188a3dbecc320cc982c614f1cb48 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Thu, 5 Nov 2026 12:28:27 +0100
+Subject: [PATCH 3/4] Publish versioned amd64 release images to GHCR on version
+ tags
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/release-image.yml | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/release-image.yml b/.github/workflows/release-image.yml
+index 6051cb4..a9631c1 100644
+--- a/.github/workflows/release-image.yml
++++ b/.github/workflows/release-image.yml
+@@ -22,10 +22,15 @@ jobs:
+     timeout-minutes: 90
+     steps:
+       - name: Checkout tagged commit
++        env:
++          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+         run: |
+           set -eu
+           git init -q src
+-          git -C src fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
++          # The token makes the fetch work for private repositories as well.
++          auth="$(printf 'x-access-token:%s' "${REPO_TOKEN}" | base64 -w0)"
++          git -C src -c http.extraheader="AUTHORIZATION: basic ${auth}" \
++            fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+           git -C src checkout -q FETCH_HEAD
+       - name: Build and publish
+         env:
+-- 
+2.43.0
+
+
+From 9c0bcc5bb0922726e9aea6d11fdaa10065279da2 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 4 Dec 2026 15:44:01 +0100
+Subject: [PATCH 4/4] =?UTF-8?q?PDF-Vorschau:=20hochgeladene=20Dokumente=20?=
+ =?UTF-8?q?d=C3=BCrfen=20von=20eigenen=20Seiten=20eingebettet=20werden?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Die Vorschau auf der Schülerseite lädt PDFs in einem iframe. Durch
+X-Frame-Options DENY und frame-ancestors 'none' sperrte der Browser
+sie mit "Verbindung abgelehnt". Die Upload-Route erlaubt jetzt
+SAMEORIGIN; alle übrigen Antworten bleiben unframebar.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ app.py                           |  6 ++++--
+ security.py                      | 24 ++++++++++++++++------
+ tests/test_application_access.py | 34 ++++++++++++++++++++++++++++++++
+ 3 files changed, 56 insertions(+), 8 deletions(-)
+
+diff --git a/app.py b/app.py
+index 630fae6..254831e 100644
+--- a/app.py
++++ b/app.py
+@@ -17,7 +17,7 @@ from reportlab.pdfgen import canvas
+ from reportlab.lib.units import cm
+ from reportlab.lib.colors import black, lightgrey
+ from config import load_config
+-from security import init_security
++from security import allow_same_origin_framing, init_security
+ from sl_office import school_year
+ from document_service import find_managed_document
+ from migrations_ext import migrate
+@@ -431,7 +431,9 @@ def uploaded_file(filename):
+     if find_managed_document(filename) is None:
+         from flask import abort
+         abort(404)
+-    return send_from_directory(current_app.config['UPLOAD_FOLDER'], filename)
++    # The student page shows these PDFs in an embedded preview (iframe).
++    return allow_same_origin_framing(
++        send_from_directory(current_app.config['UPLOAD_FOLDER'], filename))
+ 
+ 
+ @route('/schueler/<int:id>/rueckstellung', methods=['GET', 'POST'])
+diff --git a/security.py b/security.py
+index 2378486..48e6f57 100644
+--- a/security.py
++++ b/security.py
+@@ -4,6 +4,23 @@ from flask_wtf.csrf import CSRFProtect
+ 
+ csrf = CSRFProtect()
+ 
++BASE_CSP = (
++    "default-src 'self'; base-uri 'self'; frame-ancestors {ancestors}; form-action 'self'; "
++    "object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
++    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net"
++)
++
++
++def allow_same_origin_framing(response):
++    """Let the application's own pages embed this response, e.g. the PDF preview.
++
++    Every other response stays unframeable; the after_request hook only fills
++    in headers a view has not set itself.
++    """
++    response.headers["X-Frame-Options"] = "SAMEORIGIN"
++    response.headers["Content-Security-Policy"] = BASE_CSP.format(ancestors="'self'")
++    return response
++
+ 
+ def init_security(app):
+     csrf.init_app(app)
+@@ -14,12 +31,7 @@ def init_security(app):
+         response.headers.setdefault("Referrer-Policy", "same-origin")
+         response.headers.setdefault("X-Frame-Options", "DENY")
+         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+-        response.headers.setdefault(
+-            "Content-Security-Policy",
+-            "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; "
+-            "object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net",
+-        )
++        response.headers.setdefault("Content-Security-Policy", BASE_CSP.format(ancestors="'none'"))
+         response.headers.setdefault("Cache-Control", "no-store")
+         if app.config.get("ENV_NAME") == "production":
+             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+diff --git a/tests/test_application_access.py b/tests/test_application_access.py
+index 510671e..1329656 100644
+--- a/tests/test_application_access.py
++++ b/tests/test_application_access.py
+@@ -122,6 +122,40 @@ class ApplicationAccessTests(unittest.TestCase):
+             db.session.delete(db.session.get(User, user_id))
+             db.session.commit()
+ 
++    def test_managed_upload_may_be_framed_by_own_pages(self):
++        """The PDF preview on the student page embeds uploads in an iframe."""
++        import tempfile
++        from unittest.mock import patch
++
++        with app.app_context():
++            user = User(username="frame-test", password_hash="unused", role="Administrator")
++            db.session.add(user)
++            db.session.commit()
++            user_id = user.id
++        self.addCleanup(self._remove_user, user_id)
++
++        with self.client.session_transaction() as session:
++            session["_user_id"] = str(user_id)
++            session["_fresh"] = True
++
++        with tempfile.TemporaryDirectory() as folder:
++            with open(os.path.join(folder, "befund.pdf"), "wb") as handle:
++                handle.write(b"%PDF-1.4\n")
++            previous = app.config["UPLOAD_FOLDER"]
++            app.config["UPLOAD_FOLDER"] = folder
++            try:
++                with patch("app.find_managed_document", return_value=object()):
++                    response = self.client.get("/uploads/befund.pdf")
++            finally:
++                app.config["UPLOAD_FOLDER"] = previous
++            response.close()
++
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.headers["X-Frame-Options"], "SAMEORIGIN")
++        csp = response.headers["Content-Security-Policy"]
++        self.assertIn("frame-ancestors 'self'", csp)
++        self.assertNotIn("frame-ancestors 'none'", csp)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+-- 
+2.43.0
+
