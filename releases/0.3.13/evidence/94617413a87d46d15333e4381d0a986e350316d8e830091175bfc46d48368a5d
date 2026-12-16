@@ -1,0 +1,31 @@
+{
+  "app": "schulanmeldung",
+  "artifacts": [],
+  "images": {
+    "schulanmeldung": "ghcr.io/bingenberger/schulanmeldung:0.1.2@sha256:66dd186a5a64aeca2f0861f696a69dd36515708fb5033cc4eb8d0c19ed43c54d"
+  },
+  "inspection": {
+    "schulanmeldung": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "9c0bcc5bb0922726e9aea6d11fdaa10065279da2",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/schulanmeldung",
+        "org.opencontainers.image.version": "0.1.2"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "9c0bcc5bb0922726e9aea6d11fdaa10065279da2",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "9c0bcc5bb0922726e9aea6d11fdaa10065279da2"
+}

@@ -8,7 +8,7 @@
   {
     "app": "schulwissen",
     "baseCommit": "a9673bc343a3a6eea1c15f533d0e89061e669b32",
-    "implementationCommit": "8e868bdf02f885f2e0c7a4f2d66aff9b790e14ff",
+    "implementationCommit": "9f487d7bfa0c242280a5632cbf7f2296fd52ccac",
     "patch": "patches/schulwissen/changes.patch"
   },
   {

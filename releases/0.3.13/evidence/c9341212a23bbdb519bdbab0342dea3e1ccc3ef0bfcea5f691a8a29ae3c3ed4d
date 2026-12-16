@@ -1,0 +1,17 @@
+{
+  "app": "gswb",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/gswb-container.json",
+      "sha256": "f06b2e5de0f420485e8f2d2a7661ed585fcf998cbc0917458718dc089340e3ab"
+    }
+  ],
+  "item": "standalone",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "standalone evidence from the local pilot work packages.",
+  "testedCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab"
+}

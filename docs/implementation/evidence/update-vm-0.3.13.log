@@ -1,0 +1,20 @@
+VM-Abnahme Update 0.3.11 -> 0.3.13 (16. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+App: schulwissen 0.4.0 = 9f487d7 (Konzepte mit Kapiteln: anlegen, ordnen, blättern, Beschluss für das ganze Konzept,
+Druck). Migrationen seiten 0008/0009 (nur neue Spalten). Keine neuen Variablen, Dockerfile/Compose unverändert.
+App-Tests: 773/773, ruff sauber. Lokal: 0.3.0-Image (GHCR) mit Konto, Seite, Arbeitspläne an -> platform_migrate des
+neuen Images ok, Daten und Schalter erhalten, /health/ready 200 bei read_only.
+Direkter Sprung von 0.3.11 (Serverstand) über 0.3.12 hinweg.
+
+$ ./install.sh apply --bundle 0.3.11 ...                                 -> completed, schulwissen 0.2.0 healthy
+  app-setup schulwissen, Seite "Hausaufgabenkonzept", Datei im Volume medien, HTTPS-Anmeldung ok
+$ ./install.sh plan --bundle 0.3.13 ...                                 -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.13 ... --reconfigure                  -> completed, schulwissen 0.4.0 healthy
+  Seite und Verlauf erhalten, Datei erhalten, Anmeldung mit bisherigem Passwort; /arbeitsplaene/ 200 (eingeschaltet),
+  /suche?q=Haus 200, /verwaltung/ 200, keine Tracebacks
+$ ./install.sh schulwissen-umstieg / nextcloud-index                    -> jeweils "nichts zu tun"
+$ ./install.sh backup --app schulwissen                                 -> ok, offsite ok
+$ ./install.sh restore-probe schulwissen                                -> 1 von 4 Läufen "fehler" (StateError):
+  createdb fand keinen Server. Ursache: pg_isready über den Unix-Socket traf den Init-Server des Postgres-Images,
+  der danach herunterfährt. Fix in backups.py: Bereitschaft über TCP (-h 127.0.0.1), Abbruch nach 60 s mit Meldung.
+  Nach dem Fix: 10 von 10 Läufen ok.
+Nicht geprüft: echter Server, echte Nextcloud.

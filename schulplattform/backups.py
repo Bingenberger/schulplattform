@@ -533,13 +533,15 @@ class BackupService:
         self.stack.command([self.stack.docker, "run", "-d", "--rm", "--name", name, "--network", "none",
                             "-e", f"POSTGRES_PASSWORD={password}", "-v", f"{work}:/backup:ro", image])
         try:
+            # Over TCP: the image's init server answers on the Unix socket only and then shuts down
+            # (VM 0.3.13: createdb hit the gap); only the final server listens on 127.0.0.1.
             for _ in range(60):
-                if not self.stack.command([self.stack.docker, "exec", name, "pg_isready", "-U", "postgres"],
-                                          check=False).strip().endswith("accepting connections"):
-                    import time
-                    time.sleep(1)
-                else:
+                if self.stack.command([self.stack.docker, "exec", name, "pg_isready", "-U", "postgres",
+                                       "-h", "127.0.0.1"], check=False).strip().endswith("accepting connections"):
                     break
+                time.sleep(1)
+            else:
+                raise StateError("Prüf-Datenbank nach 60 Sekunden nicht bereit")
             self.stack.command([self.stack.docker, "exec", name, "psql", "-q", "-U", "postgres", "-f",
                                 "/backup/globals.sql"], check=False)
             self.stack.command([self.stack.docker, "exec", name, "createdb", "-U", "postgres", info["database"]])

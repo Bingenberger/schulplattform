@@ -180,6 +180,34 @@ def test_backup_waits_until_a_paused_app_is_healthy_again(monkeypatch):
     assert service._await_health("sl-journal", seconds=150) is False
 
 
+def test_restore_probe_waits_for_the_final_postgres_server(tmp_path, monkeypatch):
+    # VM (0.3.13): the image's init server answers on the Unix socket and then shuts down;
+    # pg_isready over the socket said "accepting connections" just before, and createdb failed.
+    # Only the final server listens on TCP.
+    from schulplattform import backups
+    calls, tcp_answers = [], iter(["no response", "no response", "accepting connections"])
+
+    def command(argv, check=True, **kw):
+        calls.append(argv)
+        if "pg_isready" in argv:
+            return next(tcp_answers) if "-h" in argv else "/var/run/postgresql:5432 - accepting connections"
+        if "-At" in argv:
+            return "3|1|schulwissen"
+        return ""
+    service = backups.BackupService.__new__(backups.BackupService)
+    service.stack = type("S", (), {"docker": "docker", "command": staticmethod(command)})()
+    monkeypatch.setattr(backups.time, "sleep", lambda seconds: None)
+    result = service._probe_postgres("schulwissen", {"engine": "postgres16", "database": "schulwissen"}, tmp_path)
+    assert result == {"tables": 3, "foreignKeys": 1, "owner": "schulwissen"}
+    checks = [argv for argv in calls if "pg_isready" in argv]
+    assert len(checks) == 3 and all(argv[-2:] == ["-h", "127.0.0.1"] for argv in checks)
+    assert calls.index(checks[-1]) < next(i for i, argv in enumerate(calls) if "createdb" in argv)
+    tcp_answers = iter(lambda: "no response", None)
+    with pytest.raises(StateError, match="nicht bereit"):
+        service._probe_postgres("schulwissen", {"engine": "postgres16", "database": "schulwissen"}, tmp_path)
+    assert calls[-1][:3] == ["docker", "rm", "-f"]  # probe container removed either way
+
+
 def test_restore_accepts_the_printed_archive_name(tmp_path):
     from types import SimpleNamespace
     import pytest
