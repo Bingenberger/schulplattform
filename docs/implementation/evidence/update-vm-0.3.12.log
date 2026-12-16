@@ -1,0 +1,19 @@
+VM-Abnahme Update 0.3.11 -> 0.3.12 (16. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+App: schulwissen 0.3.0 = 8e868bd (Arbeitspläne als Zusatzfunktion, neue Oberfläche, gruppierte Suche, Vorschaufenster,
+Datum für Protokolle, Namen im Konto). Migrationen seiten 0006/0007 (0007 belegt Vorlage "Protokoll" mit Datum vor),
+arbeitsplan 0001/0002. Keine neuen Variablen, Dockerfile/Compose unverändert. Host-Code unverändert (6bee360).
+App-Tests: 685/685, ruff sauber. Lokal: 0.2.0-Image (GHCR) mit Konto + Seite -> platform_migrate des neuen Images ok,
+Seite mit Verlauf erhalten, /health/ready 200 bei read_only.
+
+$ ./install.sh apply --bundle 0.3.11 ...                                 -> completed, schulwissen 0.2.0 healthy
+  app-setup schulwissen, Seite "Hausaufgabenkonzept" (dienste.anlegen), Datei im Volume medien, HTTPS-Anmeldung ok
+$ ./install.sh plan --bundle 0.3.12 ...                                 -> signature-and-manifests-verified
+$ ./install.sh apply --bundle 0.3.12 ... --reconfigure                  -> completed, schulwissen 0.3.0 healthy
+  Seite und Verlauf erhalten, Datei im Volume erhalten, Anmeldung mit bisherigem Passwort, /verwaltung/ 200
+  Arbeitspläne: aus -> /arbeitsplaene/ 404 (Zusatzfunktion); eingeschaltet -> /arbeitsplaene/ 200, /einrichten/ 200
+  /suche?q=Haus 200; keine Tracebacks im App-Log
+$ ./install.sh schulwissen-umstieg                                      -> "nichts zu tun"
+$ ./install.sh nextcloud-index                                          -> "nichts zu tun" (kein Zugang)
+$ ./install.sh backup --app schulwissen                                 -> ok, offsite ok
+$ ./install.sh restore-probe schulwissen                                -> ok
+Nicht geprüft: echter Server, echte Nextcloud.

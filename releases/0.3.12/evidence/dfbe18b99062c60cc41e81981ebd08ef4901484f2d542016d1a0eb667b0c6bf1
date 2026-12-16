@@ -1,0 +1,36 @@
+{
+  "app": "gswb",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/gswb-image.json",
+      "sha256": "2e72f8b07ed6b2a8cc222823427163c23d467f3bb0121768ca6a52c65de6131b"
+    }
+  ],
+  "images": {
+    "gswb": "ghcr.io/bingenberger/gswb:0.2.0@sha256:01f3c543afff2caa447940f40a278d73b46ed28c7858e0523aaa668470bdc372"
+  },
+  "inspection": {
+    "gswb": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/gswb",
+        "org.opencontainers.image.version": "0.2.0"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab"
+}

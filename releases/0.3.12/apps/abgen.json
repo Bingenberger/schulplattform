@@ -1,0 +1,56 @@
+{
+  "acceptance": {
+    "amd64Build": "51cdd805382346d838dba057cc89025d0cccf49ca416a9f89248f57b73a13d2a",
+    "domainRollback": "aac3f47ee7d6d5f2c52f96f1a8b02e17c8896b03a8294661665a4e7dac39001e",
+    "licenses": "1beb9246cc38a27d68d434bd5033e52cbce58df0ed1c4a9d0b61db2b965d6592",
+    "negativeAccess": "c9f92047d1d575d13c5c6252afd7c76e92304d0ce8a971af5195834065754ac8",
+    "restore": "88dc6fa61911f03e5988403e2b1a458ea5761048363ac15415f3ea42240c5477",
+    "sbom": "9ba5d9a22098071a60c37b8d18dc0cc04e460587d529c91b0fe4e39040b5f5d8",
+    "standalone": "67a065adfbb03ce99ede784ae20905d54aa828eec7d4c8d21a7dce00f340913a"
+  },
+  "auxiliaryImages": {
+    "abgen-pdf": "ghcr.io/bingenberger/abgen-pdf:0.3.4@sha256:21b8c00c4f27f36e58635a3c704cc5c4913ed6b71e2d8240eb2fe9864fc49066"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/abgen/docker-compose.yml",
+    "compose/abgen/docker/init-postgres.sh"
+  ],
+  "database": {
+    "account": "abgen",
+    "engine": "postgres18",
+    "name": "abgen"
+  },
+  "domainEnvironment": [
+    "WEB_ORIGIN"
+  ],
+  "health": {
+    "live": "/api/health/live",
+    "ready": "/api/health/ready"
+  },
+  "id": "abgen",
+  "image": "ghcr.io/bingenberger/abgen:0.3.4@sha256:3d643a990e242c4ffdb360f07d12d8906b1c7160e34e65f271c497ef7b581ac3",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "assets",
+      "mount": "/app/data/assets",
+      "owner": "10001:10001"
+    },
+    {
+      "backup": true,
+      "id": "postgres",
+      "mount": "/var/lib/postgresql",
+      "owner": "70:70"
+    }
+  ],
+  "port": 3000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 1024,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604"
+}

@@ -1,0 +1,12 @@
+{
+  "app": "gswb",
+  "artifacts": [],
+  "item": "restore",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab",
+  "schemaVersion": 1,
+  "status": "open",
+  "summary": "No restore evidence recorded for gswb.",
+  "testedCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab"
+}
