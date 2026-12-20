@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "441114812413e9cab49d92248a0b48d6b75870e0ff8f527c5129a82d1c31fc42",
+    "domainRollback": "0828311ca2f5cdee7dffa6e32be24bc59636c475fb02619654f400784d8e045e",
+    "licenses": "49f4dc3565d1d96998dd76d8964da0dd3de41e392532f0e9b5e1a5b3face5edd",
+    "negativeAccess": "c9b7116b7c5d8397afeb7c660485120689a2a3d7cb515a15cbffe5c503ab43fb",
+    "restore": "da334a1dcc0a7ffb48496f04e25fb1954f04c80eb563116e0250a8e34674fbeb",
+    "sbom": "749fad9c5532effc59e1b17a1afaf91ecfd5d3aab70fb750655a79df2683af0e",
+    "standalone": "c5d029a736019637df33e296f186172e48ad2388b8d400fe23f5e804b25c710b"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/grundschulbuch/docker-compose.yml"
+  ],
+  "database": {
+    "account": "grundschulbuch",
+    "engine": "files",
+    "name": "grundschulbuch"
+  },
+  "domainEnvironment": [
+    "BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "grundschulbuch",
+  "image": "ghcr.io/bingenberger/grundschulbuch:0.1.1@sha256:e5f9b06109fd467d0cdab6c456e04a194e4d2f10fbbc9e3bbcd261a4ac19604c",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 3000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 512,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "43dda6ce0db0edc85767cf0d0646bfa1e4f50a49"
+}

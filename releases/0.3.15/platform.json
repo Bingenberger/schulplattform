@@ -1,0 +1,8 @@
+{
+  "images": {
+    "schulplattform-dashboard": "ghcr.io/bingenberger/schulplattform-dashboard:0.2.1@sha256:2070760280a392d6c973dddb40b4b137c2849243b05cc26e2ff15322486a061c",
+    "schulplattform-relay": "ghcr.io/bingenberger/schulplattform-relay:0.2.1@sha256:606235f0013777ae1f286e2b1e729e3a654709f877dd603c78d763341baa8468"
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "e795fdb188ad3bc01104f08ec587ab03d3dd9712"
+}

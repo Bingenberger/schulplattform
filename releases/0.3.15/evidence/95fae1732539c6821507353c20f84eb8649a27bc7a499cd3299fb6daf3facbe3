@@ -1,0 +1,12 @@
+{
+  "app": "fundkiste",
+  "artifacts": [],
+  "images": {
+    "fundkiste": "ghcr.io/bingenberger/fundkiste:0.1.1@sha256:df3f5248aa18c224e481cebab1e3c024933e2088f8d54da9086bac5e6f427697"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

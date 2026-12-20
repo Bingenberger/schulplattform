@@ -29,7 +29,7 @@ git clone https://github.com/Bingenberger/schulplattform.git /opt/schulplattform
 cd /opt/schulplattform
 ```
 
-`main` enthält das signierte Release-Bundle (`releases/0.3.14`). Den Vertrauensschlüssel getrennt beziehen. Vergleichen Sie den Fingerabdruck auf einem **anderen Weg** (z. B. telefonisch oder aus dieser Dokumentation auf einem anderen Gerät):
+`main` enthält das signierte Release-Bundle (`releases/0.3.15`). Den Vertrauensschlüssel getrennt beziehen. Vergleichen Sie den Fingerabdruck auf einem **anderen Weg** (z. B. telefonisch oder aus dieser Dokumentation auf einem anderen Gerät):
 
 ```sh
 python3 -c "import hashlib,base64;k=open('release-keys/schulplattform-release.pub').read().split('\n')[1];print('SHA256:'+hashlib.sha256(base64.b64decode(k)[-32:]).hexdigest())"
@@ -41,8 +41,8 @@ python3 -c "import hashlib,base64;k=open('release-keys/schulplattform-release.pu
 ```sh
 ./install.sh preflight          # nur lesend; muss "blockers": [] zeigen
 ./install.sh configure          # Fragen auf dem Terminal: Domains, Let's-Encrypt-Kontakt, IP, SMTP, Backup
-./install.sh smtp-password --bundle releases/0.3.14 --trusted-key release-keys/schulplattform-release.pub  # nur bei SMTP mit Anmeldung; Eingabe unsichtbar
-./install.sh plan --bundle releases/0.3.14 --trusted-key release-keys/schulplattform-release.pub
+./install.sh smtp-password --bundle releases/0.3.15 --trusted-key release-keys/schulplattform-release.pub  # nur bei SMTP mit Anmeldung; Eingabe unsichtbar
+./install.sh plan --bundle releases/0.3.15 --trusted-key release-keys/schulplattform-release.pub
 ```
 
 `plan` zeigt die offenen Abnahmepunkte des Release, etwa die Lizenzprüfung A0.
@@ -52,7 +52,7 @@ Beginnen Sie mit `acme_environment = "staging"`.
 ## 5. Installieren
 
 ```sh
-./install.sh apply --bundle releases/0.3.14 --trusted-key release-keys/schulplattform-release.pub
+./install.sh apply --bundle releases/0.3.15 --trusted-key release-keys/schulplattform-release.pub
 ```
 
 Erwartet: Am Ende eine Tabelle je App mit `aktiv`, `zertifikat-ausstehend` oder `dns-ausstehend` samt dem fehlenden DNS-Eintrag.
@@ -124,15 +124,16 @@ Beispiel: von 0.2.x oder 0.3.x auf 0.3.10 (oder von 0.1.1 direkt auf 0.3.10, dan
 
 ```sh
 cd /opt/schulplattform
-git pull --ff-only                    # neuer Host-Code und Bundle releases/0.3.14
-./install.sh plan --bundle releases/0.3.14 --trusted-key release-keys/schulplattform-release.pub
+git pull --ff-only                    # neuer Host-Code und Bundle releases/0.3.15
+./install.sh plan --bundle releases/0.3.15 --trusted-key release-keys/schulplattform-release.pub
 ./install.sh configure                # neue Apps: installieren j/n und Hostname; bisherige Antworten sind vorbelegt
-./install.sh apply --bundle releases/0.3.14 --trusted-key release-keys/schulplattform-release.pub --reconfigure
+./install.sh apply --bundle releases/0.3.15 --trusted-key release-keys/schulplattform-release.pub --reconfigure
 ./install.sh status
 ```
 
 - `plan` prüft Signatur und Manifeste, bevor sich etwas ändert.
 - Daten, Schlüssel, Volumes und Zertifikate bleiben erhalten. Einzelne Dienste können dabei kurz neu starten; am besten außerhalb der Unterrichtszeit aktualisieren.
+- Ab 0.3.15 bringt `apply` auch Docker auf die neue gepinnte Version (29.10.2; Compose bleibt 2.40.3). Der Docker-Dienst startet dabei einmal neu; dank `live-restore` laufen die Container weiter. Die Datenbanken bekommen das neue Minor-Release von PostgreSQL (16.16, 18.7) ohne Umwandlung der Daten.
 - Neue Apps erhalten ihre Secrets beim ersten `apply`. Ihre Hostnamen werden wie bei der Erstinstallation erst aktiv, wenn der DNS-Eintrag auf den Server zeigt.
 - Danach den Erstzugang je neuer App mit `./install.sh app-setup APP` anlegen oder ihre Altdaten importieren ([umzug.md](umzug.md)).
 

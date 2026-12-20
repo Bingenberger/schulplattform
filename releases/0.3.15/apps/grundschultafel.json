@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "2ed39d4a9122d95d2c194a7e33f9fab9a7e3b17a8168b6964c4a2872a7421a9d",
+    "domainRollback": "1a1fca7fd3ec457433117e99c5a425986092bbdd8adebf5abc8460bb2de77d4a",
+    "licenses": "4f47ff23be1e24f33bd930805a1b43da7ff081ccea6ef46ebc1b84dcfb498237",
+    "negativeAccess": "b93ac5566c417f2b6a82f0b617a837c4a6bc80f387542d386b4e09bc1ce0254f",
+    "restore": "3de8c37a6343d1f3d0131a750806ba642484d69a9a2211f528ff1e01eae62d48",
+    "sbom": "1cdb5299b94ded2e49a5cf523bc802dc5a3669c75b889f0925a5aee63e79b61c",
+    "standalone": "ce90635c093a0db4c6b7dbb892b4be8fb425cebbcb95e1e8255cd5dc7ce5f50d"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/grundschultafel/docker-compose.yml"
+  ],
+  "database": {
+    "account": "grundschultafel",
+    "engine": "files",
+    "name": "grundschultafel"
+  },
+  "domainEnvironment": [
+    "BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "grundschultafel",
+  "image": "ghcr.io/bingenberger/grundschultafel:0.1.6@sha256:8d256a998d47acfaad004cf1a507c72dafd8c0b98063dacf0316081899b2109c",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 3000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 512,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "4511b30bff749c9870b97f029eebc421943492e9"
+}

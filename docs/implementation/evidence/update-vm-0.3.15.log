@@ -1,0 +1,34 @@
+VM-Abnahme Update 0.3.14 -> 0.3.15 (20. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+Abhängigkeits-Release, Welle 1: schulwissen 0.4.1 = 3a17ff5 (Django 5.2.20), schuleva 0.1.1 = 6dfc6ea (FastAPI 0.168,
+Starlette 1.11, Jinja2 3.1.6, python-multipart 0.0.37, Pillow 13), grundschultafel 0.1.6 = 4511b30 (Next.js 16.5.3,
+ws 8.23.4), grundschulbuch 0.1.1 = 43dda6c (Next.js 16.5.3, sharp 0.35.6, dazu die Funktions-Commits seit 0.1.0).
+Host-Code e795fdb: Docker 29.1.3 -> 29.10.2 (Compose 2.40.3), PostgreSQL 18.6 -> 18.7 und 16.15 -> 16.16,
+Caddy 2.11.7 -> 2.11.9; fahrradausbildung und leseflux nehmen jetzt das Postgres-Image aus dem Katalog.
+Plattform-Images 0.2.1: Dashboard Flask 3.1.3, Gunicorn 27.0.1 (ohne Control-Socket), Python 3.12.16; Relay frisches
+debian:bookworm-slim (Postfix 3.7.11-0+deb12u1, unverändert).
+App-Tests: schulwissen ohne den git-abhängigen Doku-Test grün, schuleva 28/28 + Rauchtest 20/20 (alt und neu gleich),
+grundschultafel test-users/test-journal/test-runtime grün, grundschulbuch 400/400 (vereinzelt rot: Zufallstest
+code-editor "Einstellungen ändern", vorbestehend). Zugriff ohne Anmeldung alt/neu gleich (tafel, buch).
+Plattform 249/249. Reduzierte platform.toml: schulwissen, grundschultafel, fahrradausbildung, leseflux, abgen,
+grundschulbuch, schuleva (alle vier Postgres-Apps).
+
+Ausgangsstand: Host-Code af3d1d6, Bundle 0.3.14
+$ ./install.sh apply --bundle 0.3.14 ...                                 -> completed, alle sieben Apps healthy
+  Docker 29.1.3 (Paket hold), Caddy v2.11.7, Dashboard 0.2.0
+  Prüfdatensatz sp_probe in jeder App-Datenbank: abgen (PostgreSQL 18.6), fahrrad, leseflux, schulwissen (16.15)
+  Volumes: grundschulbuch_data 2 Dateien, grundschultafel_data 243 Dateien, schuleva_data 6 Dateien (Prüfsummen notiert)
+
+Update: Host-Code e795fdb, Bundle 0.3.15
+$ ./install.sh plan --bundle 0.3.15 ...                                 -> signature-and-manifests-verified, deployable
+$ ./install.sh apply --bundle 0.3.15 ... --reconfigure                  -> completed (Release 0.3.15), alle Apps healthy
+  Docker 29.10.2, Compose 2.40.3, Paket 5:29.10.2-1~ubuntu.24.04~noble wieder auf hold
+  PostgreSQL: abgen 18.7, fahrrad/leseflux/schulwissen 16.16; sp_probe überall erhalten, Tabellenzahl unverändert
+  Volumes von grundschulbuch, grundschultafel, schuleva: gleiche Dateizahl und Prüfsumme wie vorher
+  Images: schulwissen 0.4.1, schuleva 0.1.1, grundschultafel 0.1.6, grundschulbuch 0.1.1, Dashboard 0.2.1, Caddy v2.11.9
+  HTTPS über Caddy auf allen acht Hostnamen mit gültigem Zertifikat (verwaltung 503: Plattform-Admin nicht eingerichtet,
+    wie vorher); grundschulbuch /api/bilder ohne Anmeldung -> 401
+  backup --app schulwissen|fahrradausbildung|abgen|grundschulbuch -> exit 0, Archive im Offsite-Ziel;
+    schulplattform-backup.service -> success
+  restore-probe schulwissen|fahrradausbildung|leseflux|abgen|grundschulbuch -> status ok
+Nicht geprüft: echter Server, Mail über das Relay 0.2.1 in der VM (Sink-Modus; Relay lokal: nimmt an, verlangt TLS
+zum Upstream wie 0.2.0), Bedienung der Apps nach Erstzugang.

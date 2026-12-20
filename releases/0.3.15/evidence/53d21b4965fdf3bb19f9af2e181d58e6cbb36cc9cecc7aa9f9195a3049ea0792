@@ -1,0 +1,12 @@
+{
+  "app": "schuleva",
+  "artifacts": [],
+  "images": {
+    "schuleva": "ghcr.io/bingenberger/schuleva:0.1.1@sha256:e9938663eeb5581616c08c1727e5bc1095dd648b38f1e38c9bbedf83b7bea7d5"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

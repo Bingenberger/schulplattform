@@ -1,0 +1,36 @@
+{
+  "app": "losverkauf",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/losverkauf-image.json",
+      "sha256": "130c9e11fdd2564b6e22d7bf82687e74e1f12197be72b90a378b0bd40469b0cc"
+    }
+  ],
+  "images": {
+    "losverkauf": "ghcr.io/bingenberger/losverkauf:0.1.2@sha256:62c2b24163ebf53ea1af7709be93cc399de3f161114955107c3b975bb974ee21"
+  },
+  "inspection": {
+    "losverkauf": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "5f6f4e9d40c9a67e83c4bbeaa4a43e27a8c83974",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/losverkauf",
+        "org.opencontainers.image.version": "0.1.2"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "5f6f4e9d40c9a67e83c4bbeaa4a43e27a8c83974",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "5f6f4e9d40c9a67e83c4bbeaa4a43e27a8c83974"
+}

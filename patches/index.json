@@ -8,7 +8,7 @@
   {
     "app": "schulwissen",
     "baseCommit": "a9673bc343a3a6eea1c15f533d0e89061e669b32",
-    "implementationCommit": "9f487d7bfa0c242280a5632cbf7f2296fd52ccac",
+    "implementationCommit": "3a17ff5a275d7b875f6b0c981f722f02d76035e4",
     "patch": "patches/schulwissen/changes.patch"
   },
   {
@@ -44,7 +44,7 @@
   {
     "app": "grundschultafel",
     "baseCommit": "496466cac7cc2b3e48a6acd2940ebc91029c145f",
-    "implementationCommit": "74d0cf7ba1968fe151f00c31beffd0244694156a",
+    "implementationCommit": "4511b30bff749c9870b97f029eebc421943492e9",
     "patch": "patches/grundschultafel/changes.patch"
   },
   {
@@ -68,7 +68,7 @@
   {
     "app": "schuleva",
     "baseCommit": "71c4917ad71880eec7f2cdb415453284e3b70ee5",
-    "implementationCommit": "69e5cc0b0707246176e6c9e4936a1df533187d6a",
+    "implementationCommit": "6dfc6ea4d02d573aa53ac7a16757b9b29199a273",
     "patch": "patches/schuleva/changes.patch"
   },
   {
@@ -98,7 +98,7 @@
   {
     "app": "grundschulbuch",
     "baseCommit": "e5e6311ac3cf141ca9379c7c6b2a99fb9bcd2624",
-    "implementationCommit": "e5e6311ac3cf141ca9379c7c6b2a99fb9bcd2624",
+    "implementationCommit": "43dda6ce0db0edc85767cf0d0646bfa1e4f50a49",
     "patch": "patches/grundschulbuch/changes.patch"
   }
 ]

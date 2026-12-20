@@ -1,0 +1,12 @@
+{
+  "app": "fundkiste",
+  "artifacts": [],
+  "item": "standalone",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "42aa5bb14978d125b0a937483f6646eff9f66924",
+  "schemaVersion": 1,
+  "status": "open",
+  "summary": "No standalone evidence recorded for fundkiste.",
+  "testedCommit": "42aa5bb14978d125b0a937483f6646eff9f66924"
+}

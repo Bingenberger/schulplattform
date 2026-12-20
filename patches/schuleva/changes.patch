@@ -1,3 +1,62 @@
+From a5c4608a8ccf0517fe0e7a719b093e0acff98375 Mon Sep 17 00:00:00 2001
+From: Bingenberger <florian@foerster.rocks>
+Date: Thu, 5 Nov 2026 08:28:55 +0100
+Subject: [PATCH 1/3] Plattform-Integration: Container, expliziter
+ Migrationsschritt, Proxy-Vertrauen
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- app.migrate: gesperrter Schema-Schritt (schema_version 1) mit den bekannten
+  idempotenten Anhebungen; neuerer Stand wird abgewiesen; kein Aufbau beim Start
+- /health/live und /health/ready
+- SECRET_KEY (oder *_FILE) Pflicht, Platzhalter abgewiesen; Secure-Cookies bei https-BASE_URL
+- Fragebögen in SURVEYS_DIR (Datenvolume), mitgelieferte werden nur ergänzt
+- TAN-Zettel nehmen Host und Schema aus BASE_URL (SCHOOL_DOMAIN überschreibt)
+- app.serve: Uvicorn mit einem Worker, Forwarded-Header nur von PROXY_IPS,
+  keine Zugriffsprotokolle (anonyme Befragung)
+- create-admin verlangt ein migriertes Schema statt es anzulegen
+- Abhängigkeiten getrennt (requirements.txt / requirements-dev.txt), bcrypt statt
+  passlib, Hash-Lockfiles; Dockerfile mit Pango/HarfBuzz und Schriften für WeasyPrint
+- Tests: Migration (neu, Altbestand, Abweisung), Readiness, Secure-Cookie,
+  Proxy-Vertrauen, Fragebogenverzeichnis
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .dockerignore            |   7 +++
+ Dockerfile               |  30 ++++++++++
+ PLATFORM.md              |  44 ++++++++++++++
+ README.md                |   6 ++
+ app/cli.py               |   5 +-
+ app/db.py                |  25 +++++++-
+ app/main.py              |  44 +++++---------
+ app/migrate.py           |  98 ++++++++++++++++++++++++++++++++
+ app/routes/admin.py      |   2 +-
+ app/routes/export.py     |   2 +-
+ app/routes/guided.py     |   2 +-
+ app/routes/public.py     |   2 +-
+ app/serve.py             |  23 ++++++++
+ app/services/pdf_tans.py |   6 +-
+ app/settings.py          |  49 ++++++++++++++++
+ docker-compose.yml       |  35 ++++++++++++
+ requirements-dev.txt     |   3 +
+ requirements-test.lock   |  55 ++++++++++++++++++
+ requirements.lock        |  48 ++++++++++++++++
+ requirements.txt         |   7 +--
+ tests/test_platform.py   | 120 +++++++++++++++++++++++++++++++++++++++
+ 21 files changed, 570 insertions(+), 43 deletions(-)
+ create mode 100644 .dockerignore
+ create mode 100644 Dockerfile
+ create mode 100644 PLATFORM.md
+ create mode 100644 app/migrate.py
+ create mode 100644 app/serve.py
+ create mode 100644 app/settings.py
+ create mode 100644 docker-compose.yml
+ create mode 100644 requirements-dev.txt
+ create mode 100644 requirements-test.lock
+ create mode 100644 requirements.lock
+ create mode 100644 tests/test_platform.py
+
 diff --git a/.dockerignore b/.dockerignore
 new file mode 100644
 index 0000000..5c59011
@@ -822,3 +881,425 @@ index 0000000..a63c1f8
 +    from app.routes import admin
 +    migrate.migrate()
 +    assert admin.SURVEYS_DIR == env / "surveys"
+-- 
+2.43.0
+
+
+From 69e5cc0b0707246176e6c9e4936a1df533187d6a Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Thu, 5 Nov 2026 08:31:10 +0100
+Subject: [PATCH 2/3] Publish versioned amd64 release images to GHCR on version
+ tags
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/release-image.yml | 56 +++++++++++++++++++++++++++++
+ 1 file changed, 56 insertions(+)
+ create mode 100644 .github/workflows/release-image.yml
+
+diff --git a/.github/workflows/release-image.yml b/.github/workflows/release-image.yml
+new file mode 100644
+index 0000000..e69a1e1
+--- /dev/null
++++ b/.github/workflows/release-image.yml
+@@ -0,0 +1,56 @@
++# Managed by the Schulplattform repository (templates/release/app-release-workflow.yml).
++# Builds the amd64 release image(s) of a version tag and publishes them to GHCR
++# with SBOM and provenance attestations. Uses only the runner's Docker CLI; no
++# third-party actions. The standalone docker-compose.yml is unaffected.
++name: Release image
++
++on:
++  push:
++    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
++
++permissions:
++  contents: read
++  packages: write
++
++concurrency:
++  group: release-${{ github.ref }}
++  cancel-in-progress: false
++
++jobs:
++  image:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 90
++    steps:
++      - name: Checkout tagged commit
++        run: |
++          set -eu
++          git init -q src
++          git -C src fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
++          git -C src checkout -q FETCH_HEAD
++      - name: Build and publish
++        env:
++          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          IMAGES: "schuleva=final"
++        run: |
++          set -eu
++          cd src
++          version="${GITHUB_REF_NAME#v}"
++          owner="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
++          printf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
++          docker buildx create --use --name release --driver docker-container >/dev/null
++          : > ../digests.txt
++          for entry in ${IMAGES}; do
++            name="${entry%%=*}"; target="${entry#*=}"
++            set -- --platform linux/amd64 --provenance=mode=max --sbom=true \
++              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
++              --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
++              --label "org.opencontainers.image.version=${version}" \
++              --tag "ghcr.io/${owner}/${name}:${version}" \
++              --metadata-file "../meta-${name}.json" --push
++            if [ "${target}" != "-" ]; then set -- "$@" --target "${target}"; fi
++            docker buildx build "$@" .
++            digest="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["containerimage.digest"])' "../meta-${name}.json")"
++            printf 'ghcr.io/%s/%s:%s@%s\n' "${owner}" "${name}" "${version}" "${digest}" >> ../digests.txt
++          done
++          { echo '### Published images'; echo; echo '```'; cat ../digests.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
++          docker logout ghcr.io
+-- 
+2.43.0
+
+
+From 6dfc6ea4d02d573aa53ac7a16757b9b29199a273 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sun, 20 Dec 2026 10:53:22 +0100
+Subject: [PATCH 3/3] =?UTF-8?q?Abh=C3=A4ngigkeiten=20mit=20Sicherheitskorr?=
+ =?UTF-8?q?ekturen;=20Rauchtest=20der=20Web-Schicht?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+FastAPI 0.168.3 (Starlette 1.11.2), python-multipart 0.0.37, Jinja2 3.1.6,
+Pillow 13.0.0, python-dotenv 1.2.4; Hash-Locks neu aufgelöst
+(scripts/lock_schuleva.py der Plattform). Der Code nutzte bereits die
+neue TemplateResponse-Signatur und keine on_event-Hooks.
+
+Neuer Test tests/test_web_smoke.py prüft Anmeldung (Multipart-Formular),
+Befragung, TANs, TAN-PDF, Abgabe, Ergebnis-PDF (matplotlib), CSV,
+geführten Modus mit QR und WebSocket; er besteht auf altem und neuem
+Stand. 28/28.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CHANGELOG.md            | 10 +++++
+ PLATFORM.md             |  2 +-
+ README.md               |  2 +-
+ requirements-test.lock  | 38 +++++++++---------
+ requirements.lock       | 36 ++++++++---------
+ requirements.txt        | 10 ++---
+ tests/test_web_smoke.py | 85 +++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 141 insertions(+), 42 deletions(-)
+ create mode 100644 tests/test_web_smoke.py
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e61f439..9c72739 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,15 @@
+ # Changelog
+ 
++## [0.1.1] – 2026-12-20
++
++### Sicherheit
++- FastAPI 0.115.0 → 0.168.3 mit Starlette 0.38.6 → 1.11.2, python-multipart 0.0.9 → 0.0.37,
++  Jinja2 3.1.4 → 3.1.6, Pillow 10.4.0 → 13.0.0, python-dotenv 1.0.1 → 1.2.4 (Herstellerhinweise,
++  u. a. Dienstblockade in der Formularverarbeitung)
++
++### Tests
++- Rauchtest der Web-Schicht: Anmeldung, Befragung, TANs, PDF, Diagramme, WebSocket
++
+ ## [0.1.0] – 2026-05-11
+ 
+ ### Neu
+diff --git a/PLATFORM.md b/PLATFORM.md
+index 462caed..ccf1d87 100644
+--- a/PLATFORM.md
++++ b/PLATFORM.md
+@@ -1,6 +1,6 @@
+ # Schulbefragung (schuleva): Containervertrag
+ 
+-Python 3.12.12/amd64, FastAPI 0.115.0, Uvicorn 0.30.6, WeasyPrint 70.0 und
++Python 3.12.12/amd64, FastAPI 0.168.3 (Starlette 1.11), Uvicorn 0.30.6, WeasyPrint 70.0 und
+ matplotlib 3.9.2 aus Hash-Lockfiles (`requirements.lock`); Basisimage mit Digest.
+ Läuft schreibgeschützt als UID/GID 10001 ohne Capabilities. Beschreibbar sind
+ `/data` und `/tmp` (Caches von matplotlib und fontconfig).
+diff --git a/README.md b/README.md
+index a5aa65f..cc9ca05 100644
+--- a/README.md
++++ b/README.md
+@@ -134,7 +134,7 @@ Die Datenbank enthält zwei voneinander vollständig unabhängige Tabellen:
+ 
+ | Komponente | Technologie |
+ |---|---|
+-| Web-Framework | FastAPI 0.115 + Uvicorn |
++| Web-Framework | FastAPI 0.168 (Starlette 1.11) + Uvicorn |
+ | Datenbank | SQLite 3 (WAL-Modus) |
+ | Templates | Jinja2 |
+ | Echtzeit (Geführter Modus) | WebSocket (FastAPI nativ) |
+diff --git a/requirements-test.lock b/requirements-test.lock
+index ce7a0a2..c1ab637 100644
+--- a/requirements-test.lock
++++ b/requirements-test.lock
+@@ -1,53 +1,55 @@
+ # Resolved under Python 3.12.12, linux/amd64; wheel hashes.
++annotated-doc==0.0.7 --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6
+ annotated-types==0.8.0 --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+ anyio==4.16.0 --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ bcrypt==5.0.0 --hash=sha256:611f0a17aa4a25a69362dcc299fda5c8a3d4f160e2abb3831041feb77393a14a
+ brotli==1.2.1 --hash=sha256:4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61
+-certifi==2026.10.23 --hash=sha256:e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1
++certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+ cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
+-click==8.5.0 --hash=sha256:255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360
++click==8.5.1 --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
+ contourpy==1.4.0 --hash=sha256:875f42444c9cf48d56f724f2637e60d0f73b3b12c9041e1484580a233edf9591
+ cssselect2==0.10.1 --hash=sha256:25cc4494d55985d6a6da359be48da6ce98c28dcbafa2314c383ace3fc32ec868
+ cycler==0.12.1 --hash=sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30
+-fastapi==0.115.0 --hash=sha256:17ea427674467486e997206a5ab25760f6b09e069f099b96f5b55a32fb6f1631
+-fonttools==4.68.0 --hash=sha256:3edce69ecdefa73ab1041901ca22eefed6ebb93a77bc77e889d940479f25bf7d
++fastapi==0.168.3 --hash=sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb
++fonttools==4.69.1 --hash=sha256:b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118
+ h11==0.16.0 --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
+ httpcore==1.0.9 --hash=sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55
+ httptools==0.9.0 --hash=sha256:3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1
+ httpx==0.27.0 --hash=sha256:71d5465162c13681bff01ad59b2cc68dd838ea1f10e51574bac27103f00c91a5
+-idna==3.20 --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
++idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+ iniconfig==2.3.1 --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
+ itsdangerous==2.2.0 --hash=sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef
+-Jinja2==3.1.4 --hash=sha256:bc5dd2abb727a5319567b7a813e6a2e7318c39f4f487cfe6c89c6f9c7d25197d
++Jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+ kiwisolver==1.5.1 --hash=sha256:34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38
+ MarkupSafe==3.0.4 --hash=sha256:8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581
+ matplotlib==3.9.2 --hash=sha256:f6ee45bc4245533111ced13f1f2cace1e7f89d1c793390392a80c139d6cf0e6c
+-numpy==2.5.4 --hash=sha256:fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a
+-packaging==26.3 --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c
+-pillow==10.4.0 --hash=sha256:86dcb5a1eb778d8b25659d5e4341269e8590ad6b4e8b44d9f4b07f8d136c414a
++numpy==2.5.5 --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
++opentelemetry-api==1.46.2 --hash=sha256:fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e
++packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
++pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+ pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+ pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+-pydantic==2.14.2 --hash=sha256:7efbf7507b937931cd32a5755acb00ea1cf5ccb1d4e8067a5850d5069e382118
+-pydantic_core==2.50.2 --hash=sha256:9667637665acba166a7dbbc786f14c50512d3a01f7199e0e1a13b929e92d7c7a
++pydantic==2.14.4 --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc
++pydantic_core==2.50.5 --hash=sha256:470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d
+ pydyf==0.13.0 --hash=sha256:85b28a3af8c35e6fe1415f2b3f1d6851cb3b52f53592c2cda4db9a00a8979677
+-pyparsing==3.3.3 --hash=sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4
+-pyphen==0.18.1 --hash=sha256:0aa9051e15928cecadd4c632cea0258ba57215b2a197a39baa46abcdb0f47e84
++pyparsing==3.3.4 --hash=sha256:908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac
++pyphen==0.19.0 --hash=sha256:2e0551b3ac0073fdde50524d9a60f7a7489553790ab5e92d848b924ba800babb
+ pypng==0.20220715.0 --hash=sha256:4a43e969b8f5aaafb2a415536c1a8ec7e341cd6a3f957fd5b5f32a4cfeed902c
+ pytest==8.3.2 --hash=sha256:4ba08f9ae7dcf84ded419494d229b48d0903ea6407b030eaec46df5e6a73bba5
+ python-dateutil==4.0.0 --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c
+-python-dotenv==1.0.1 --hash=sha256:f7b63ef50f1b690dddf550d03497b66d609393b40b564ed0d674909a68ebf16a
+-python-multipart==0.0.9 --hash=sha256:97ca7b8ea7b05f977dc3849c3ba99d51689822fab725c3703af7c866a0c2b215
+-PyYAML==6.0.3 --hash=sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
++python-dotenv==1.2.4 --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc
++python-multipart==0.0.37 --hash=sha256:d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd
++PyYAML==6.0.5 --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426
+ qrcode==7.4.2 --hash=sha256:581dca7a029bcb2deef5d01068e39093e80ef00b4a61098a2182eac59d01643a
+ sniffio==1.3.1 --hash=sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2
+-starlette==0.38.6 --hash=sha256:4517a1409e2e73ee4951214ba012052b9e16f60e90d73cfb06192c19203bbb05
++starlette==1.11.2 --hash=sha256:90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1
+ tinycss2==1.5.1 --hash=sha256:3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661
+ tinyhtml5==2.1.0 --hash=sha256:6e11cfff38515834268daf89d5f85bbde0b6dd02e8d9e212d1385c2289b89f0a
+ typing-inspection==0.4.5 --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
+ typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+ tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec
+ uvicorn==0.30.6 --hash=sha256:65fd46fe3fda5bdc1b03b94eb634923ff18cd35b2f084813ea79d1f103f711b5
+-uvloop==0.23.0 --hash=sha256:090865d8ce7a03986755a3ce711b7dd0d4b44eb14ab74368b717f3fad1180208
++uvloop==0.24.0 --hash=sha256:d4b46b9b381bdab5fcd12b0757a96333c8c89b5ea97613a73b71f9ffef8d9956
+ watchfiles==1.3.0 --hash=sha256:b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1
+ weasyprint==70.0 --hash=sha256:5043e55e38d2a2af2b2b871e869697b1f65dad5f8b4a3677961d04ceacf9c5fe
+ webencodings==0.6.1 --hash=sha256:7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b
+diff --git a/requirements.lock b/requirements.lock
+index 434428e..12fdae5 100644
+--- a/requirements.lock
++++ b/requirements.lock
+@@ -1,46 +1,48 @@
+ # Resolved under Python 3.12.12, linux/amd64; wheel hashes.
++annotated-doc==0.0.7 --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6
+ annotated-types==0.8.0 --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+ anyio==4.16.0 --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ bcrypt==5.0.0 --hash=sha256:611f0a17aa4a25a69362dcc299fda5c8a3d4f160e2abb3831041feb77393a14a
+ brotli==1.2.1 --hash=sha256:4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61
+ cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
+-click==8.5.0 --hash=sha256:255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360
++click==8.5.1 --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
+ contourpy==1.4.0 --hash=sha256:875f42444c9cf48d56f724f2637e60d0f73b3b12c9041e1484580a233edf9591
+ cssselect2==0.10.1 --hash=sha256:25cc4494d55985d6a6da359be48da6ce98c28dcbafa2314c383ace3fc32ec868
+ cycler==0.12.1 --hash=sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30
+-fastapi==0.115.0 --hash=sha256:17ea427674467486e997206a5ab25760f6b09e069f099b96f5b55a32fb6f1631
+-fonttools==4.68.0 --hash=sha256:3edce69ecdefa73ab1041901ca22eefed6ebb93a77bc77e889d940479f25bf7d
++fastapi==0.168.3 --hash=sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb
++fonttools==4.69.1 --hash=sha256:b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118
+ h11==0.16.0 --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
+ httptools==0.9.0 --hash=sha256:3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1
+-idna==3.20 --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
++idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+ itsdangerous==2.2.0 --hash=sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef
+-Jinja2==3.1.4 --hash=sha256:bc5dd2abb727a5319567b7a813e6a2e7318c39f4f487cfe6c89c6f9c7d25197d
++Jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+ kiwisolver==1.5.1 --hash=sha256:34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38
+ MarkupSafe==3.0.4 --hash=sha256:8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581
+ matplotlib==3.9.2 --hash=sha256:f6ee45bc4245533111ced13f1f2cace1e7f89d1c793390392a80c139d6cf0e6c
+-numpy==2.5.4 --hash=sha256:fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a
+-packaging==26.3 --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c
+-pillow==10.4.0 --hash=sha256:86dcb5a1eb778d8b25659d5e4341269e8590ad6b4e8b44d9f4b07f8d136c414a
++numpy==2.5.5 --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
++opentelemetry-api==1.46.2 --hash=sha256:fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e
++packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
++pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+ pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+-pydantic==2.14.2 --hash=sha256:7efbf7507b937931cd32a5755acb00ea1cf5ccb1d4e8067a5850d5069e382118
+-pydantic_core==2.50.2 --hash=sha256:9667637665acba166a7dbbc786f14c50512d3a01f7199e0e1a13b929e92d7c7a
++pydantic==2.14.4 --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc
++pydantic_core==2.50.5 --hash=sha256:470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d
+ pydyf==0.13.0 --hash=sha256:85b28a3af8c35e6fe1415f2b3f1d6851cb3b52f53592c2cda4db9a00a8979677
+-pyparsing==3.3.3 --hash=sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4
+-pyphen==0.18.1 --hash=sha256:0aa9051e15928cecadd4c632cea0258ba57215b2a197a39baa46abcdb0f47e84
++pyparsing==3.3.4 --hash=sha256:908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac
++pyphen==0.19.0 --hash=sha256:2e0551b3ac0073fdde50524d9a60f7a7489553790ab5e92d848b924ba800babb
+ pypng==0.20220715.0 --hash=sha256:4a43e969b8f5aaafb2a415536c1a8ec7e341cd6a3f957fd5b5f32a4cfeed902c
+ python-dateutil==4.0.0 --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c
+-python-dotenv==1.0.1 --hash=sha256:f7b63ef50f1b690dddf550d03497b66d609393b40b564ed0d674909a68ebf16a
+-python-multipart==0.0.9 --hash=sha256:97ca7b8ea7b05f977dc3849c3ba99d51689822fab725c3703af7c866a0c2b215
+-PyYAML==6.0.3 --hash=sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
++python-dotenv==1.2.4 --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc
++python-multipart==0.0.37 --hash=sha256:d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd
++PyYAML==6.0.5 --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426
+ qrcode==7.4.2 --hash=sha256:581dca7a029bcb2deef5d01068e39093e80ef00b4a61098a2182eac59d01643a
+-starlette==0.38.6 --hash=sha256:4517a1409e2e73ee4951214ba012052b9e16f60e90d73cfb06192c19203bbb05
++starlette==1.11.2 --hash=sha256:90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1
+ tinycss2==1.5.1 --hash=sha256:3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661
+ tinyhtml5==2.1.0 --hash=sha256:6e11cfff38515834268daf89d5f85bbde0b6dd02e8d9e212d1385c2289b89f0a
+ typing-inspection==0.4.5 --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
+ typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+ tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec
+ uvicorn==0.30.6 --hash=sha256:65fd46fe3fda5bdc1b03b94eb634923ff18cd35b2f084813ea79d1f103f711b5
+-uvloop==0.23.0 --hash=sha256:090865d8ce7a03986755a3ce711b7dd0d4b44eb14ab74368b717f3fad1180208
++uvloop==0.24.0 --hash=sha256:d4b46b9b381bdab5fcd12b0757a96333c8c89b5ea97613a73b71f9ffef8d9956
+ watchfiles==1.3.0 --hash=sha256:b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1
+ weasyprint==70.0 --hash=sha256:5043e55e38d2a2af2b2b871e869697b1f65dad5f8b4a3677961d04ceacf9c5fe
+ webencodings==0.6.1 --hash=sha256:7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b
+diff --git a/requirements.txt b/requirements.txt
+index 9a145fa..284754a 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,12 +1,12 @@
+ # Laufzeit-Abhängigkeiten (Container: requirements.lock mit Hashes; Tests: requirements-dev.txt)
+-fastapi==0.115.0
++fastapi==0.168.3
+ uvicorn[standard]==0.30.6
+-jinja2==3.1.4
+-python-multipart==0.0.9
++jinja2==3.1.6
++python-multipart==0.0.37
+ itsdangerous==2.2.0
+ bcrypt==5.0.0
+ qrcode[pil]==7.4.2
+-Pillow==10.4.0
++Pillow==13.0.0
+ matplotlib==3.9.2
+ weasyprint==70.0
+-python-dotenv==1.0.1
++python-dotenv==1.2.4
+diff --git a/tests/test_web_smoke.py b/tests/test_web_smoke.py
+new file mode 100644
+index 0000000..ddb8ccf
+--- /dev/null
++++ b/tests/test_web_smoke.py
+@@ -0,0 +1,85 @@
++"""Rauchtest der Web-Schicht: Formulare (Multipart), Seiten, PDF, Diagramme, WebSocket.
++
++Deckt ab, was sich bei Framework-Updates (FastAPI/Starlette/python-multipart) ändern kann.
++"""
++import importlib
++import re
++import sqlite3
++import subprocess
++import sys
++
++import pytest
++
++
++@pytest.fixture
++def web(tmp_path, monkeypatch):
++    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "db.sqlite"))
++    monkeypatch.setenv("SURVEYS_DIR", str(tmp_path / "surveys"))
++    monkeypatch.setenv("SECRET_KEY", "s" * 40)
++    monkeypatch.setenv("BASE_URL", "http://testserver")
++    monkeypatch.delenv("INITIAL_ADMIN_PASSWORD", raising=False)
++    for name in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
++        sys.modules.pop(name)
++    subprocess.run([sys.executable, "-m", "app.migrate"], check=True, capture_output=True)
++    importlib.import_module("app.auth").create_admin_user("sl-test", "synthetisch-0123456789")
++    db = sqlite3.connect(tmp_path / "db.sqlite")
++    db.execute("UPDATE users SET must_change_password = 0")
++    db.commit()
++    from fastapi.testclient import TestClient
++    app = importlib.import_module("app.main").app
++    yield TestClient(app), TestClient(app), db
++    db.close()
++
++
++def csrf(client, path):
++    return re.search(r'name="csrf_token" value="([^"]+)"', client.get(path).text).group(1)
++
++
++def test_admin_survey_tan_and_guided_flow(web):
++    c, anon, db = web
++    assert c.get("/").status_code == 200
++    r = c.post("/admin/login", data={"username": "sl-test", "password": "falsch", "csrf_token": csrf(c, "/admin/login")})
++    assert r.status_code == 401
++    r = c.post("/admin/login", data={"username": "sl-test", "password": "synthetisch-0123456789",
++                                     "csrf_token": csrf(c, "/admin/login")}, follow_redirects=False)
++    assert r.status_code == 303 and r.headers["location"] == "/admin/"
++    assert c.get("/admin/").status_code == 200
++
++    r = c.post("/admin/survey", data={"title": "Testbefragung", "survey_type": "eltern_kl4",
++                                      "questionnaire_id": "eltern_kl4", "starts_at": "2026-01-01",
++                                      "ends_at": "2099-01-01", "csrf_token": csrf(c, "/admin/survey/new")},
++               follow_redirects=False)
++    assert r.status_code == 303
++    sid = r.headers["location"].rsplit("/", 1)[1]
++    c.post(f"/admin/survey/{sid}/classes", data={"class_name": "4a", "csrf_token": csrf(c, f"/admin/survey/{sid}")})
++    r = c.post(f"/admin/survey/{sid}/tans", data={"class_name": "4a", "count": "3",
++                                                  "csrf_token": csrf(c, f"/admin/survey/{sid}")}, follow_redirects=False)
++    assert r.status_code == 303
++    r = c.get(f"/admin/survey/{sid}/tans.pdf")
++    assert r.status_code == 200 and r.content[:4] == b"%PDF"
++    assert c.get(f"/admin/survey/{sid}/tans.csv").status_code == 200
++
++    tan = db.execute("SELECT code FROM tans WHERE survey_id = ? LIMIT 1", (sid,)).fetchone()[0]
++    assert anon.post("/api/tan/check", json={"tan": tan}).json()["valid"] is True
++    assert anon.post("/api/submit", json={"tan": tan, "answers": {"q1": 4}}).json()["ok"] is True
++    assert anon.post("/api/submit", json={"tan": tan, "answers": {"q1": 4}}).status_code == 409
++
++    assert c.get(f"/admin/survey/{sid}/results").status_code == 200
++    r = c.get(f"/admin/survey/{sid}/results.pdf")
++    assert r.status_code == 200 and r.content[:4] == b"%PDF"
++    assert c.get(f"/admin/survey/{sid}/export.csv").status_code == 200
++    assert c.get("/admin/questionnaires").status_code == 200
++
++    r = c.post(f"/admin/survey/{sid}/guided/start", data={"class_name": "4a",
++                                                          "csrf_token": csrf(c, f"/admin/survey/{sid}")},
++               follow_redirects=False)
++    assert r.status_code == 303
++    gid = r.headers["location"].rsplit("/", 1)[1]
++    assert c.get(f"/admin/guided/{gid}").status_code == 200
++    r = c.get(f"/admin/guided/{gid}/qr.png")
++    assert r.status_code == 200 and r.content[:8] == b"\x89PNG\r\n\x1a\n"
++    with c.websocket_connect(f"/ws/guided/{gid}/teacher") as ws:
++        assert isinstance(ws.receive_json(), dict)
++    with pytest.raises(Exception):
++        with anon.websocket_connect(f"/ws/guided/{gid}/teacher") as ws:
++            ws.receive_json()
+-- 
+2.43.0
+

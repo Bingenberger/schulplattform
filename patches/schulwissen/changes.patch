@@ -1,7 +1,7 @@
 From 225e4dd144a42c79b7db0855aa850bf54ec7d956 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 13:17:50 +0100
-Subject: [PATCH 01/95] Add explicit migrations, readiness, proxy trust and
+Subject: [PATCH 01/96] Add explicit migrations, readiness, proxy trust and
  bounded PDF exports
 
 ---
@@ -386,7 +386,7 @@ index aa4b1fc..ff71455 100644
 From ce697abe0b64a6b7867f5cc1bf97c038d529ecd3 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 08:19:22 +0100
-Subject: [PATCH 02/95] Publish versioned amd64 release images to GHCR on
+Subject: [PATCH 02/96] Publish versioned amd64 release images to GHCR on
  version tags
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -464,7 +464,7 @@ index 0000000..1e25a91
 From cf4408a3cdf9982545f628b8f65be907c4af08ee Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 12:07:52 +0100
-Subject: [PATCH 03/95] README: Installation im Rahmen der Schulplattform und
+Subject: [PATCH 03/96] README: Installation im Rahmen der Schulplattform und
  Standalone; veraltete Angaben korrigiert
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -541,7 +541,7 @@ index 3915e38..a4b5e50 100644
 From f2c4aa6dc6b1e47cce0d72e4a1f3aa14f8a453ab Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20Emrich-F=C3=B6rster?= <florian@foerster.rocks>
 Date: Mon, 9 Nov 2026 19:28:27 +0100
-Subject: [PATCH 04/95] memory
+Subject: [PATCH 04/96] memory
 
 ---
  nextcloud-oidc-unter-plattform.md | 17 +++++++++++++++++
@@ -578,7 +578,7 @@ index 0000000..fa60a7f
 From cb2a158340988fff20fe2574181c7fe3b9c824cc Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 10 Nov 2026 11:49:24 +0100
-Subject: [PATCH 05/95] =?UTF-8?q?Dateianh=C3=A4nge=20direkt=20beim=20Erfas?=
+Subject: [PATCH 05/96] =?UTF-8?q?Dateianh=C3=A4nge=20direkt=20beim=20Erfas?=
  =?UTF-8?q?sen=20erm=C3=B6glichen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1071,7 +1071,7 @@ index 0000000..cb34387
 From 6aed6d7843bc7e1c770e3a4e6091d3d308aa5fb8 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 10 Nov 2026 16:31:25 +0100
-Subject: [PATCH 06/95] =?UTF-8?q?Nextcloud-Suchordner=20indexieren=20und?=
+Subject: [PATCH 06/96] =?UTF-8?q?Nextcloud-Suchordner=20indexieren=20und?=
  =?UTF-8?q?=20Dateifenster=20f=C3=BCr=20Anh=C3=A4nge?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3361,7 +3361,7 @@ index 15d5273..7874be1 100644
 From 4451acb4e2beb10ccf4c7c72b56bd6bad5ea2b61 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Fri, 20 Nov 2026 12:46:39 +0100
-Subject: [PATCH 07/95] Nextcloud-Indexierung: abgebrochene Datei blockiert die
+Subject: [PATCH 07/96] Nextcloud-Indexierung: abgebrochene Datei blockiert die
  Warteschlange nicht
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3615,7 +3615,7 @@ index e6390c0..1d5325f 100644
 From 9f9a890cefb52df2b5988c3dc83220b60357fed5 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 15:55:16 +0100
-Subject: [PATCH 08/95] Entwurf: Neuaufbau als einfaches Schulwiki
+Subject: [PATCH 08/96] Entwurf: Neuaufbau als einfaches Schulwiki
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -3972,7 +3972,7 @@ index 0000000..daa82d5
 From a68a2ee30226558ac46db66ca6362aba3361740e Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 16:01:48 +0100
-Subject: [PATCH 09/95] =?UTF-8?q?Bauplan:=20Neuaufbau=20Grundger=C3=BCst?=
+Subject: [PATCH 09/96] =?UTF-8?q?Bauplan:=20Neuaufbau=20Grundger=C3=BCst?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4696,7 +4696,7 @@ index 0000000..9f69f52
 From 8521f44bc7666ee7b96dbfbd01d562e831d09df0 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 17:44:39 +0100
-Subject: [PATCH 10/95] Neuaufbau: Altbestand entfernt, Fundament mit
+Subject: [PATCH 10/96] Neuaufbau: Altbestand entfernt, Fundament mit
  Plattformvertrag
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -47654,7 +47654,7 @@ index aa758b2..0000000
 From 98f0b160a3ee2b09c98729a98e4736cb49e4043d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 17:46:57 +0100
-Subject: [PATCH 11/95] =?UTF-8?q?Einstellungen=20mit=20verschl=C3=BCsselte?=
+Subject: [PATCH 11/96] =?UTF-8?q?Einstellungen=20mit=20verschl=C3=BCsselte?=
  =?UTF-8?q?n=20Geheimnissen=20und=20Vorrang=20der=20Plattform?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -48055,7 +48055,7 @@ index 0000000..48b9111
 From 4c6ea41ab261fa6a66e74bb54e52229180a30499 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 17:48:07 +0100
-Subject: [PATCH 12/95] Konfig: Discovery-URL der Plattform nie mit
+Subject: [PATCH 12/96] Konfig: Discovery-URL der Plattform nie mit
  Datenbankwert mischen
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -48131,7 +48131,7 @@ index 48b9111..df8bbe5 100644
 From b0e01e47c9ce549d8dc4748d915f2917391a29e7 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 17:55:42 +0100
-Subject: [PATCH 13/95] Pausenhof-Gestaltung und Anmeldung
+Subject: [PATCH 13/96] Pausenhof-Gestaltung und Anmeldung
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -49464,7 +49464,7 @@ index 0000000..302d6a2
 From 90802a5890feb009192fe7eeef3dfa96e11d62ab Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 17:59:21 +0100
-Subject: [PATCH 14/95] Seiten mit Verlauf, Konfliktschutz und Papierkorb
+Subject: [PATCH 14/96] Seiten mit Verlauf, Konfliktschutz und Papierkorb
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -50265,7 +50265,7 @@ index 0000000..8870c82
 From f44cac410f694496de721d5e3dbcee3518f1a39f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:09:55 +0100
-Subject: [PATCH 15/95] Seiten ansehen, anlegen, bearbeiten und Verlauf
+Subject: [PATCH 15/96] Seiten ansehen, anlegen, bearbeiten und Verlauf
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -52023,7 +52023,7 @@ index 302d6a2..8478b10 100644
 From d89c80a854bf4f8c8f600673ccc58b5de31f5030 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:18:58 +0100
-Subject: [PATCH 16/95] Seiten: Konflikt-Rundreise getestet, verwandte Seiten
+Subject: [PATCH 16/96] Seiten: Konflikt-Rundreise getestet, verwandte Seiten
  von Hand
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -52684,7 +52684,7 @@ index 13e9e63..7939974 100644
 From ed56c69c9f07a2d41813449843638ad56b6b266f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:22:19 +0100
-Subject: [PATCH 17/95] =?UTF-8?q?Beschluss-Siegel=20und=20Beschluss=C3=BCb?=
+Subject: [PATCH 17/96] =?UTF-8?q?Beschluss-Siegel=20und=20Beschluss=C3=BCb?=
  =?UTF-8?q?ersicht?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -53307,7 +53307,7 @@ index 0000000..e0f365e
 From 5d13ba71d9f5c3f0b0b32737f2fdc3b1ca7bb7be Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:25:56 +0100
-Subject: [PATCH 18/95] =?UTF-8?q?Dateianh=C3=A4nge=20mit=20Textauslese?=
+Subject: [PATCH 18/96] =?UTF-8?q?Dateianh=C3=A4nge=20mit=20Textauslese?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -53988,7 +53988,7 @@ index 31686e6..f3877a0 100644
 From 8ecb807a7c4855ac1cf82f8a30c623cdd0ad413d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:28:26 +0100
-Subject: [PATCH 19/95] =?UTF-8?q?Anh=C3=A4nge:=20Dateien=20beim=20L=C3=B6s?=
+Subject: [PATCH 19/96] =?UTF-8?q?Anh=C3=A4nge:=20Dateien=20beim=20L=C3=B6s?=
  =?UTF-8?q?chen=20entfernen,=20Auslese=20begrenzen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -54229,7 +54229,7 @@ index 8e598bb..3a228be 100644
 From fd54d6676a7b1b6afeeaa9d29aecdec3be94b07f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:37:07 +0100
-Subject: [PATCH 20/95] Nextcloud-Suchordner mit Indexierung im App-Container
+Subject: [PATCH 20/96] Nextcloud-Suchordner mit Indexierung im App-Container
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -56232,7 +56232,7 @@ index 0000000..58b0260
 From 6ccbdbd912411a51e50c407c3ac6c636d5a89149 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:41:59 +0100
-Subject: [PATCH 21/95] =?UTF-8?q?Nextcloud:=20vor=C3=BCbergehende=20Fehler?=
+Subject: [PATCH 21/96] =?UTF-8?q?Nextcloud:=20vor=C3=BCbergehende=20Fehler?=
  =?UTF-8?q?=20nicht=20als=20gepr=C3=BCft=20werten,=20Hintergrund=20absiche?=
  =?UTF-8?q?rn?=
 MIME-Version: 1.0
@@ -56585,7 +56585,7 @@ index 58b0260..60ad323 100644
 From 8bb426391ac5b4eee33a85a78f36e5864fb30146 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:46:25 +0100
-Subject: [PATCH 22/95] =?UTF-8?q?Nextcloud-Dateien=20aus=20freigegebenen?=
+Subject: [PATCH 22/96] =?UTF-8?q?Nextcloud-Dateien=20aus=20freigegebenen?=
  =?UTF-8?q?=20Ordnern=20verkn=C3=BCpfen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -57083,7 +57083,7 @@ index 269e7e1..f825614 100644
 From f8075b2e95b16af0ec83689ba15d9d5865c0a570 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:48:52 +0100
-Subject: [PATCH 23/95] Dateidialog: Rechte- und Pfadtests, Hinweis ohne
+Subject: [PATCH 23/96] Dateidialog: Rechte- und Pfadtests, Hinweis ohne
  Nextcloud-Link
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -57264,7 +57264,7 @@ index f825614..0e87de7 100644
 From 7bb7babc7e78b9772d9d53745e3fb732edd4c757 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 18:56:42 +0100
-Subject: [PATCH 24/95] =?UTF-8?q?Eine=20Suche=20=C3=BCber=20Seiten,=20Anh?=
+Subject: [PATCH 24/96] =?UTF-8?q?Eine=20Suche=20=C3=BCber=20Seiten,=20Anh?=
  =?UTF-8?q?=C3=A4nge=20und=20Nextcloud-Ordner?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -58141,7 +58141,7 @@ index 0000000..32c870e
 From 16f07cccb96d11eab01ffaeb73442f627d63a5c7 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:02:56 +0100
-Subject: [PATCH 25/95] =?UTF-8?q?Anmeldung=20mit=20Nextcloud=20ohne=20stil?=
+Subject: [PATCH 25/96] =?UTF-8?q?Anmeldung=20mit=20Nextcloud=20ohne=20stil?=
  =?UTF-8?q?le=20Konto=C3=BCbernahme?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -59268,7 +59268,7 @@ index 26c56f6..9d704e8 100644
 From c6ce4b5491b027a3fcc6c2d091891f443796616d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:10:24 +0100
-Subject: [PATCH 26/95] Nextcloud-Anmeldung: immer Gruppen, nur RS256/ES256,
+Subject: [PATCH 26/96] Nextcloud-Anmeldung: immer Gruppen, nur RS256/ES256,
  Wettlauf und E-Mail absichern
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -59839,7 +59839,7 @@ index dcdfad9..69d0b4d 100644
 From 7fee718d9536182069a80a03cbc66bdde37c1166 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:15:35 +0100
-Subject: [PATCH 27/95] =?UTF-8?q?Schalter=20f=C3=BCr=20Zusatzfunktionen?=
+Subject: [PATCH 27/96] =?UTF-8?q?Schalter=20f=C3=BCr=20Zusatzfunktionen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -60177,7 +60177,7 @@ index 1521d11..9b686b6 100644
 From aedbd3732b08286d591993c8a73ee96ff50fa38d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:30:08 +0100
-Subject: [PATCH 28/95] Verwaltung: Einrichtung mit Checkliste und Nextcloud
+Subject: [PATCH 28/96] Verwaltung: Einrichtung mit Checkliste und Nextcloud
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -62052,7 +62052,7 @@ index 0000000..410d435
 From 87939a3c9aa544f28625e6e832d3366a44ff0722 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:45:35 +0100
-Subject: [PATCH 29/95] Verwaltung: Personen, Listen, Zusatzfunktionen,
+Subject: [PATCH 29/96] Verwaltung: Personen, Listen, Zusatzfunktionen,
  Papierkorb
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -63810,7 +63810,7 @@ index 0000000..213118b
 From 0d378db4b709557bdc859a670bf5ba1ca713b609 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:52:58 +0100
-Subject: [PATCH 30/95] Startseite im Pausenhof-Look
+Subject: [PATCH 30/96] Startseite im Pausenhof-Look
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -64358,7 +64358,7 @@ index 32c870e..5340f9b 100644
 From e2be3077c75bedd2cac94bd250d9307805e7dc5c Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 19:55:25 +0100
-Subject: [PATCH 31/95] =?UTF-8?q?Startseite:=20Siegel=20zeigt=20sp=C3=A4te?=
+Subject: [PATCH 31/96] =?UTF-8?q?Startseite:=20Siegel=20zeigt=20sp=C3=A4te?=
  =?UTF-8?q?re=20=C3=84nderung?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -64441,7 +64441,7 @@ index f9a8b73..720dec0 100644
 From 4af6ad4c18f6741e5496c06b77c2089aac8348c0 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:10:08 +0100
-Subject: [PATCH 32/95] =?UTF-8?q?Doku=20f=C3=BCr=20Betreuung=20und=20Umsti?=
+Subject: [PATCH 32/96] =?UTF-8?q?Doku=20f=C3=BCr=20Betreuung=20und=20Umsti?=
  =?UTF-8?q?eg?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -65829,7 +65829,7 @@ index ec0da1d..d0fb8a7 100644
 From 4628d3df278fe3a1b75acfc802753fa8853f07db Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:14:54 +0100
-Subject: [PATCH 33/95] =?UTF-8?q?README:=20Sicherung=20vor=20dem=20Umstieg?=
+Subject: [PATCH 33/96] =?UTF-8?q?README:=20Sicherung=20vor=20dem=20Umstieg?=
  =?UTF-8?q?=20pr=C3=BCfen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -65966,7 +65966,7 @@ index fdd840b..23a8ca5 100644
 From c787509d096876bb2196da753ae3c3f458c26404 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:31:25 +0100
-Subject: [PATCH 34/95] =?UTF-8?q?Papierkorb:=20beschlossene=20Seiten=20end?=
+Subject: [PATCH 34/96] =?UTF-8?q?Papierkorb:=20beschlossene=20Seiten=20end?=
  =?UTF-8?q?g=C3=BCltig=20l=C3=B6schbar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -66068,7 +66068,7 @@ index 080a95f..1189f0a 100644
 From c7f054c9ac2fd5fa9139186f8028ce5ef4ed6e78 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:34:05 +0100
-Subject: [PATCH 35/95] =?UTF-8?q?Verwaltung:=20Zur=C3=BCckstufen=20nimmt?=
+Subject: [PATCH 35/96] =?UTF-8?q?Verwaltung:=20Zur=C3=BCckstufen=20nimmt?=
  =?UTF-8?q?=20auch=20Superuser-Rechte,=20Betreuung=20einheitlich=20gez?=
  =?UTF-8?q?=C3=A4hlt?=
 MIME-Version: 1.0
@@ -66300,7 +66300,7 @@ index 8c69b71..4814162 100644
 From f0767f86c20b2c094f6423aefc7a97dab7b1562d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:38:08 +0100
-Subject: [PATCH 36/95] =?UTF-8?q?Zu=20gro=C3=9Fe=20Dateien:=20Pr=C3=BCfung?=
+Subject: [PATCH 36/96] =?UTF-8?q?Zu=20gro=C3=9Fe=20Dateien:=20Pr=C3=BCfung?=
  =?UTF-8?q?=20im=20Browser,=20Meldung=20bei=20gescheiterten=20Anfragen,=20?=
  =?UTF-8?q?nginx-Grenze=20passend?=
 MIME-Version: 1.0
@@ -66717,7 +66717,7 @@ index b56d79e..ec4832c 100644
 From 2ade522c4cff6ceeb144dc251e5c8f880263992d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:39:50 +0100
-Subject: [PATCH 37/95] Umgebung: leere Secretdatei gilt als nicht gesetzt
+Subject: [PATCH 37/96] Umgebung: leere Secretdatei gilt als nicht gesetzt
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -66792,7 +66792,7 @@ index df8bbe5..0f9e592 100644
 From 669b1af67244d3682e5c0b82b25515f6a86cf10c Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:42:04 +0100
-Subject: [PATCH 38/95] =?UTF-8?q?Personen:=20neues=20Startpasswort=20f?=
+Subject: [PATCH 38/96] =?UTF-8?q?Personen:=20neues=20Startpasswort=20f?=
  =?UTF-8?q?=C3=BCr=20andere,=20ohne=20Terminal?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -66956,7 +66956,7 @@ index 4814162..55ba01b 100644
 From 22ca12b33a43ac5c12c4b878656194e6ab751b4b Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:44:11 +0100
-Subject: [PATCH 39/95] Seiten-HTML beim Anzeigen noch einmal bereinigen
+Subject: [PATCH 39/96] Seiten-HTML beim Anzeigen noch einmal bereinigen
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -67118,7 +67118,7 @@ index 1a546e3..d188cd0 100644
 From 0c55922a8a094d88bc40aa27648c5d5ba54eedab Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:46:36 +0100
-Subject: [PATCH 40/95] =?UTF-8?q?Anh=C3=A4nge=20im=20Browser:=20Content-Se?=
+Subject: [PATCH 40/96] =?UTF-8?q?Anh=C3=A4nge=20im=20Browser:=20Content-Se?=
  =?UTF-8?q?curity-Policy=20sandbox?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -67169,7 +67169,7 @@ index 3a228be..c5d2789 100644
 From 42e46c4f104d145d3082577435585247ce0c403f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:48:49 +0100
-Subject: [PATCH 41/95] Meldungen in Du-Form statt Infinitiv
+Subject: [PATCH 41/96] Meldungen in Du-Form statt Infinitiv
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -67512,7 +67512,7 @@ index 90108c7..0570a7c 100644
 From 45cfb2cd9e5f32344c1f8c1e71a4cc6865ffa1f4 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:50:40 +0100
-Subject: [PATCH 42/95] admin_anlegen: vorhandenes Konto wieder aktivieren,
+Subject: [PATCH 42/96] admin_anlegen: vorhandenes Konto wieder aktivieren,
  --passwort setzen
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -67631,7 +67631,7 @@ index 911e527..5815c87 100644
 From c7d03b60f6798ad89ff26aa5d8e2d06cdd27c34d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:53:34 +0100
-Subject: [PATCH 43/95] =?UTF-8?q?Suche:=20Ausz=C3=BCge=20aus=20h=C3=B6chst?=
+Subject: [PATCH 43/96] =?UTF-8?q?Suche:=20Ausz=C3=BCge=20aus=20h=C3=B6chst?=
  =?UTF-8?q?ens=2050=20000=20Zeichen,=20Nextcloud-Adresse=20einmal=20je=20A?=
  =?UTF-8?q?nfrage?=
 MIME-Version: 1.0
@@ -67869,7 +67869,7 @@ index a3feb30..ebca3ca 100644
 From c6b0ea95a9636481563986eebb3edd30081cf568 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 20:55:13 +0100
-Subject: [PATCH 44/95] README Umstieg: Platzhalter ohne spitze Klammern
+Subject: [PATCH 44/96] README Umstieg: Platzhalter ohne spitze Klammern
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -67919,7 +67919,7 @@ index 5682f61..f407fb5 100644
 From 457588cc5abfdc55b3cd3e5cf14607386612de48 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 22:37:08 +0100
-Subject: [PATCH 45/95] Nextcloud-Indexierung: hart abgebrochene Datei
+Subject: [PATCH 45/96] Nextcloud-Indexierung: hart abgebrochene Datei
  blockiert die Reihe nicht
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -68038,7 +68038,7 @@ index 467cca8..74d06c2 100644
 From fb41df5ca77c5b769acac189cbcba3aff6809c9c Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 14 Dec 2026 22:40:36 +0100
-Subject: [PATCH 46/95] README Umstieg: Befehl der Schulplattform
+Subject: [PATCH 46/96] README Umstieg: Befehl der Schulplattform
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -68091,7 +68091,7 @@ index c44cd91..5a17112 100644
 From e882502330f58b4723a33efc7d6cc6071b6ecd04 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 09:33:25 +0100
-Subject: [PATCH 47/95] =?UTF-8?q?Entwurf:=20Zusatzfunktion=20Arbeitspl?=
+Subject: [PATCH 47/96] =?UTF-8?q?Entwurf:=20Zusatzfunktion=20Arbeitspl?=
  =?UTF-8?q?=C3=A4ne?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -68414,7 +68414,7 @@ index 0000000..88c1955
 From 51a735bcfd8127aa6832c17f10e1eb0a2e943ab1 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 09:45:24 +0100
-Subject: [PATCH 48/95] =?UTF-8?q?Bauplan:=20Zusatzfunktion=20Arbeitspl?=
+Subject: [PATCH 48/96] =?UTF-8?q?Bauplan:=20Zusatzfunktion=20Arbeitspl?=
  =?UTF-8?q?=C3=A4ne?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -68830,7 +68830,7 @@ index 0000000..ea1377a
 From d9f6a6c93428b3ae42b9696f1eb0106804236178 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 09:55:36 +0100
-Subject: [PATCH 49/95] =?UTF-8?q?Kern:=20Erweiterungspunkt=20f=C3=BCr=20Se?=
+Subject: [PATCH 49/96] =?UTF-8?q?Kern:=20Erweiterungspunkt=20f=C3=BCr=20Se?=
  =?UTF-8?q?iten=20(Zusatzdaten=20im=20Stand,=20Sichtbarkeit,=20Bereiche,?=
  =?UTF-8?q?=20Beschl=C3=BCsse)?=
 MIME-Version: 1.0
@@ -69896,7 +69896,7 @@ index 213118b..d595604 100644
 From 94a95096886dadbbc4bd7832de2a5f866989a7d5 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 10:02:08 +0100
-Subject: [PATCH 50/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20App,=20Lehrplan,=20M?=
+Subject: [PATCH 50/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20App,=20Lehrplan,=20M?=
  =?UTF-8?q?odelle?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -70825,7 +70825,7 @@ index b22f7e6..675c1d8 100644
 From 824b74e2503cb7babfdae11e41c4fec0059e2aaf Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 10:20:02 +0100
-Subject: [PATCH 51/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20anlegen,=20Liste,=20?=
+Subject: [PATCH 51/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20anlegen,=20Liste,=20?=
  =?UTF-8?q?Kapitelseiten?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -71779,7 +71779,7 @@ index da71e07..925c9e1 100644
 From 7596c5c8709cc73c4ea7daa490bc20bb4785d421 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 10:25:33 +0100
-Subject: [PATCH 52/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Oberbereich=20an=20d?=
+Subject: [PATCH 52/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Oberbereich=20an=20d?=
  =?UTF-8?q?en=20Pl=C3=A4nen=20erkennen,=20nicht=20am=20Namen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -72014,7 +72014,7 @@ index caee71d..90b793f 100644
 From 631b3c6afb83b3d79b123d6a8c0771a87d3f6a34 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 10:37:52 +0100
-Subject: [PATCH 53/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Unterrichtsvorhaben?=
+Subject: [PATCH 53/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Unterrichtsvorhaben?=
  =?UTF-8?q?=20mit=20Steckbrief=20und=20Kompetenzauswahl?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -73462,7 +73462,7 @@ index 928aaae..a50616a 100644
 From cdd467f5642474253bffe265c582382c225d2b8b Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 10:48:35 +0100
-Subject: [PATCH 54/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20=C3=9Cbersicht=202.1?=
+Subject: [PATCH 54/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20=C3=9Cbersicht=202.1?=
  =?UTF-8?q?=20mit=20Reihenfolge,=20Filter=20und=20Abdeckung?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -74261,7 +74261,7 @@ index 5b4498d..e7f0b22 100644
 From 5e4f869e8877184ff010d59a518b815ec39db217 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 10:56:33 +0100
-Subject: [PATCH 55/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Gesamtbeschluss=20un?=
+Subject: [PATCH 55/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Gesamtbeschluss=20un?=
  =?UTF-8?q?d=20Druckansicht?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -75016,7 +75016,7 @@ index e7f0b22..983e9cb 100644
 From 4c1fe8eac6c80dbc744481ec151400c3f8c5cd28 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 11:01:18 +0100
-Subject: [PATCH 56/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20einzelne=20Kapitel?=
+Subject: [PATCH 56/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20einzelne=20Kapitel?=
  =?UTF-8?q?=20und=20Vorhaben=20beschlie=C3=9Fen,=20Drucken=20nur=20=C3=BCb?=
  =?UTF-8?q?er=20die=20Druckansicht?=
 MIME-Version: 1.0
@@ -75114,7 +75114,7 @@ index 3f6cd33..eba6a7f 100644
 From f54dccc2927d6d93b042583bd241e58114cb639e Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 11:14:26 +0100
-Subject: [PATCH 57/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Zahl-=20und=20Suchfe?=
+Subject: [PATCH 57/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Zahl-=20und=20Suchfe?=
  =?UTF-8?q?lder=20gestalten,=20lange=20Titel=20in=20Auswahllisten=20b?=
  =?UTF-8?q?=C3=A4ndigen?=
 MIME-Version: 1.0
@@ -75185,7 +75185,7 @@ index be07266..1c90407 100644
 From d51b0070ce534584c518cbf83e3e7eff55f26754 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 11:14:26 +0100
-Subject: [PATCH 58/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Anleitung=20und=20Bi?=
+Subject: [PATCH 58/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Anleitung=20und=20Bi?=
  =?UTF-8?q?ldschirmfotos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -75341,7 +75341,7 @@ Binary files /dev/null and b/docs/screenshots/arbeitsplan-vorhaben-390.png diffe
 From 72503763cffd15f1025cc0760ff792edcb03f9d9 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 11:26:24 +0100
-Subject: [PATCH 59/95] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Befunde=20der=20Gesa?=
+Subject: [PATCH 59/96] =?UTF-8?q?Arbeitspl=C3=A4ne:=20Befunde=20der=20Gesa?=
  =?UTF-8?q?mtdurchsicht=20beheben?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -75901,7 +75901,7 @@ index 5deccd2..ea99288 100644
 From d075b7c48bf55c809c4b60adb84a38db1dd22f9f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 12:41:49 +0100
-Subject: [PATCH 60/95] Seiten: Datum (Protokolle) und Nextcloud-Dateien schon
+Subject: [PATCH 60/96] Seiten: Datum (Protokolle) und Nextcloud-Dateien schon
  beim Anlegen
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -76714,7 +76714,7 @@ index ec4832c..00f0c03 100644
 From 4f2e3f7240bb696032cffd6131a402c12c57c961 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 12:46:28 +0100
-Subject: [PATCH 61/95] =?UTF-8?q?Seiten:=20Nextcloud-Auswahl=20begrenzen?=
+Subject: [PATCH 61/96] =?UTF-8?q?Seiten:=20Nextcloud-Auswahl=20begrenzen?=
  =?UTF-8?q?=20und=20absichern,=20Gew=C3=A4hltes=20im=20Dialog=20markieren?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -76882,7 +76882,7 @@ index bebbbd4..9c6df5e 100644
 From ef64cc60698e45cd19bbafbc6a8eb2ccc39dcf5e Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 13:07:36 +0100
-Subject: [PATCH 62/95] =?UTF-8?q?Entwurf:=20Vorschaufenster=20f=C3=BCr=20A?=
+Subject: [PATCH 62/96] =?UTF-8?q?Entwurf:=20Vorschaufenster=20f=C3=BCr=20A?=
  =?UTF-8?q?nh=C3=A4nge=20und=20gruppierte=20Suche?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -77006,7 +77006,7 @@ index 0000000..e8ffd97
 From 706b30875b613b5b796002cc35d8f3e072e2a549 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 13:09:28 +0100
-Subject: [PATCH 63/95] Plan: Vorschaufenster und gruppierte Suche
+Subject: [PATCH 63/96] Plan: Vorschaufenster und gruppierte Suche
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -77215,7 +77215,7 @@ index 0000000..62ff5c9
 From 4e58b08cd9758586fa36c49885a0bcd2d30bd226 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 13:21:44 +0100
-Subject: [PATCH 64/95] =?UTF-8?q?Suche:=20Treffer=20gruppieren=20und=20Wor?=
+Subject: [PATCH 64/96] =?UTF-8?q?Suche:=20Treffer=20gruppieren=20und=20Wor?=
  =?UTF-8?q?tanf=C3=A4nge=20finden?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -77870,7 +77870,7 @@ index 0000000..66d0063
 From c3cb8c74e25e422ab7dcf95d26b950c56847b870 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 13:30:13 +0100
-Subject: [PATCH 65/95] =?UTF-8?q?Suche:=20Gruppen=20je=20Gruppe=20begrenze?=
+Subject: [PATCH 65/96] =?UTF-8?q?Suche:=20Gruppen=20je=20Gruppe=20begrenze?=
  =?UTF-8?q?n,=20Anh=C3=A4nge=20in=20Vorschl=C3=A4gen,=20Ausz=C3=BCge=20nur?=
  =?UTF-8?q?=20f=C3=BCr=20Gezeigtes?=
 MIME-Version: 1.0
@@ -78377,7 +78377,7 @@ index 66d0063..66e878c 100644
 From c4616c5aa2052a354711089965174a892f0a127a Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 13:37:43 +0100
-Subject: [PATCH 66/95] =?UTF-8?q?Suche:=20Ergebnisse=20und=20Vorschl=C3=A4?=
+Subject: [PATCH 66/96] =?UTF-8?q?Suche:=20Ergebnisse=20und=20Vorschl=C3=A4?=
  =?UTF-8?q?ge=20nach=20Art=20gruppiert?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -78627,7 +78627,7 @@ index 5340f9b..222189c 100644
 From 9632551f777495195f2dc9e5e2ed9f010c651507 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 13:47:50 +0100
-Subject: [PATCH 67/95] =?UTF-8?q?Anh=C3=A4nge:=20Vorschau-Ansichten=20und?=
+Subject: [PATCH 67/96] =?UTF-8?q?Anh=C3=A4nge:=20Vorschau-Ansichten=20und?=
  =?UTF-8?q?=20sicherer=20Abruf=20aus=20der=20Nextcloud?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -79629,7 +79629,7 @@ index 0000000..1494511
 From 67708e0d3d1e783460ee2a0a6434f5310882eabc Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:02:04 +0100
-Subject: [PATCH 68/95] =?UTF-8?q?Anh=C3=A4nge:=20Vorschaufenster=20=C3=BCb?=
+Subject: [PATCH 68/96] =?UTF-8?q?Anh=C3=A4nge:=20Vorschaufenster=20=C3=BCb?=
  =?UTF-8?q?er=20der=20Seite?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -80003,7 +80003,7 @@ index 8478b10..e21b1ee 100644
 From 114475ece4e04e7de56ba1b6fae937a1bec317e6 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:04:47 +0100
-Subject: [PATCH 69/95] =?UTF-8?q?Entwurf:=20Neugestaltung=20der=20Oberfl?=
+Subject: [PATCH 69/96] =?UTF-8?q?Entwurf:=20Neugestaltung=20der=20Oberfl?=
  =?UTF-8?q?=C3=A4che=20(Entwurf=20A,=20Nunito)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -80165,7 +80165,7 @@ index 0000000..a8b23a6
 From 178610b6bafc40ad79c727798fad86d4a4c21f0f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:08:48 +0100
-Subject: [PATCH 70/95] =?UTF-8?q?Plan:=20Neugestaltung=20der=20Oberfl?=
+Subject: [PATCH 70/96] =?UTF-8?q?Plan:=20Neugestaltung=20der=20Oberfl?=
  =?UTF-8?q?=C3=A4che?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -80686,7 +80686,7 @@ index 0000000..d3f65ed
 From 25126e9c7a9082cfecccf7046eb3a6ab7bea02a6 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:11:05 +0100
-Subject: [PATCH 71/95] Vorschau und Suchgruppen: Anleitung und Bildschirmfotos
+Subject: [PATCH 71/96] Vorschau und Suchgruppen: Anleitung und Bildschirmfotos
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -80841,7 +80841,7 @@ Binary files /dev/null and b/docs/screenshots/vorschau-text-gescrollt-390.png di
 From d4a2c65130fffecb4d3ccff7d5eeaf1820f5d575 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:31:09 +0100
-Subject: [PATCH 72/95] =?UTF-8?q?Gestaltung:=20Nunito,=20flache=20Kn=C3=B6?=
+Subject: [PATCH 72/96] =?UTF-8?q?Gestaltung:=20Nunito,=20flache=20Kn=C3=B6?=
  =?UTF-8?q?pfe=20und=20Raster=20mit=20Randspalte?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -82010,7 +82010,7 @@ index c12fe56..9e25e50 100644
 From 8169d58967290e7013b285846491452fdbbb1ec6 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:34:14 +0100
-Subject: [PATCH 73/95] Gestaltung: Druck ohne Raster, deutlicher Fokus im
+Subject: [PATCH 73/96] Gestaltung: Druck ohne Raster, deutlicher Fokus im
  Suchfeld
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -82070,7 +82070,7 @@ index 1272fc8..b87c7b0 100644
 From a86c9c0db71960b852b646389bb7dccb157f8ad5 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:40:46 +0100
-Subject: [PATCH 74/95] =?UTF-8?q?Kopfleiste:=20Hauptbereiche,=20Men=C3=BC?=
+Subject: [PATCH 74/96] =?UTF-8?q?Kopfleiste:=20Hauptbereiche,=20Men=C3=BC?=
  =?UTF-8?q?=20am=20Handy,=20Lupe?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -82439,7 +82439,7 @@ index 9e25e50..bd900f8 100644
 From c28d600ad37c472d3703f92804499bac1ee3feed Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 14:53:53 +0100
-Subject: [PATCH 75/95] Startseite und Bereiche: Liste links, Bereiche und
+Subject: [PATCH 75/96] Startseite und Bereiche: Liste links, Bereiche und
  Aktionen rechts
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -83268,7 +83268,7 @@ index 720dec0..002535b 100644
 From 55d68ee22f01f326e57b7a51a4cae1f1d0db60c8 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 15:11:53 +0100
-Subject: [PATCH 76/95] Seiten: Text links, Dateien und Aktionen in der
+Subject: [PATCH 76/96] Seiten: Text links, Dateien und Aktionen in der
  Randspalte
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -83901,7 +83901,7 @@ index 06dd2ac..6a9401a 100644
 From 2f5b7aedebd2a2389efb224b5262be7e39fc53c0 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 15:25:23 +0100
-Subject: [PATCH 77/95] =?UTF-8?q?Suche,=20Dateien,=20Beschl=C3=BCsse,=20Ve?=
+Subject: [PATCH 77/96] =?UTF-8?q?Suche,=20Dateien,=20Beschl=C3=BCsse,=20Ve?=
  =?UTF-8?q?rlauf=20und=20Verwaltung=20im=20neuen=20Raster?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -84464,7 +84464,7 @@ index 55ba01b..8f99909 100644
 From 45f4c5b6d1eece988a7acb177184ef7b8a07f333 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 15:39:48 +0100
-Subject: [PATCH 78/95] =?UTF-8?q?Arbeitspl=C3=A4ne=20im=20neuen=20Raster?=
+Subject: [PATCH 78/96] =?UTF-8?q?Arbeitspl=C3=A4ne=20im=20neuen=20Raster?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -85054,7 +85054,7 @@ index 52a59c1..282e1e8 100644
 From 7d78eb7ffc4445fef8fd7d44af4072485fb9463a Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 16:01:14 +0100
-Subject: [PATCH 79/95] =?UTF-8?q?Feinschliff:=20=E2=80=9EAus=20der=20Nextc?=
+Subject: [PATCH 79/96] =?UTF-8?q?Feinschliff:=20=E2=80=9EAus=20der=20Nextc?=
  =?UTF-8?q?loud=E2=80=9C,=20Druck=20ohne=20Handy-Kn=C3=B6pfe,=20lange=20W?=
  =?UTF-8?q?=C3=B6rter?=
 MIME-Version: 1.0
@@ -85569,7 +85569,7 @@ index dd6ecd5..8de4e65 100644
 From ccfdcbd6e4df561d4d4c77ce3528346b0f1c9e9c Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 16:01:14 +0100
-Subject: [PATCH 80/95] =?UTF-8?q?Abnahme-Werkzeug:=20Beispieldaten=20und?=
+Subject: [PATCH 80/96] =?UTF-8?q?Abnahme-Werkzeug:=20Beispieldaten=20und?=
  =?UTF-8?q?=20Pr=C3=BCfung=20im=20Browser?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -86219,7 +86219,7 @@ index 0000000..369aed2
 From 650de8a92ce21f815cd53ee1353074c073ed5ad4 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 16:01:14 +0100
-Subject: [PATCH 81/95] =?UTF-8?q?Neugestaltung:=20Abnahme-Werkzeug,=20Aufr?=
+Subject: [PATCH 81/96] =?UTF-8?q?Neugestaltung:=20Abnahme-Werkzeug,=20Aufr?=
  =?UTF-8?q?=C3=A4umen=20und=20Bildschirmfotos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -86363,7 +86363,7 @@ Binary files /dev/null and b/docs/screenshots/neu-verwaltung-390.png differ
 From 54d0d7076a576d36a3097552bcbcd592c6c7ab73 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 16:09:42 +0100
-Subject: [PATCH 82/95] =?UTF-8?q?Abnahme:=20Schutz=20vor=20dem=20Echtbetri?=
+Subject: [PATCH 82/96] =?UTF-8?q?Abnahme:=20Schutz=20vor=20dem=20Echtbetri?=
  =?UTF-8?q?eb,=20Pr=C3=BCfung=20auf=20Kn=C3=B6pfe=20ohne=20L=C3=BCcke?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -86584,7 +86584,7 @@ index 0000000..626777f
 From 5e7af8fb12ea002192b38cfb4016155186d1cf03 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 16:16:16 +0100
-Subject: [PATCH 83/95] =?UTF-8?q?Konto:=20Namen=20selbst=20=C3=A4ndern,=20?=
+Subject: [PATCH 83/96] =?UTF-8?q?Konto:=20Namen=20selbst=20=C3=A4ndern,=20?=
  =?UTF-8?q?Betreuung=20korrigiert=20Namen,=20Klarname=20von=20der=20Nextcl?=
  =?UTF-8?q?oud?=
 MIME-Version: 1.0
@@ -87069,7 +87069,7 @@ index 8f99909..05d8153 100644
 From 9419bc9fac01734166d4571b82938b28be333ee8 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 15 Dec 2026 16:21:13 +0100
-Subject: [PATCH 84/95] Konto: Beispieldaten in Tests und Bildschirmfotos,
+Subject: [PATCH 84/96] Konto: Beispieldaten in Tests und Bildschirmfotos,
  schmalspalte, kein Leerzeichen am Namensende
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -87198,7 +87198,7 @@ index c1967a1..68cb60f 100644
 From 8e868bdf02f885f2e0c7a4f2d66aff9b790e14ff Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 06:40:59 +0100
-Subject: [PATCH 85/95] README: Image 0.3.0
+Subject: [PATCH 85/96] README: Image 0.3.0
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -87225,7 +87225,7 @@ index be8ac36..c030718 100644
 From 6ff624a181dbbade23387c2cb112414292995e4e Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 09:42:01 +0100
-Subject: [PATCH 86/95] Entwurf: Konzepte mit Kapiteln
+Subject: [PATCH 86/96] Entwurf: Konzepte mit Kapiteln
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -87357,7 +87357,7 @@ index 0000000..fc3f6f6
 From 7d9d3d81081b976f0004875b084d4293fb36958a Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 09:43:39 +0100
-Subject: [PATCH 87/95] Bauplan: Konzepte mit Kapiteln
+Subject: [PATCH 87/96] Bauplan: Konzepte mit Kapiteln
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -87599,7 +87599,7 @@ index 0000000..a14144f
 From d89c7a0296b4827e8f1fcf3afb36b4268e189226 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 09:55:48 +0100
-Subject: [PATCH 88/95] Kapitel: Datenmodell und Dienste
+Subject: [PATCH 88/96] Kapitel: Datenmodell und Dienste
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -88059,7 +88059,7 @@ index 0000000..701a84e
 From 2505f2cb58737b79cf2b9dd63673634a330f7305 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 10:05:44 +0100
-Subject: [PATCH 89/95] =?UTF-8?q?Kapitel:=20anlegen,=20ordnen,=20Navigatio?=
+Subject: [PATCH 89/96] =?UTF-8?q?Kapitel:=20anlegen,=20ordnen,=20Navigatio?=
  =?UTF-8?q?n=20und=20Bl=C3=A4ttern?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -88949,7 +88949,7 @@ index 0000000..3bb36da
 From 4f4f69554498f5cd7603a3a29ee8182ba75560bc Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 10:18:34 +0100
-Subject: [PATCH 90/95] =?UTF-8?q?Kapitel:=20Beschluss=20f=C3=BCr=20das=20g?=
+Subject: [PATCH 90/96] =?UTF-8?q?Kapitel:=20Beschluss=20f=C3=BCr=20das=20g?=
  =?UTF-8?q?anze=20Konzept=20mit=20Siegel?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89458,7 +89458,7 @@ index 5438c4e..37ef81f 100644
 From f667ba3cfd2779fa70af6a0ae4adf2d6413adf32 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 10:26:05 +0100
-Subject: [PATCH 91/95] Kapitel: Bereichslisten, Startseite und Suche
+Subject: [PATCH 91/96] Kapitel: Bereichslisten, Startseite und Suche
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -89852,7 +89852,7 @@ index 8de4e65..7defbd1 100644
 From ff9809ff98298e91361e136ce01e915541265035 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 10:39:37 +0100
-Subject: [PATCH 92/95] Kapitel: Konzept drucken, Doku und Abnahme
+Subject: [PATCH 92/96] Kapitel: Konzept drucken, Doku und Abnahme
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -90273,7 +90273,7 @@ index 0000000..ac8b69d
 From 2a3232f6d4922612903280d70a88ef103c76e78f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 10:39:37 +0100
-Subject: [PATCH 93/95] Kapitel: Konzept drucken, Doku und Abnahme
+Subject: [PATCH 93/96] Kapitel: Konzept drucken, Doku und Abnahme
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -90587,7 +90587,7 @@ index 5ef1c22..5e55ca6 100644
 From e2985ed0a2443b42a5dc1f4d267c94436f157f4d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 10:54:07 +0100
-Subject: [PATCH 94/95] =?UTF-8?q?Kapitel:=20Schlussrunde=20nach=20der=20Ge?=
+Subject: [PATCH 94/96] =?UTF-8?q?Kapitel:=20Schlussrunde=20nach=20der=20Ge?=
  =?UTF-8?q?samtpr=C3=BCfung?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -90776,7 +90776,7 @@ index 39a0fcb..c5d38d1 100644
 From 9f487d7bfa0c242280a5632cbf7f2296fd52ccac Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 16 Dec 2026 11:21:52 +0100
-Subject: [PATCH 95/95] README: Image 0.4.0
+Subject: [PATCH 95/96] README: Image 0.4.0
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -90796,6 +90796,52 @@ index 635e37f..a41bc0f 100644
  ```
  <!-- /schulplattform:installation -->
  
+-- 
+2.43.0
+
+
+From 3a17ff5a275d7b875f6b0c981f722f02d76035e4 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sun, 20 Dec 2026 10:49:07 +0100
+Subject: [PATCH 96/96] Django 5.2.20 (Sicherheitskorrekturen)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+5.2.19 und 5.2.20 beheben unter anderem Fehler in der Multipart-
+Verarbeitung; Schulwissen nimmt Dateiuploads an. Nur Django geändert.
+Tests: 772/773 (test_nirgends_verweise_auf_geloeschtes braucht git, das
+im Werkzeug-Abbild fehlt), ruff sauber.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ uv.lock | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/uv.lock b/uv.lock
+index 4bcecf5..027cb69 100644
+--- a/uv.lock
++++ b/uv.lock
+@@ -180,16 +180,16 @@ wheels = [
+ 
+ [[package]]
+ name = "django"
+-version = "5.2.18"
++version = "5.2.20"
+ source = { registry = "https://pypi.org/simple" }
+ dependencies = [
+     { name = "asgiref" },
+     { name = "sqlparse" },
+     { name = "tzdata", marker = "sys_platform == 'win32'" },
+ ]
+-sdist = { url = "https://files.pythonhosted.org/packages/85/fe/79e692b430c7721bf4b812c328bfe687e73e3f28f56611a6a18a97e887cc/django-5.2.18.tar.gz", hash = "sha256:461c5dd06d2ea16bd5ca37d3f46e4def1d6b0fe7588c6f4e2119517bb0af8b2d", size = 10910238, upload-time = "2026-10-06T13:01:09.371Z" }
++sdist = { url = "https://files.pythonhosted.org/packages/f3/8d/6acf296dc3bbc421d0f6b763aea6921083ae531e1c9a2b6840c1c8f3ce21/django-5.2.20.tar.gz", hash = "sha256:37a2895b4039ad388ffc8fb62603aba497b0c2fe884eb40ead3e8ad7a3ccad57", size = 10975285, upload-time = "2026-12-02T12:55:10.943Z" }
+ wheels = [
+-    { url = "https://files.pythonhosted.org/packages/d6/01/6568ec52b26548ca1b83d33249f7274db3bf74698f42c0da42ec9db1a24a/django-5.2.18-py3-none-any.whl", hash = "sha256:92ed81d500be6408ecd704d7bd1366c534f30427bffcc63c5fefb129561aec7c", size = 8316071, upload-time = "2026-10-06T13:01:04.413Z" },
++    { url = "https://files.pythonhosted.org/packages/57/23/f91e3911198229e639be6984c690dba7aef21c05f72390ebc5d517c01f8b/django-5.2.20-py3-none-any.whl", hash = "sha256:3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0", size = 8320051, upload-time = "2026-12-02T12:55:05.219Z" },
+ ]
+ 
+ [[package]]
 -- 
 2.43.0
 

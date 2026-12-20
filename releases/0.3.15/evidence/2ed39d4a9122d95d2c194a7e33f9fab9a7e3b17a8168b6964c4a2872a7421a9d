@@ -1,0 +1,36 @@
+{
+  "app": "grundschultafel",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/grundschultafel-image.json",
+      "sha256": "180827cc038a3ab16bcefcaf8315155fb15df66514c0bc873faa02473e845fe5"
+    }
+  ],
+  "images": {
+    "grundschultafel": "ghcr.io/bingenberger/grundschultafel:0.1.6@sha256:8d256a998d47acfaad004cf1a507c72dafd8c0b98063dacf0316081899b2109c"
+  },
+  "inspection": {
+    "grundschultafel": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "4511b30bff749c9870b97f029eebc421943492e9",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/grundschultafel",
+        "org.opencontainers.image.version": "0.1.6"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "4511b30bff749c9870b97f029eebc421943492e9",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "4511b30bff749c9870b97f029eebc421943492e9"
+}
