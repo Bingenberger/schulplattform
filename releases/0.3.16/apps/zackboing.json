@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "cac852403c9851ca792d98c8a53b58289f9c2ca46bd614f26ff69abfe52fdb45",
+    "domainRollback": "40c25edd37244bdec1f0cfa1b5db04ce6bf26e6de94b7e7952fc81972bf90ab0",
+    "licenses": "c370ffac86c9f988038489ca58796298a89948fb068f1256a86bb8cba19eed45",
+    "negativeAccess": "81dbe3d5d8624b08db90ca15093d9944ed9422f70fd26a8616cbb931e6e9c048",
+    "restore": "65a74be480febca5de0c2e6752789bbc93846e57fc533e47834d4ea063c2ae30",
+    "sbom": "f5c986efa0ac6610c538f5b3cac89fff359e8d51e25d158aa432d09336b7f5c4",
+    "standalone": "f43a5499cfe89b06bc037bcd603d01bf9582cf17586eb8a3900cefcd576c62ff"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/zackboing/docker-compose.yml"
+  ],
+  "database": {
+    "account": "zackboing",
+    "engine": "sqlite",
+    "name": "zackboing"
+  },
+  "domainEnvironment": [
+    "ZACKBOING_PUBLIC_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "zackboing",
+  "image": "ghcr.io/bingenberger/zackboing:0.2.0@sha256:537fbda64e71f14a3d71570b189472f0ebc85d0aa5117f3ef4a0bea8dc2f76e5",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 3000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 384,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "c5602492d4b977f8b75149ed88ec16499e05d691"
+}

@@ -1,7 +1,7 @@
 From ec68806032e8fc5216fb33058b3e5265352c3c06 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 11:23:36 +0100
-Subject: [PATCH 1/4] Reject expired and invalid server sessions
+Subject: [PATCH 01/15] Reject expired and invalid server sessions
 
 ---
  server/auth.js         |  2 ++
@@ -60,7 +60,7 @@ index 0000000..aec3d77
 From 668b7f724e69e431215610183745886958b08d25 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 20:05:55 +0100
-Subject: [PATCH 2/4] Add isolated Node LTS container, explicit migration and
+Subject: [PATCH 02/15] Add isolated Node LTS container, explicit migration and
  closed bootstrap
 
 ---
@@ -1001,8 +1001,8 @@ index aec3d77..a75e7a1 100644
 From 8ee2b9eec613d25b861e41de12ede251bdd7a0f0 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 08:19:22 +0100
-Subject: [PATCH 3/4] Publish versioned amd64 release images to GHCR on version
- tags
+Subject: [PATCH 03/15] Publish versioned amd64 release images to GHCR on
+ version tags
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -1079,7 +1079,7 @@ index 0000000..a872bbb
 From 22fad5cce6eb329e01d6a28025a7d88c33be9b68 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 12:08:33 +0100
-Subject: [PATCH 4/4] README: Installation im Rahmen der Schulplattform und
+Subject: [PATCH 04/15] README: Installation im Rahmen der Schulplattform und
  Standalone; veraltete Angaben korrigiert
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -1157,6 +1157,2654 @@ index b7aebf7..3cca6fd 100644
  
  Im Ordner `deploy/` liegen alles Nötige: systemd-Dienst, nginx-/Caddy-Beispiel und
  zwei Skripte. Der Server braucht nur Node.js ≥ 18, rsync und Build-Werkzeuge für
+-- 
+2.43.0
+
+
+From c2bb511c9e2c122f95153ec88c5f18ef8bb45e61 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 12:10:00 +0100
+Subject: [PATCH 05/15] =?UTF-8?q?Entwurf:=20feinere=20Aufgabenauswahl=20f?=
+ =?UTF-8?q?=C3=BCr=20Kopfrechenrunden?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../2026-12-18-kopfrechnen-formate-design.md  | 258 ++++++++++++++++++
+ 1 file changed, 258 insertions(+)
+ create mode 100644 docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md
+
+diff --git a/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md b/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md
+new file mode 100644
+index 0000000..02e46d3
+--- /dev/null
++++ b/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md
+@@ -0,0 +1,258 @@
++# Kopfrechenrunde: feinere Aufgabenauswahl (Formate, Übergang, Reihen)
++
++Stand: 2026-12-18 · Status: Entwurf
++
++## Warum
++
++Lehrkräfte bauen Kopfrechnen im Unterricht stufenweise auf: erst „ZE + E“, dann
++„ZE + ZE“, erst ohne, dann mit Zehnerübergang, beim Einmaleins Reihe für Reihe.
++Die Kopfrechenrunde kennt heute nur Zahlenraum (10/20/100/1000) und Rechenarten.
++Was genau gewürfelt wird, entscheidet allein der Generator (`server/mental.js`).
++Gezieltes Üben einer Stufe ist damit nicht möglich.
++
++## Ziele
++
++- Pro Rechenart wählbare **Aufgabenformate** nach Stellenwerten, z. B. `ZE+E`,
++  `HZE+ZE`, `Z·E`, `ZE:E`. Mehrere Formate gleichzeitig möglich.
++- Plus und Minus: **Zehnerübergang** „egal / ohne / nur mit“.
++- Mal und Geteilt: **Einmaleins-Reihen** 1–10 wählbar.
++- Die Vorschau im Editor zeigt die Wirkung sofort. Unmögliche Kombinationen
++  werden vor dem Speichern gemeldet.
++- Bestehende Runden, Exporte und Importe funktionieren unverändert.
++
++## Nicht-Ziele
++
++- Keine festen Aufgabenlisten: Aufgaben werden weiterhin bei jedem Spielstart neu
++  erzeugt.
++- Keine neuen Zahlenraum-Stufen (z. B. „bis 50“). Das war kurz im Gespräch,
++  wurde aber nicht verlangt.
++- Keine Platzhalteraufgaben (3 + _ = 10), kein Verdoppeln/Halbieren.
++- Keine Änderung an Lobby, Spielablauf, Wertung.
++
++## Anti-Ziele
++
++- Formate, die Ergebnisse außerhalb des Zahlenraums, negative Ergebnisse oder
++  Geteilt-Aufgaben mit Rest liefern.
++- Eine Runde, die gespeichert werden kann, beim Spielstart aber keine Aufgaben
++  findet (oder hängt).
++- Ein Editor, der für die einfache Runde „bis 20, Plus und Minus“ mehr Klicks
++  braucht als heute.
++
++## Ansätze
++
++- **A) Muster-Generator (gewählt).** Ein Format ist ein kurzer Text (`HZE+ZE`).
++  Der Generator leitet aus den Buchstaben ab, welche Zahlen erlaubt sind, würfelt
++  und prüft die Regeln (Zahlenraum, Übergang, Reihen, ohne Rest). Neue Formate
++  sind eine Zeile im Katalog.
++- B) Eigene Funktion pro Format. Verworfen: ~25 Formate × Übergang ergeben viel
++  ähnlichen, fehleranfälligen Code.
++- C) Freie Von-bis-Bereiche je Zahl. Verworfen: „ZE ohne glatte Zehner“ ist so
++  nicht ausdrückbar und für Lehrkräfte umständlicher als „ZE + E“.
++
++Die Lehrkraft hat A gewählt.
++
++## Stellenwert-Bausteine
++
++| Baustein | Zahlen | Beispiel |
++|---|---|---|
++| `E` | 1–9 | 7 |
++| `Z` | 10, 20 … 90 | 40 |
++| `ZE` | 11–99 ohne glatte Zehner | 47 |
++| `H` | 100, 200 … 900 | 300 |
++| `HZ` | 110–990, Vielfache von 10, keine glatten Hunderter | 340 |
++| `HZE` | 101–999 ohne Vielfache von 10 (Zehnerziffer darf 0 sein: 305) | 347 |
++
++(Abgrenzung festgelegt von Claude, siehe Entscheidungen unten.)
++
++## Formatkatalog
++
++Ein Format ist erlaubt, wenn mindestens eine Aufgabe dazu in den Zahlenraum passt.
++Alle Zahlen und das Ergebnis müssen im Zahlenraum liegen.
++
++- **Plus:** `E+E`, `ZE+E`, `Z+Z`, `ZE+Z`, `ZE+ZE`, `H+H`, `HZ+Z`, `HZE+E`, `HZE+Z`,
++  `HZE+H`, `HZE+ZE`, `HZE+HZE`
++- **Minus:** `E−E`, `ZE−E`, `Z−Z`, `ZE−Z`, `ZE−ZE`, `H−H`, `HZ−Z`, `HZE−E`,
++  `HZE−Z`, `HZE−H`, `HZE−ZE`, `HZE−HZE`
++- **Mal:** `E·E`, `Z·E`, `ZE·E`, `H·E`, `HZ·E`, `Z·Z`
++- **Geteilt:** `E:E`, `ZE:E`, `Z:E`, `H:E`, `HZ:E`, `HZE:E`, `Z:Z`, `H:Z`
++
++Die Formate beschreiben die Aufgabe, wie sie gezeigt wird. Bei Geteilt also
++Dividend:Divisor, z. B. `ZE:E` → 84 : 4 oder 56 : 7.
++
++Regeln:
++- Plus und Mal: Die Tauschaufgabe kommt gemischt vor (`ZE+E` zeigt auch 5 + 47).
++- Minus: Die größere Zahl steht vorn. Das Ergebnis ist nie negativ, ein Ergebnis 0
++  ist nur bei `E−E`, `Z−Z` und `H−H` erlaubt (Builder darf 0 ganz ausschließen).
++- Geteilt: Die Aufgabe geht immer ohne Rest auf, das Ergebnis ist ≥ 1.
++- Die gleiche Aufgabe soll innerhalb einer Runde nicht doppelt vorkommen, solange
++  es genug verschiedene gibt (wie heute).
++
++## Zehnerübergang (Plus und Minus)
++
++Werte: `any` (egal, Standard), `without`, `with`.
++
++Festgelegt mit der Lehrkraft: **Genau auf einem Zehner landen oder von einem
++glatten Zehner aus rechnen ist kein Übergang.** 7 + 3, 47 + 3, 60 + 40, 10 − 3 und
++50 − 3 sind alle „ohne Übergang“.
++
++Regel für **Plus**, stellenweise von rechts gerechnet:
++- **Einer:** Ist die Summe der Einer größer als 10, liegt ein Übergang vor.
++  Bei genau 10 ist es kein Übergang (es entsteht aber trotzdem ein Übertrag in die
++  Zehnerstelle).
++- **Zehner:** Ist Zehner + Zehner + Übertrag größer als 10, liegt ein
++  Hunderterübergang vor. Bei genau 10 ist es keiner.
++
++Beispiele:
++
++| Aufgabe | Übergang |
++|---|---|
++| 47 + 5 | mit |
++| 47 + 3 | ohne |
++| 46 + 54 = 100 | ohne |
++| 380 + 50 | mit |
++| 380 + 20 | ohne |
++
++Regel für **Minus**: Eine Minusaufgabe hat genau dann einen Übergang, wenn ihre
++Umkehraufgabe einen hat. a − b = c hat also einen Übergang, wenn c + b einen hat.
++- 52 − 5 hat einen Übergang, weil 47 + 5 einen hat.
++- 50 − 3 hat keinen, weil 47 + 3 keinen hat.
++- 10 − 3 hat keinen, weil 7 + 3 keinen hat.
++
++- **Ohne**: kein Übergang an irgendeiner Stelle.
++- **Mit**: Übergang an mindestens einer Stelle.
++- Der Begriff im Editor heißt „Übergang“. Er umfasst Zehner- und Hunderterübergang.
++
++## Einmaleins-Reihen (Mal und Geteilt)
++
++- Chips 1–10, Mal und Geteilt einzeln einstellbar.
++- Bei Mal und Geteilt darf der Baustein `E` ausnahmsweise auch 10 sein, weil die
++  10er-Reihe zum kleinen Einmaleins gehört. Bei Plus und Minus bleibt `E` = 1–9.
++- Keine Auswahl bedeutet 2–10, wie heute. Faktor bzw. Divisor 1 kommt nur vor,
++  wenn Reihe 1 ausdrücklich gewählt ist.
++- Die Reihe bezieht sich auf den Faktor bzw. Divisor `E`:
++  - `Z·E` mit der 7er-Reihe → 80 · 7 oder 7 · 80.
++  - `ZE:E` mit der 4er-Reihe → 84 : 4.
++  - `Z:E` mit der 10er-Reihe → 60 : 10.
++  - `E·E`: mindestens ein Faktor gehört zu einer gewählten Reihe. Der andere ist
++    2–10.
++  - Kann eine Kombination nie aufgehen, fällt sie weg (`ZE:10` hätte immer einen
++    Rest).
++  - Formate ohne `E` (`Z·Z`, `Z:Z`, `H:Z`) ignorieren die Reihen-Auswahl.
++- Dass eine Aufgabe zu zwei Formaten passt (10 · 6 ist `E·E` und `Z·E`), ist in
++  Ordnung. Der Formattest prüft nur, ob sie zum gewählten Format passt.
++
++## Einstellungen (gespeichertes JSON)
++
++```json
++{
++  "count": 10, "range": 100, "ops": ["add", "mul"], "time": 20,
++  "detail": {
++    "add": { "formats": ["ZE+E", "ZE+Z"], "carry": "without" },
++    "mul": { "formats": ["E·E", "Z·E"], "tables": [3, 6, 9] }
++  }
++}
++```
++
++- Gespeichert wird nur für Rechenarten, die in `ops` stehen. Für Rechenarten, bei
++  denen „gemischt“ gilt, wird kein Eintrag gespeichert. Steht überall „gemischt“,
++  fehlt `detail` ganz. Alte Runden und Exporte bleiben so byte-gleich.
++- Fehlt der Eintrag für eine Rechenart, gilt „gemischt“: Der Generator würfelt
++  **genau wie bisher**, und Übergang und Reihen gelten nicht. Im Editor sind
++  Übergang und Reihen ausgegraut, solange „gemischt“ aktiv ist. Hinweis dort:
++  „Wähle Formate, um Übergang/Reihen festzulegen.“ (Entscheidung Claude.)
++- Formate werden im JSON mit den Zeichen `+ − · :` gespeichert. Beim Import
++  werden zusätzlich `-`, `*`, `x`, `/` akzeptiert und auf diese Zeichen
++  normalisiert. Groß- und Kleinschreibung sowie Leerzeichen sind egal.
++- `detail` für eine Rechenart, die nicht in `ops` steht, wird beim Speichern
++  verworfen.
++- `normalizeConfig` prüft alles und wirft bei Fehlern einen deutschen String
++  (bestehendes Muster):
++  - unbekanntes Format, Format passt nicht zur Rechenart,
++  - Format passt nicht in den Zahlenraum,
++  - die Kombination aus Format, Übergang und Reihen ergibt keine einzige Aufgabe.
++    Beispiel: „Plus, `ZE+Z`, bis 100, nur mit Übergang“. Die Einer von Z sind 0,
++    ein Übergang ginge also nur über die 100 hinaus. Die Meldung nennt Rechenart
++    und Format.
++- Die Prüfung „gibt es mindestens eine Aufgabe“ darf nie falsch „nein“ sagen. Ob
++  sie aufzählt oder rechnet, entscheidet der Builder. Sie muss schnell genug für
++  die Live-Vorschau sein.
++
++## Generator
++
++- Wie heute werden die Rechenarten reihum verteilt und dann gemischt. Innerhalb
++  einer Rechenart werden die gewählten Formate ebenfalls reihum verteilt.
++- Pro Aufgabe wird gewürfelt und die Regeln werden geprüft, bis eine Aufgabe passt.
++  Es braucht eine feste Obergrenze an Versuchen und einen sicheren Ausweg (z. B.
++  direkt aus einer vorab erzeugten Liste aller gültigen Aufgaben ziehen), damit
++  der Spielstart nie hängt. Wie das umgesetzt wird, entscheidet der Builder.
++- Der Ausgabetyp bleibt `type: 'arith'` mit `text` und `correct`. Der Spielablauf
++  ändert sich nicht.
++
++## Editor (teacher.html / teacher.js)
++
++- Oben bleibt alles wie heute: Anzahl, Zahlenraum, Rechenarten, Zeit.
++- Für jede angehakte Rechenart erscheint darunter ein Feineinstellungs-Block:
++
++```
++Plus – Aufgabenformate   [gemischt ✓] [E+E] [ZE+E ✓] [Z+Z] [ZE+Z ✓] [ZE+ZE]
++       Übergang          ( egal | ohne ✓ | nur mit )
++Mal  – Aufgabenformate   [gemischt] [E·E ✓] [Z·E ✓] [ZE·E] [Z·Z]
++       Reihen            [1] [2] [3 ✓] [4] [5] [6 ✓] [7] [8] [9 ✓] [10]
++```
++
++- „gemischt“ ist aktiv, solange kein Format gewählt ist. Wird ein Format gewählt,
++  geht „gemischt“ aus. Ein Klick auf „gemischt“ hebt alle Formate auf.
++- Es werden nur Formate angezeigt, die in den gewählten Zahlenraum passen. Wird der
++  Zahlenraum gewechselt, werden nicht mehr passende Formate abgewählt.
++- Reihen-Chips sind zunächst leer; die Beschriftung erklärt: „keine Auswahl = 2 bis 10“.
++- Jede Änderung aktualisiert die Beispielvorschau (bestehendes `schedulePreview`).
++  Fehler der Prüfung werden in der Vorschau-Box angezeigt. Beim Speichern erscheinen
++  sie in `mental-error`.
++- Den Formatkatalog und welche Formate in welchen Zahlenraum passen, liefert der
++  Server (z. B. `GET /api/mental/catalog`). So gibt es den Katalog nur an einer Stelle.
++
++## Kurzbeschreibung und automatischer Titel
++
++- `describe()` (Quizliste, Lobby) wird ergänzt. Pro Rechenart mit Feineinstellung
++  stehen in Klammern die Formate, dann der Übergang bzw. die Reihen. Beispiel:
++  `bis 100 · + (ZE+E, ZE+Z, ohne Übergang) · · (E·E, Z·E, 3er 6er 9er)`.
++  Ohne Feineinstellung bleibt sie exakt wie heute (`bis 20 · + ·`); der
++  bestehende Test prüft das.
++- Der automatische Titel bleibt wie heute.
++
++## Import, Export, Doku
++
++- Beim Export wird `detail` mit ausgegeben. Beim Import wird es über
++  `normalizeConfig` geprüft. Deutsche Aliase sind optional (Builder entscheidet).
++- `docs/import-format.md` bekommt einen Abschnitt zu `mental.detail` mit Beispiel.
++
++## Tests (test/e2e.js)
++
++- Generator-Schleife erweitern: Für jedes Format in jedem passenden Zahlenraum und
++  jede Übergangs-Einstellung prüfen, dass jede Aufgabe richtig gerechnet ist und
++  im Zahlenraum liegt. Außerdem muss die erzeugte Aufgabe zum Format passen
++  (Stellenwert-Bausteine stimmen), die Übergangs-Regel erfüllen und, wo es
++  zutrifft, die Reihen-Regel erfüllen.
++- Validierung: unbekanntes Format, Format außerhalb des Zahlenraums und eine
++  unmögliche Kombination werden mit 400 abgelehnt.
++- Alte Konfiguration ohne `detail` lässt sich weiterhin laden und spielen.
++- Ein Export mit `detail` lässt sich wieder importieren.
++
++## Entscheidungen, die Claude getroffen hat (bitte prüfen)
++
++- Abgrenzung der Bausteine (`ZE` ohne glatte Zehner, `HZE` mit Zehnerziffer 0 erlaubt).
++- Der genaue Formatkatalog oben.
++- Tauschaufgaben bei Plus und Mal gemischt.
++- Übergang bei Minus über die Umkehraufgabe; „mit“ heißt Übergang an mindestens
++  einer Stelle; bei 46 + 54 = 100 kein Übergang.
++- „gemischt“ = genau das alte Verhalten, Übergang/Reihen dann ausgegraut.
++- `detail` nur für Rechenarten mit Formatwahl gespeichert.
++- Reihen-Auswahl getrennt für Mal und Geteilt; Faktor 10 über die Reihen zulässig.
++- Keine neue Zahlenraum-Stufe „bis 50“.
++
++## Dem Builder überlassen
++
++- Prüfung, ob eine Kombination machbar ist, und der sichere Ausweg im Generator
++  (Aufzählen, Rechnen, Zwischenspeichern).
++- Aufbau der API für den Katalog.
++- CSS und Anordnung der Feineinstellungs-Blöcke im Rahmen der Skizze.
+-- 
+2.43.0
+
+
+From 922536c7c895077c1cf8e44beca3b982e4a3b7d8 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 12:12:41 +0100
+Subject: [PATCH 06/15] =?UTF-8?q?Plan:=20feinere=20Aufgabenauswahl=20f?=
+ =?UTF-8?q?=C3=BCr=20Kopfrechenrunden?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../plans/2026-12-18-kopfrechnen-formate.md   | 110 ++++++++++++++++++
+ 1 file changed, 110 insertions(+)
+ create mode 100644 docs/superpowers/plans/2026-12-18-kopfrechnen-formate.md
+
+diff --git a/docs/superpowers/plans/2026-12-18-kopfrechnen-formate.md b/docs/superpowers/plans/2026-12-18-kopfrechnen-formate.md
+new file mode 100644
+index 0000000..2273b08
+--- /dev/null
++++ b/docs/superpowers/plans/2026-12-18-kopfrechnen-formate.md
+@@ -0,0 +1,110 @@
++# Kopfrechnen: Formate, Übergang, Reihen – Implementation Plan
++
++> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
++
++**Goal:** Kopfrechenrunden lassen sich pro Rechenart über Stellenwert-Formate (`ZE+E`, `Z·E` …), Zehnerübergang (Plus/Minus) und Einmaleins-Reihen (Mal/Geteilt) fein einstellen.
++
++**Architecture:** Neues Modul `server/mentalformats.js` kennt Bausteine, Formatkatalog, Übergangs- und Reihenregeln, erzeugt Aufgaben je Format (Würfeln + Prüfen, sicherer Ausweg per Aufzählung) und prüft Machbarkeit. `server/mental.js` normalisiert/validiert `detail` und verteilt die Aufgaben; ohne `detail` bleibt der alte Generator unverändert. Editor holt den Katalog über `GET /api/mental/catalog`.
++
++**Tech Stack:** Node ≥ 18, Express, Vanilla-JS-Frontend, Tests als einfache Node-Skripte (`check()`-Stil).
++
++**Spec:** `docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md`
++
++## Global Constraints
++
++- Alle Texte für Lehrkräfte auf Deutsch; Fehler aus `normalizeConfig` sind geworfene deutsche Strings.
++- Operatorzeichen in Formaten und Aufgaben: `+ − · :` (U+2212 für Minus, U+00B7 für Mal).
++- Ohne Feineinstellung: Generator, gespeichertes JSON, Export und `describe()` exakt wie heute (`bis 20 · + ·`).
++- `detail` enthält nur Rechenarten aus `ops` mit mindestens einem Format; sonst fehlt `detail` ganz.
++- Keine neuen Abhängigkeiten.
++
++## Review Focus
++
++1. Zahlenraumwechsel im Editor mit gewählten Formaten, die nicht mehr passen → werden abgewählt, Vorschau bleibt fehlerfrei.
++2. Seltene Kombination (z. B. `HZE−HZE`, bis 1000, nur mit; `E·E` nur Reihe 1) → Spielstart hängt nicht, liefert `count` Aufgaben (Wiederholungen erlaubt, wenn zu wenige verschiedene).
++3. Manipulierte/alte Eingaben: `detail` mit Rechenart nicht in `ops`, leere `formats`, unbekannte `carry`-Werte, Reihen außerhalb 1–10 → verworfen bzw. 400 mit klarer Meldung.
++4. Import mit ASCII-Zeichen (`ZE-E`, `z*e`, `ZE / E`) → normalisiert und gültig.
++5. Grenzfälle Übergang: 46 + 54 = 100 ohne, 50 − 3 ohne, 10 − 3 ohne, 52 − 5 mit.
++
++---
++
++### Task 1: Bausteine, Übergang, Katalog, Generator je Format
++
++**Files:**
++- Create: `server/mentalformats.js`
++- Create: `test/mental.js` (läuft ohne Server: `node test/mental.js`)
++- Modify: `package.json` (Script `"test:unit": "node test/mental.js"`)
++
++**Interfaces:**
++- Produces:
++  - `BLOCKS: { E, Z, ZE, H, HZ, HZE }` → je `(n:number, op:string) => boolean` (bei `mul`/`div` gilt für `E` zusätzlich 10).
++  - `CATALOG: { add: string[], sub: string[], mul: string[], div: string[] }` – exakt die Listen aus der Spec, Reihenfolge wie dort.
++  - `parseFormat(text:string) => { op, left, right, key } | null` – akzeptiert `- * x /` und Leerzeichen/Kleinschreibung; `key` ist die kanonische Schreibweise (`'ZE−E'`).
++  - `hasCarry(a:number, b:number) => boolean` – Plus-Regel der Spec (Stelle > 10 ist Übergang, = 10 nicht, Übertrag läuft weiter).
++  - `isCrossing(op, a, b) => boolean` – `add`: `hasCarry(a,b)`; `sub`: `hasCarry(a-b, b)`.
++  - `fitsRange(op, key, range) => boolean` – mindestens eine Aufgabe ohne Übergangs-/Reihenfilter.
++  - `taskOk(op, key, a, b, { range, carry, tables }) => boolean` – Bausteine passen (bei `add`/`mul` auch vertauscht), alles ≤ range, Minus ≥ 0 (0 nur bei `E−E`,`Z−Z`,`H−H`), Geteilt ohne Rest und Ergebnis ≥ 1, Übergang, Reihen (Spec-Abschnitt Reihen; leere `tables` = 2–10).
++  - `feasible(op, key, opts) => boolean` – Aufzählung mit frühem Abbruch, Ergebnis gecacht.
++  - `makeFormatTask(op, key, opts) => { a, b, result }` – bis 500 Würfelversuche; danach Zufallswahl aus gecachter Liste aller gültigen Paare.
++
++- [ ] **Step 1: Failing tests in `test/mental.js`** (eigener `check()`, Exitcode 1 bei Fehlern)
++  - `hasCarry`: `(47,5)` true, `(47,3)` false, `(7,3)` false, `(46,54)` false, `(380,50)` true, `(380,20)` false, `(8,5)` true.
++  - `isCrossing('sub', …)`: `(52,5)` true, `(50,3)` false, `(10,3)` false.
++  - `parseFormat('ze - e').key === 'ZE−E'`, `parseFormat('z*e').key === 'Z·E'`, `parseFormat('ZE / E').key === 'ZE:E'`, `parseFormat('Q+E') === null`.
++  - `fitsRange('add','ZE+ZE',20) === false`, `fitsRange('add','E+E',10) === true`, `fitsRange('mul','Z·Z',100) === false`, `fitsRange('mul','Z·Z',1000) === true`.
++  - `feasible('add','ZE+Z',{range:100,carry:'with',tables:[]}) === false`.
++  - Schleife: jedes Format × passender Zahlenraum (10/20/100/1000) × carry (`any`/`without`/`with`, nur Plus/Minus) bzw. tables (`[]`, `[7]`, `[1]`, `[10]`, nur Mal/Geteilt): wenn `feasible`, 200× `makeFormatTask` → Ergebnis rechnerisch korrekt und `taskOk(...) === true`.
++  - Zeitbudget: Gesamtlauf < 20 s.
++- [ ] **Step 2:** `node test/mental.js` → FAIL (Modul fehlt).
++- [ ] **Step 3: Implementieren** in `server/mentalformats.js`. Aufzählung: linke × rechte Bausteinmenge (bei Geteilt: Divisor × Quotient, Dividend prüfen), Cache-Schlüssel `op|key|range|carry|tables`.
++- [ ] **Step 4:** `node test/mental.js` → alle ✅.
++- [ ] **Step 5: Commit** `git add server/mentalformats.js test/mental.js package.json && git commit -m "Kopfrechnen: Formate, Übergang, Reihen (Generator)"`
++
++### Task 2: Konfiguration, Verteilung, Beschreibung, Import
++
++**Files:**
++- Modify: `server/mental.js`, `server/quizformat.js` (`importMental` reicht `detail`/`details` durch), `test/mental.js`
++
++**Interfaces:**
++- Consumes: Task 1.
++- Produces:
++  - `normalizeConfig(raw)` gibt zusätzlich `detail` zurück (nur wenn nicht leer): `{ add?: {formats, carry}, sub?: {formats, carry}, mul?: {formats, tables}, div?: {formats, tables} }`. `formats` kanonisch, dedupliziert, Katalogreihenfolge; `carry` ∈ `any|without|with` (Standard `any`); `tables` sortierte Ganzzahlen 1–10.
++  - Fehlertexte (exakt): `Unbekanntes Format „X“.`, `Format „X“ passt nicht zu ${Rechenartname}.`, `Format „X“ passt nicht in den Zahlenraum bis ${range}.`, `${Rechenartname} „X“: Mit diesen Einstellungen gibt es keine Aufgabe.`, `Ungültiger Übergang.`, `Reihen müssen zwischen 1 und 10 liegen.` – Rechenartnamen: Plus, Minus, Mal, Geteilt.
++  - `generateQuestions`: Rechenart ohne `detail`-Eintrag → altes `makeTask`; sonst Formate reihum über die Aufgaben dieser Rechenart, `makeFormatTask`. Doppelt-Vermeidung wie bisher.
++  - `describe(cfg)`: Spec-Format, z. B. `bis 100 · + (ZE+E, ZE+Z, ohne Übergang) · · (E·E, Z·E, 3er 6er 9er)`; carry `any` und leere Reihen werden weggelassen; „mit Übergang“ für `with`.
++  - `catalog()` → `{ ranges: RANGES, ops: { add: [{ key, ranges:[…] }], … } }` (passende Zahlenräume je Format).
++
++- [ ] **Step 1: Failing tests** in `test/mental.js`:
++  - `normalizeConfig({range:20, ops:['add']})` hat kein `detail`; `describe` → `bis 20 · +`.
++  - `normalizeConfig({range:100, ops:['add','mul'], detail:{add:{formats:['ze+z','ZE+E'],carry:'without'}, sub:{formats:['ZE−E']}, mul:{formats:[]}}})` → `detail` deepEqual `{add:{formats:['ZE+E','ZE+Z'],carry:'without'}}`.
++  - Wirft für `ZE+ZE` bei range 20, `Z·E` unter `add`, `ZE+Z`/range 100/`with`, `carry:'manchmal'`, `tables:[11]`.
++  - `describe` des Spec-Beispiels gleich dem Spec-String.
++  - `generateQuestions` mit `detail.mul {formats:['E·E'], tables:[1]}`, count 50 → 50 Fragen, alle `taskOk`.
++  - `importMental({mental:{range:100, ops:['sub','mul'], detail:{sub:{formats:['ze - e']}, mul:{formats:['z x e']}}}}, mental).detail` deepEqual `{sub:{formats:['ZE−E'],carry:'any'}, mul:{formats:['Z·E'],tables:[]}}` (`importMental` dafür exportieren).
++- [ ] **Step 2:** `node test/mental.js` → FAIL.
++- [ ] **Step 3: Implementieren** (`mental.js` exportiert zusätzlich `catalog`).
++- [ ] **Step 4:** `node test/mental.js` → ✅.
++- [ ] **Step 5: Commit** `git commit -am "Kopfrechnen: Feineinstellung in Konfiguration, Beschreibung, Import"`
++
++### Task 3: API und Editor
++
++**Files:**
++- Modify: `server/index.js` (`GET /api/mental/catalog`, `auth.requireUser`), `public/teacher.html`, `public/js/teacher.js`, `public/css/style.css`, `test/e2e.js`, `docs/import-format.md`
++
++**Interfaces:**
++- Consumes: `mental.catalog()`, `normalizeConfig` mit `detail`.
++- Produces: Editor liest/schreibt `cfg.detail` nach Spec; `/api/mental/preview` reicht `detail` unverändert durch (nutzt schon `req.body`).
++
++- [ ] **Step 1: Failing e2e-Checks** in `test/e2e.js` (Kopfrechen-Abschnitt):
++  - `GET /api/mental/catalog` ok, `ops.add` enthält `{key:'ZE+E'}` mit `ranges` `[100,1000]`.
++  - `POST /api/quizzes` mit `detail.add {formats:['ZE+Z'], carry:'with'}`, range 100 → 400.
++  - Vorschau mit `detail.add {formats:['ZE+E'], carry:'without'}`, range 100 → 8 Beispiele, jedes `ZE + E` bzw. `E + ZE` ohne Übergang.
++  - Speichern mit `detail` → Liste zeigt `mentalInfo` mit „(ZE+E, ohne Übergang)“; Export enthält `mental.detail`; Re-Import ok.
++- [ ] **Step 2:** Server mit leerer DB starten (`rm -rf data && npm start &`), `npm test` → neue Checks ❌.
++- [ ] **Step 3: Editor bauen**
++  - `teacher.html`: unter `#mental-ops` ein Container `#mental-detail`.
++  - `teacher.js`: Katalog einmal laden; pro aktiver Rechenart Block mit Chips „gemischt“ + Formate (nur `ranges` enthält aktuellen Zahlenraum), Übergang-Umschalter (`egal | ohne | nur mit`) bzw. Reihen-Chips 1–10 mit Hinweis „keine Auswahl = 2 bis 10“; Übergang/Reihen ausgegraut solange „gemischt“, Hinweis „Wähle Formate, um Übergang/Reihen festzulegen.“ (bzw. „…Reihen…“). Zahlenraumwechsel wählt unpassende Formate ab. `readMentalConfig`/`fillMentalForm` um `detail` erweitern; jede Änderung → `schedulePreview`. Vorschaufehler in der Beispielbox.
++  - CSS: vorhandene `.chip-toggle` nutzen; nur Abstand/Ausgrauen ergänzen.
++  - `docs/import-format.md`: Abschnitt `mental.detail` mit Beispiel aus der Spec, Bausteintabelle, erlaubte Zeichen.
++- [ ] **Step 4:** Server neu mit leerer DB, `npm test` und `npm run test:unit` → alles ✅. Editor im Browser kurz durchklicken (neue Runde, Formate wählen, Zahlenraum wechseln, speichern, wieder öffnen).
++- [ ] **Step 5: Commit** `git commit -am "Kopfrechnen: Feineinstellung im Editor"`
+-- 
+2.43.0
+
+
+From 15476120647cc66210171dd12dbdfcf7ffea6854 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 12:26:52 +0100
+Subject: [PATCH 07/15] =?UTF-8?q?Kopfrechnen:=20Formate,=20=C3=9Cbergang,?=
+ =?UTF-8?q?=20Reihen=20(Generator)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ package.json            |   3 +-
+ server/mentalformats.js | 183 ++++++++++++++++++++++++++++++++++++++++
+ test/mental.js          | 158 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 343 insertions(+), 1 deletion(-)
+ create mode 100644 server/mentalformats.js
+ create mode 100644 test/mental.js
+
+diff --git a/package.json b/package.json
+index 98834c2..6f8b575 100644
+--- a/package.json
++++ b/package.json
+@@ -5,7 +5,8 @@
+   "main": "server/index.js",
+   "scripts": {
+     "start": "node server/index.js",
+-    "test": "node test/e2e.js"
++    "test": "node test/e2e.js",
++    "test:unit": "node test/mental.js"
+   },
+   "engines": {
+     "node": ">=18"
+diff --git a/server/mentalformats.js b/server/mentalformats.js
+new file mode 100644
+index 0000000..2e10b69
+--- /dev/null
++++ b/server/mentalformats.js
+@@ -0,0 +1,183 @@
++/* Aufgabenformate für Kopfrechenrunden (z. B. „ZE+E“, „Z·E“, „ZE:E“).
++ *
++ * Ein Format beschreibt, aus welchen Stellenwerten die beiden Zahlen einer Aufgabe
++ * bestehen. Bausteine:
++ *   E   1–9 (bei Mal/Geteilt auch 10, weil die 10er-Reihe zum Einmaleins gehört)
++ *   Z   10, 20 … 90
++ *   ZE  11–99 ohne glatte Zehner
++ *   H   100, 200 … 900
++ *   HZ  110–990, Vielfache von 10 ohne glatte Hunderter
++ *   HZE 101–999 ohne Vielfache von 10 (Zehnerziffer darf 0 sein: 305)
++ *
++ * Aufgaben werden gewürfelt und gegen die Regeln geprüft (Zahlenraum, Übergang,
++ * Reihen, ohne Rest). Klappt das nicht schnell, wird aus der Liste aller gültigen
++ * Aufgaben gezogen – der Spielstart hängt also nie.
++ */
++
++const SYMBOLS = { add: '+', sub: '−', mul: '·', div: ':' };
++const OP_OF_SYMBOL = { '+': 'add', '−': 'sub', '·': 'mul', ':': 'div' };
++
++const CATALOG = {
++  add: ['E+E', 'ZE+E', 'Z+Z', 'ZE+Z', 'ZE+ZE', 'H+H', 'HZ+Z', 'HZE+E', 'HZE+Z', 'HZE+H', 'HZE+ZE', 'HZE+HZE'],
++  sub: ['E−E', 'ZE−E', 'Z−Z', 'ZE−Z', 'ZE−ZE', 'H−H', 'HZ−Z', 'HZE−E', 'HZE−Z', 'HZE−H', 'HZE−ZE', 'HZE−HZE'],
++  mul: ['E·E', 'Z·E', 'ZE·E', 'H·E', 'HZ·E', 'Z·Z'],
++  div: ['E:E', 'ZE:E', 'Z:E', 'H:E', 'HZ:E', 'HZE:E', 'Z:Z', 'H:Z'],
++};
++
++const ZERO_RESULT_OK = new Set(['E−E', 'Z−Z', 'H−H']);
++const DEFAULT_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
++const range = (a, b, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
++
++const BLOCK_VALUES = {
++  E: range(1, 9),
++  Z: range(10, 90, 10),
++  ZE: range(11, 99).filter((n) => n % 10 !== 0),
++  H: range(100, 900, 100),
++  HZ: range(110, 990, 10).filter((n) => n % 100 !== 0),
++  HZE: range(101, 999).filter((n) => n % 10 !== 0),
++};
++const E_TIMES = range(1, 10); // E bei Mal und Geteilt
++
++const timesOp = (op) => op === 'mul' || op === 'div';
++const valuesOf = (block, op) => (block === 'E' && timesOp(op) ? E_TIMES : BLOCK_VALUES[block]);
++const BLOCK_SETS = Object.fromEntries(Object.entries(BLOCK_VALUES).map(([b, v]) => [b, new Set(v)]));
++const E_TIMES_SET = new Set(E_TIMES);
++const BLOCKS = Object.fromEntries(Object.keys(BLOCK_VALUES).map((b) => [
++  b, (n, op) => (b === 'E' && timesOp(op) ? E_TIMES_SET : BLOCK_SETS[b]).has(n),
++]));
++
++// „ze - e“ → { op: 'sub', left: 'ZE', right: 'E', key: 'ZE−E' }; null, wenn nicht im Katalog
++const parsed = new Map();
++function parseFormat(text) {
++  const t = String(text);
++  if (!parsed.has(t)) parsed.set(t, parseUncached(t));
++  return parsed.get(t);
++}
++function parseUncached(text) {
++  const norm = String(text).toUpperCase().replace(/\s+/g, '')
++    .replace(/-/g, '−').replace(/[*X×]/g, '·').replace(/\//g, ':');
++  const m = norm.match(/^([A-Z]+)([+−·:])([A-Z]+)$/);
++  if (!m) return null;
++  const op = OP_OF_SYMBOL[m[2]];
++  const key = `${m[1]}${m[2]}${m[3]}`;
++  if (!CATALOG[op].includes(key)) return null;
++  return { op, left: m[1], right: m[3], key };
++}
++
++// Plus-Übergang: Eine Stelle ergibt mehr als 10. Genau 10 (auf dem Zehner bzw.
++// Hunderter landen) zählt nicht als Übergang, der Übertrag läuft aber weiter.
++function hasCarry(a, b) {
++  const ones = (a % 10) + (b % 10);
++  if (ones > 10) return true;
++  const tens = Math.floor(a / 10) % 10 + Math.floor(b / 10) % 10 + (ones >= 10 ? 1 : 0);
++  return tens > 10;
++}
++
++// Minus hat einen Übergang, wenn die Umkehraufgabe einen hat (52 − 5 ↔ 47 + 5).
++function isCrossing(op, a, b) {
++  return op === 'sub' ? hasCarry(a - b, b) : hasCarry(a, b);
++}
++
++const compute = { add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, div: (a, b) => a / b };
++
++// Passt die Aufgabe a (op) b zum Format und zu den Einstellungen?
++function taskOk(op, key, a, b, { range: max, carry = 'any', tables = [] }) {
++  const f = parseFormat(key);
++  if (!f || f.op !== op) return false;
++  const L = BLOCKS[f.left];
++  const R = BLOCKS[f.right];
++  const swappable = op === 'add' || op === 'mul';
++  const straight = L(a, op) && R(b, op);
++  const swapped = swappable && L(b, op) && R(a, op);
++  if (!straight && !swapped) return false;
++
++  const result = compute[op](a, b);
++  if (a > max || b > max || result > max) return false;
++  if (op === 'sub' && (result < 0 || (result === 0 && !ZERO_RESULT_OK.has(f.key)))) return false;
++  if (op === 'div' && (!Number.isInteger(result) || result < 1)) return false;
++
++  if (op === 'add' || op === 'sub') {
++    if (carry === 'without' && isCrossing(op, a, b)) return false;
++    if (carry === 'with' && !isCrossing(op, a, b)) return false;
++  }
++
++  if (timesOp(op)) {
++    const rows = tables.length ? tables : DEFAULT_TABLES;
++    const inRows = (n) => rows.includes(n);
++    if (op === 'mul' && f.left === 'E' && f.right === 'E') {
++      // mindestens ein Faktor aus einer gewählten Reihe, der andere 2–10
++      const two = (n) => n >= 2 && n <= 10;
++      if (!((inRows(a) && two(b)) || (inRows(b) && two(a)))) return false;
++    } else if (f.right === 'E') {
++      // E-Faktor bzw. Divisor muss zu einer gewählten Reihe gehören
++      const ok = (straight && inRows(b)) || (swapped && inRows(a));
++      if (!ok) return false;
++    }
++  }
++  return true;
++}
++
++// Alle Paare (links, rechts) aus den Bausteinen; bei Plus/Mal reicht eine Reihenfolge.
++function* candidates(op, f) {
++  for (const x of valuesOf(f.left, op)) for (const y of valuesOf(f.right, op)) yield [x, y];
++}
++
++const optsKey = (op, key, o) => `${op}|${key}|${o.range}|${o.carry || 'any'}|${(o.tables || []).join(',')}`;
++const feasibleCache = new Map();
++const listCache = new Map();
++
++function feasible(op, key, opts) {
++  const k = optsKey(op, key, opts);
++  if (feasibleCache.has(k)) return feasibleCache.get(k);
++  const f = parseFormat(key);
++  let ok = false;
++  if (f && f.op === op) {
++    for (const [x, y] of candidates(op, f)) {
++      if (taskOk(op, f.key, x, y, opts)) { ok = true; break; }
++    }
++  }
++  feasibleCache.set(k, ok);
++  return ok;
++}
++
++// Passt das Format in den Zahlenraum (ohne Übergangsfilter, mit den Standardreihen 2–10)?
++function fitsRange(op, key, max) {
++  return feasible(op, key, { range: max, carry: 'any', tables: [] });
++}
++
++function allTasks(op, f, opts) {
++  const k = optsKey(op, f.key, opts);
++  if (!listCache.has(k)) {
++    const list = [];
++    for (const [x, y] of candidates(op, f)) if (taskOk(op, f.key, x, y, opts)) list.push([x, y]);
++    listCache.set(k, list);
++  }
++  return listCache.get(k);
++}
++
++const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
++
++// Eine Aufgabe zum Format; wirft, wenn es keine gibt (vorher mit feasible prüfen).
++function makeFormatTask(op, key, opts) {
++  const f = parseFormat(key);
++  if (!f || f.op !== op) throw new Error(`unbekanntes Format ${key}`);
++  let pair = null;
++  for (let i = 0; i < 500 && !pair; i++) {
++    const x = pick(valuesOf(f.left, op));
++    const y = pick(valuesOf(f.right, op));
++    if (taskOk(op, f.key, x, y, opts)) pair = [x, y];
++  }
++  if (!pair) {
++    const list = allTasks(op, f, opts);
++    if (!list.length) throw new Error(`keine Aufgabe für ${key}`);
++    pair = pick(list);
++  }
++  let [a, b] = pair;
++  if ((op === 'add' || op === 'mul') && Math.random() < 0.5) [a, b] = [b, a]; // Tauschaufgabe
++  return { a, b, result: compute[op](a, b) };
++}
++
++module.exports = {
++  SYMBOLS, CATALOG, BLOCKS, DEFAULT_TABLES,
++  parseFormat, hasCarry, isCrossing, taskOk, feasible, fitsRange, makeFormatTask,
++};
+diff --git a/test/mental.js b/test/mental.js
+new file mode 100644
+index 0000000..2bedbfb
+--- /dev/null
++++ b/test/mental.js
+@@ -0,0 +1,158 @@
++/* Unit-Tests für den Kopfrechen-Generator. Läuft ohne Server: node test/mental.js */
++const assert = require('assert');
++
++let failures = 0;
++function check(label, cond, extra = '') {
++  console.log(`${cond ? '✅' : '❌'} ${label}${extra ? ` (${extra})` : ''}`);
++  if (!cond) failures++;
++}
++function throwsString(fn) {
++  try { fn(); } catch (e) { return typeof e === 'string' ? e : `KEIN STRING: ${e}`; }
++  return null;
++}
++function deepEq(a, b) {
++  try { assert.deepStrictEqual(a, b); return true; } catch { return false; }
++}
++
++const started = Date.now();
++const F = require('../server/mentalformats');
++
++// ---------- Übergang ----------
++check('Übergang: 47 + 5 mit', F.hasCarry(47, 5) === true);
++check('Übergang: 47 + 3 ohne', F.hasCarry(47, 3) === false);
++check('Übergang: 7 + 3 ohne', F.hasCarry(7, 3) === false);
++check('Übergang: 8 + 5 mit', F.hasCarry(8, 5) === true);
++check('Übergang: 46 + 54 = 100 ohne', F.hasCarry(46, 54) === false);
++check('Übergang: 380 + 50 mit', F.hasCarry(380, 50) === true);
++check('Übergang: 380 + 20 ohne', F.hasCarry(380, 20) === false);
++check('Übergang: 52 − 5 mit', F.isCrossing('sub', 52, 5) === true);
++check('Übergang: 50 − 3 ohne', F.isCrossing('sub', 50, 3) === false);
++check('Übergang: 10 − 3 ohne', F.isCrossing('sub', 10, 3) === false);
++check('Übergang: Plus über isCrossing', F.isCrossing('add', 47, 5) === true);
++
++// ---------- Formate lesen ----------
++const key = (t) => (F.parseFormat(t) || {}).key;
++check('Format: "ze - e" → ZE−E', key('ze - e') === 'ZE−E');
++check('Format: "z*e" → Z·E', key('z*e') === 'Z·E');
++check('Format: "z x e" → Z·E', key('z x e') === 'Z·E');
++check('Format: "ZE / E" → ZE:E', key('ZE / E') === 'ZE:E');
++check('Format: unbekannter Baustein → null', F.parseFormat('Q+E') === null);
++check('Format: nicht im Katalog → null', F.parseFormat('E+HZE') === null);
++check('Format: Rechenart erkannt', (F.parseFormat('HZE+ZE') || {}).op === 'add');
++
++// ---------- Zahlenraum ----------
++check('Zahlenraum: ZE+ZE passt nicht bis 20', F.fitsRange('add', 'ZE+ZE', 20) === false);
++check('Zahlenraum: E+E passt bis 10', F.fitsRange('add', 'E+E', 10) === true);
++check('Zahlenraum: H·E passt nicht bis 100', F.fitsRange('mul', 'H·E', 100) === false);
++check('Zahlenraum: Z·Z passt bis 1000', F.fitsRange('mul', 'Z·Z', 1000) === true);
++check('Machbarkeit: ZE+Z bis 100 nur mit Übergang unmöglich',
++  F.feasible('add', 'ZE+Z', { range: 100, carry: 'with', tables: [] }) === false);
++check('Machbarkeit: ZE+E bis 100 ohne Übergang möglich',
++  F.feasible('add', 'ZE+E', { range: 100, carry: 'without', tables: [] }) === true);
++
++// ---------- Generator je Format ----------
++const calc = { add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, div: (a, b) => a / b };
++let genOk = true;
++let genFail = '';
++let combos = 0;
++for (const op of Object.keys(F.CATALOG)) {
++  for (const fmt of F.CATALOG[op]) {
++    for (const range of [10, 20, 100, 1000]) {
++      if (!F.fitsRange(op, fmt, range)) continue;
++      const variants = op === 'add' || op === 'sub'
++        ? ['any', 'without', 'with'].map((carry) => ({ range, carry, tables: [] }))
++        : [[], [7], [1], [10]].map((tables) => ({ range, carry: 'any', tables }));
++      for (const opts of variants) {
++        if (!F.feasible(op, fmt, opts)) continue;
++        combos++;
++        for (let i = 0; i < 200; i++) {
++          const t = F.makeFormatTask(op, fmt, opts);
++          if (calc[op](t.a, t.b) !== t.result || !F.taskOk(op, fmt, t.a, t.b, opts)) {
++            genOk = false;
++            genFail = `${fmt} ${JSON.stringify(opts)} → ${t.a},${t.b}=${t.result}`;
++          }
++        }
++      }
++    }
++  }
++}
++check(`Generator: alle Formate liefern gültige Aufgaben (${combos} Kombinationen)`, genOk, genFail);
++
++// Einzelregeln von taskOk
++const any100 = { range: 100, carry: 'any', tables: [] };
++check('Regel: Tauschaufgabe bei Plus erlaubt (5 + 47 ist ZE+E)', F.taskOk('add', 'ZE+E', 5, 47, any100));
++check('Regel: 40 + 5 ist kein ZE+E', !F.taskOk('add', 'ZE+E', 40, 5, any100));
++check('Regel: Minus nicht vertauscht (5 − 47)', !F.taskOk('sub', 'ZE−E', 5, 47, any100));
++check('Regel: ZE−ZE mit Ergebnis 0 verboten', !F.taskOk('sub', 'ZE−ZE', 47, 47, any100));
++check('Regel: E−E mit Ergebnis 0 erlaubt', F.taskOk('sub', 'E−E', 4, 4, { range: 10, carry: 'any', tables: [] }));
++check('Regel: Geteilt ohne Rest', !F.taskOk('div', 'ZE:E', 85, 4, any100));
++check('Regel: Reihe 7 bei Z·E (80 · 7)', F.taskOk('mul', 'Z·E', 80, 7, { range: 1000, carry: 'any', tables: [7] }));
++check('Regel: Reihe 7 verbietet 80 · 6', !F.taskOk('mul', 'Z·E', 80, 6, { range: 1000, carry: 'any', tables: [7] }));
++check('Regel: ohne Reihen kein Faktor 1', !F.taskOk('mul', 'E·E', 1, 6, { range: 100, carry: 'any', tables: [] }));
++check('Regel: Reihe 10 bei Z:E (60 : 10)', F.taskOk('div', 'Z:E', 60, 10, { range: 100, carry: 'any', tables: [10] }));
++check('Regel: Z·Z ignoriert Reihen', F.taskOk('mul', 'Z·Z', 30, 20, { range: 1000, carry: 'any', tables: [7] }));
++
++// ---------- Konfiguration (Task 2) ----------
++if (process.env.ONLY_T1 !== '1') {
++  const mental = require('../server/mental');
++
++  const plain = mental.normalizeConfig({ range: 20, ops: ['add'] });
++  check('Konfiguration: ohne Feineinstellung kein detail', !('detail' in plain), JSON.stringify(plain));
++  check('Beschreibung: ohne Feineinstellung wie bisher', mental.describe(plain) === 'bis 20 · +');
++
++  const cfg = mental.normalizeConfig({
++    range: 100, ops: ['add', 'mul'],
++    detail: { add: { formats: ['ze+z', 'ZE+E'], carry: 'without' }, sub: { formats: ['ZE−E'] }, mul: { formats: [] } },
++  });
++  check('Konfiguration: detail bereinigt', deepEq(cfg.detail, { add: { formats: ['ZE+E', 'ZE+Z'], carry: 'without' } }), JSON.stringify(cfg.detail));
++
++  const err = (detail, range = 100, ops = ['add']) => throwsString(() => mental.normalizeConfig({ range, ops, detail }));
++  check('Fehler: Format außerhalb des Zahlenraums',
++    err({ add: { formats: ['ZE+ZE'] } }, 20) === 'Format „ZE+ZE“ passt nicht in den Zahlenraum bis 20.');
++  check('Fehler: Format passt nicht zur Rechenart',
++    err({ add: { formats: ['Z·E'] } }) === 'Format „Z·E“ passt nicht zu Plus.');
++  check('Fehler: unbekanntes Format', err({ add: { formats: ['QQ'] } }) === 'Unbekanntes Format „QQ“.');
++  check('Fehler: unmögliche Kombination',
++    err({ add: { formats: ['ZE+Z'], carry: 'with' } }) === 'Plus „ZE+Z“: Mit diesen Einstellungen gibt es keine Aufgabe.');
++  check('Fehler: ungültiger Übergang', err({ add: { formats: ['ZE+E'], carry: 'manchmal' } }) === 'Ungültiger Übergang.');
++  check('Fehler: Reihe außerhalb 1–10',
++    err({ mul: { formats: ['E·E'], tables: [11] } }, 100, ['mul']) === 'Reihen müssen zwischen 1 und 10 liegen.');
++
++  const spec = mental.normalizeConfig({
++    range: 100, ops: ['add', 'mul'],
++    detail: { add: { formats: ['ZE+E', 'ZE+Z'], carry: 'without' }, mul: { formats: ['E·E', 'Z·E'], tables: [3, 6, 9] } },
++  });
++  check('Beschreibung: Spec-Beispiel', mental.describe(spec) === 'bis 100 · + (ZE+E, ZE+Z, ohne Übergang) · · (E·E, Z·E, 3er 6er 9er)', mental.describe(spec));
++  const withCarry = mental.normalizeConfig({ range: 100, ops: ['sub'], detail: { sub: { formats: ['ZE−E'], carry: 'with' } } });
++  check('Beschreibung: „mit Übergang“', mental.describe(withCarry) === 'bis 100 · − (ZE−E, mit Übergang)', mental.describe(withCarry));
++
++  const one = mental.normalizeConfig({ range: 100, ops: ['mul'], count: 50, detail: { mul: { formats: ['E·E'], tables: [1] } } });
++  const qs = mental.generateQuestions(one);
++  const allOk = qs.every((q) => {
++    const [a, , b] = q.text.split(' ');
++    return F.taskOk('mul', 'E·E', +a, +b, { range: 100, carry: 'any', tables: [1] }) && +a * +b === q.correct;
++  });
++  check('Generator: seltene Kombination liefert alle 50 Aufgaben', qs.length === 50 && allOk);
++
++  const mixed = mental.normalizeConfig({ range: 100, ops: ['add', 'sub'], count: 40, detail: { add: { formats: ['ZE+E'], carry: 'with' } } });
++  const mq = mental.generateQuestions(mixed);
++  const addOk = mq.filter((q) => q.text.includes('+')).every((q) => {
++    const [a, , b] = q.text.split(' ');
++    return F.taskOk('add', 'ZE+E', +a, +b, { range: 100, carry: 'with', tables: [] });
++  });
++  check('Generator: Plus mit Format, Minus gemischt', mq.length === 40 && addOk && mq.some((q) => q.text.includes('−')));
++
++  const { importMental } = require('../server/quizformat');
++  const imp = importMental({ mental: { range: 100, ops: ['sub', 'mul'], detail: { sub: { formats: ['ze - e'] }, mul: { formats: ['z x e'] } } } }, mental);
++  check('Import: Formate mit ASCII-Zeichen', deepEq(imp.detail, { sub: { formats: ['ZE−E'], carry: 'any' }, mul: { formats: ['Z·E'], tables: [] } }), JSON.stringify(imp.detail));
++
++  const cat = mental.catalog();
++  const zee = cat.ops.add.find((f) => f.key === 'ZE+E');
++  check('Katalog: ZE+E passt bis 100 und 1000', zee && deepEq(zee.ranges, [100, 1000]), JSON.stringify(zee));
++}
++
++const secs = (Date.now() - started) / 1000;
++check(`Laufzeit unter 20 s (${secs.toFixed(1)} s)`, secs < 20);
++
++console.log(failures ? `\n${failures} Test(s) fehlgeschlagen.` : '\nAlle Tests bestanden.');
++process.exit(failures ? 1 : 0);
+-- 
+2.43.0
+
+
+From 854ad362f49145f8ed71b19e3f3ddfe04ea641de Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 12:27:35 +0100
+Subject: [PATCH 08/15] Kopfrechnen: Feineinstellung in Konfiguration,
+ Beschreibung, Import
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ server/mental.js     | 81 +++++++++++++++++++++++++++++++++++++++++---
+ server/quizformat.js |  3 +-
+ test/mental.js       |  4 +--
+ 3 files changed, 81 insertions(+), 7 deletions(-)
+
+diff --git a/server/mental.js b/server/mental.js
+index 933f36b..37d76f5 100644
+--- a/server/mental.js
++++ b/server/mental.js
+@@ -11,6 +11,8 @@
+  * - Geteilt: Umkehraufgaben dazu, immer ohne Rest.
+  */
+ 
++const formats = require('./mentalformats');
++
+ const RANGES = [10, 20, 100, 1000];
+ const OPERATIONS = ['add', 'sub', 'mul', 'div'];
+ const SYMBOLS = { add: '+', sub: '−', mul: '·', div: ':' };
+@@ -21,6 +23,47 @@ const MAX_COUNT = 50;
+ const DEFAULTS = { count: 10, range: 20, ops: ['add', 'sub'], time: 20 };
+ 
+ const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
++const OP_NAMES = { add: 'Plus', sub: 'Minus', mul: 'Mal', div: 'Geteilt' };
++const CARRIES = ['any', 'without', 'with'];
++
++// Feineinstellung je Rechenart prüfen (Formate, Übergang, Reihen). Nur Rechenarten
++// aus `ops` mit mindestens einem Format bleiben; sonst gilt „gemischt“ (wie bisher).
++function normalizeDetail(raw, ops, range) {
++  if (!raw || typeof raw !== 'object') return undefined;
++  const detail = {};
++  for (const op of ops) {
++    const d = raw[op];
++    if (!d || typeof d !== 'object') continue;
++    const keys = new Set();
++    for (const text of Array.isArray(d.formats) ? d.formats : []) {
++      const f = formats.parseFormat(text);
++      if (!f) throw `Unbekanntes Format „${String(text).trim().slice(0, 20)}“.`;
++      if (f.op !== op) throw `Format „${f.key}“ passt nicht zu ${OP_NAMES[op]}.`;
++      if (!formats.fitsRange(op, f.key, range)) throw `Format „${f.key}“ passt nicht in den Zahlenraum bis ${range}.`;
++      keys.add(f.key);
++    }
++    if (!keys.size) continue;
++    const entry = { formats: formats.CATALOG[op].filter((k) => keys.has(k)) };
++    if (op === 'add' || op === 'sub') {
++      const carry = d.carry == null ? 'any' : d.carry;
++      if (!CARRIES.includes(carry)) throw 'Ungültiger Übergang.';
++      entry.carry = carry;
++    } else {
++      const tables = Array.isArray(d.tables) ? d.tables.map(Number) : [];
++      if (tables.some((t) => !Number.isInteger(t) || t < 1 || t > 10)) throw 'Reihen müssen zwischen 1 und 10 liegen.';
++      entry.tables = [...new Set(tables)].sort((a, b) => a - b);
++    }
++    for (const key of entry.formats) {
++      if (!formats.feasible(op, key, taskOpts(entry, range))) {
++        throw `${OP_NAMES[op]} „${key}“: Mit diesen Einstellungen gibt es keine Aufgabe.`;
++      }
++    }
++    detail[op] = entry;
++  }
++  return Object.keys(detail).length ? detail : undefined;
++}
++
++const taskOpts = (entry, range) => ({ range, carry: entry.carry || 'any', tables: entry.tables || [] });
+ 
+ // Prüft Einstellungen und ergänzt Standardwerte; wirft bei Fehlern einen String.
+ function normalizeConfig(raw) {
+@@ -35,7 +78,9 @@ function normalizeConfig(raw) {
+   if (!ops.length) throw 'Bitte mindestens eine Rechenart auswählen.';
+   const time = cfg.time == null ? DEFAULTS.time : Number(cfg.time);
+   if (!TIMES.includes(time)) throw `Zeit pro Aufgabe muss ${TIMES.join(', ')} Sekunden sein.`;
+-  return { count, range, ops: OPERATIONS.filter((o) => ops.includes(o)), time };
++  const orderedOps = OPERATIONS.filter((o) => ops.includes(o));
++  const detail = normalizeDetail(cfg.detail, orderedOps, range);
++  return { count, range, ops: orderedOps, time, ...(detail ? { detail } : {}) };
+ }
+ 
+ // Zwei Faktoren ≥ 2 passend zum Zahlenraum
+@@ -92,10 +137,18 @@ function generateQuestions(config, count = config.count) {
+     const j = randInt(0, i);
+     [opPlan[i], opPlan[j]] = [opPlan[j], opPlan[i]];
+   }
++  const detail = config.detail || {};
++  const formatTurn = {}; // Formate innerhalb einer Rechenart reihum
+   for (const op of opPlan) {
++    const entry = detail[op];
++    let format = null;
++    if (entry) {
++      formatTurn[op] = (formatTurn[op] || 0) + 1;
++      format = entry.formats[(formatTurn[op] - 1) % entry.formats.length];
++    }
+     let task;
+     for (let attempt = 0; attempt < 30; attempt++) {
+-      task = makeTask(op, config.range);
++      task = format ? formats.makeFormatTask(op, format, taskOpts(entry, config.range)) : makeTask(op, config.range);
+       const key = `${task.a}${op}${task.b}`;
+       if (!seen.has(key)) { seen.add(key); break; }
+     }
+@@ -111,11 +164,31 @@ function generateQuestions(config, count = config.count) {
+   return questions;
+ }
+ 
++// „bis 100 · + (ZE+E, ohne Übergang) · (E·E, 3er 6er)“; ohne Feineinstellung wie bisher
+ function describe(config) {
+-  return `bis ${config.range} · ${config.ops.map((o) => SYMBOLS[o]).join(' ')}`;
++  const detail = config.detail || {};
++  const parts = config.ops.map((op) => {
++    const entry = detail[op];
++    if (!entry) return SYMBOLS[op];
++    const extra = [...entry.formats];
++    if (entry.carry === 'without') extra.push('ohne Übergang');
++    if (entry.carry === 'with') extra.push('mit Übergang');
++    if (entry.tables && entry.tables.length) extra.push(entry.tables.map((t) => `${t}er`).join(' '));
++    return `${SYMBOLS[op]} (${extra.join(', ')})`;
++  });
++  return `bis ${config.range} · ${parts.join(' ')}`;
++}
++
++// Formatkatalog für den Editor: welche Formate in welchen Zahlenraum passen
++function catalog() {
++  const ops = {};
++  for (const op of OPERATIONS) {
++    ops[op] = formats.CATALOG[op].map((key) => ({ key, ranges: RANGES.filter((r) => formats.fitsRange(op, key, r)) }));
++  }
++  return { ranges: RANGES, ops };
+ }
+ 
+ module.exports = {
+   RANGES, OPERATIONS, SYMBOLS, TIMES, MIN_COUNT, MAX_COUNT, DEFAULTS,
+-  normalizeConfig, generateQuestions, describe,
++  normalizeConfig, generateQuestions, describe, catalog,
+ };
+diff --git a/server/quizformat.js b/server/quizformat.js
+index 7249ad2..53c19f7 100644
+--- a/server/quizformat.js
++++ b/server/quizformat.js
+@@ -61,6 +61,7 @@ function importMental(raw, mental) {
+     range: cfg.range ?? cfg.zahlenraum,
+     ops: ops.length ? ops : undefined,
+     time: cfg.time,
++    detail: cfg.detail ?? cfg.details,
+   });
+ }
+ 
+@@ -236,4 +237,4 @@ function importQuiz(raw, { uploadDir, validate, subjects, mental }) {
+   return { title, subject, mode: 'quiz', mental: null, questions, warnings };
+ }
+ 
+-module.exports = { FORMAT, VERSION, exportQuiz, exportFilename, unpackImport, importQuiz };
++module.exports = { FORMAT, VERSION, exportQuiz, exportFilename, unpackImport, importQuiz, importMental };
+diff --git a/test/mental.js b/test/mental.js
+index 2bedbfb..e9f0858 100644
+--- a/test/mental.js
++++ b/test/mental.js
+@@ -122,7 +122,7 @@ if (process.env.ONLY_T1 !== '1') {
+     range: 100, ops: ['add', 'mul'],
+     detail: { add: { formats: ['ZE+E', 'ZE+Z'], carry: 'without' }, mul: { formats: ['E·E', 'Z·E'], tables: [3, 6, 9] } },
+   });
+-  check('Beschreibung: Spec-Beispiel', mental.describe(spec) === 'bis 100 · + (ZE+E, ZE+Z, ohne Übergang) · · (E·E, Z·E, 3er 6er 9er)', mental.describe(spec));
++  check('Beschreibung: Spec-Beispiel', mental.describe(spec) === 'bis 100 · + (ZE+E, ZE+Z, ohne Übergang) · (E·E, Z·E, 3er 6er 9er)', mental.describe(spec));
+   const withCarry = mental.normalizeConfig({ range: 100, ops: ['sub'], detail: { sub: { formats: ['ZE−E'], carry: 'with' } } });
+   check('Beschreibung: „mit Übergang“', mental.describe(withCarry) === 'bis 100 · − (ZE−E, mit Übergang)', mental.describe(withCarry));
+ 
+@@ -148,7 +148,7 @@ if (process.env.ONLY_T1 !== '1') {
+ 
+   const cat = mental.catalog();
+   const zee = cat.ops.add.find((f) => f.key === 'ZE+E');
+-  check('Katalog: ZE+E passt bis 100 und 1000', zee && deepEq(zee.ranges, [100, 1000]), JSON.stringify(zee));
++  check('Katalog: ZE+E passt bis 20, 100 und 1000', zee && deepEq(zee.ranges, [20, 100, 1000]), JSON.stringify(zee));
+ }
+ 
+ const secs = (Date.now() - started) / 1000;
+-- 
+2.43.0
+
+
+From 3c538b3f9b0fda2ff3a83ab80603b6f7db210179 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 12:32:38 +0100
+Subject: [PATCH 09/15] Kopfrechnen: Feineinstellung im Editor
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docs/import-format.md |  46 +++++++++++++++
+ public/css/style.css  |  12 ++++
+ public/js/teacher.js  | 133 ++++++++++++++++++++++++++++++++++++++++--
+ public/teacher.html   |   3 +
+ server/index.js       |   5 ++
+ test/e2e.js           |  24 ++++++++
+ 6 files changed, 217 insertions(+), 6 deletions(-)
+
+diff --git a/docs/import-format.md b/docs/import-format.md
+index 9b06ddf..c596aa1 100644
+--- a/docs/import-format.md
++++ b/docs/import-format.md
+@@ -216,6 +216,52 @@ Zackboing bei jedem Spielstart neu.
+ | `mental.range` | Zahlenraum: `10`, `20`, `100` oder `1000`. Standard `20`. |
+ | `mental.ops` | Rechenarten, mindestens eine: `"add"` (+), `"sub"` (−), `"mul"` (·), `"div"` (:). Standard `["add", "sub"]`. |
+ | `mental.time` | Sekunden pro Aufgabe: `5`, `10`, `20`, `30` oder `60`. Standard `20`. |
++| `mental.detail` | Optional: Feineinstellung je Rechenart (siehe unten). Fehlt es, wird „gemischt“ gewürfelt. |
++
++### Feineinstellung (`mental.detail`)
++
++Pro Rechenart aus `ops` lassen sich Aufgabenformate wählen. Bei Plus und Minus
++kommt der Übergang dazu, bei Mal und Geteilt die Einmaleins-Reihen.
++
++```json
++"mental": {
++  "count": 10, "range": 100, "ops": ["add", "mul"], "time": 20,
++  "detail": {
++    "add": { "formats": ["ZE+E", "ZE+Z"], "carry": "without" },
++    "mul": { "formats": ["E·E", "Z·E"], "tables": [3, 6, 9] }
++  }
++}
++```
++
++| Feld | Beschreibung |
++|---|---|
++| `formats` | Liste von Formaten (siehe Tabellen unten). Leer oder fehlend = „gemischt“, dann gelten `carry`/`tables` nicht. |
++| `carry` | Nur Plus/Minus: `"any"` (egal, Standard), `"without"` (ohne Übergang), `"with"` (nur mit Übergang). |
++| `tables` | Nur Mal/Geteilt: Einmaleins-Reihen `1`–`10` für den E-Faktor bzw. E-Divisor. Leer = 2 bis 10. |
++
++**Bausteine:** `E` = 1–9 (bei Mal/Geteilt auch 10), `Z` = 10, 20 … 90,
++`ZE` = 11–99 ohne glatte Zehner, `H` = 100, 200 … 900, `HZ` = 110–990 als
++Vielfache von 10 ohne glatte Hunderter, `HZE` = 101–999 ohne Vielfache von 10.
++
++**Formate:**
++
++| Rechenart | Formate |
++|---|---|
++| Plus | `E+E`, `ZE+E`, `Z+Z`, `ZE+Z`, `ZE+ZE`, `H+H`, `HZ+Z`, `HZE+E`, `HZE+Z`, `HZE+H`, `HZE+ZE`, `HZE+HZE` |
++| Minus | `E−E`, `ZE−E`, `Z−Z`, `ZE−Z`, `ZE−ZE`, `H−H`, `HZ−Z`, `HZE−E`, `HZE−Z`, `HZE−H`, `HZE−ZE`, `HZE−HZE` |
++| Mal | `E·E`, `Z·E`, `ZE·E`, `H·E`, `HZ·E`, `Z·Z` |
++| Geteilt | `E:E`, `ZE:E`, `Z:E`, `H:E`, `HZ:E`, `HZE:E`, `Z:Z`, `H:Z` |
++
++Statt `−`, `·`, `:` dürfen auch `-`, `*` bzw. `x`, `/` geschrieben werden;
++Groß-/Kleinschreibung und Leerzeichen sind egal.
++
++**Übergang:** Landet eine Stelle genau auf dem Zehner (7 + 3, 47 + 3) oder
++rechnet man von einem glatten Zehner aus (50 − 3), ist das *kein* Übergang.
++Eine Minusaufgabe hat einen Übergang, wenn ihre Umkehraufgabe einen hat
++(52 − 5 wie 47 + 5).
++
++Ein Format muss in den Zahlenraum passen, und zusammen mit Übergang bzw. Reihen
++muss es mindestens eine Aufgabe geben – sonst wird der Import abgelehnt.
+ 
+ ## 6. Tipps für gute Quizze
+ 
+diff --git a/public/css/style.css b/public/css/style.css
+index bf1ff2c..646fa6a 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -1022,6 +1022,18 @@ label.inline-check input[type="checkbox"] { width: 22px; height: 22px; accent-co
+ .chip-toggle b { font-size: 1.2em; }
+ .chip-toggle:hover { border-color: var(--accent); }
+ .chip-toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
++.mental-detail-block {
++  margin-top: 16px;
++  padding: 14px 16px;
++  border: 2px dashed #d8d2e8;
++  border-radius: 14px;
++}
++.mental-detail-block h4 { margin: 0 0 6px; font-size: 1.05rem; }
++.mental-detail-block .sub-label { margin: 12px 0 2px; font-weight: 800; font-size: 0.95rem; }
++.mental-detail-block .chip-toggles { gap: 8px; }
++.mental-detail-block .chip-toggle { padding: 7px 12px; font-size: 0.95rem; border-width: 2px; }
++.mental-detail-block .is-disabled { opacity: 0.45; pointer-events: none; }
++.mental-examples .mental-preview-error { background: none; color: #c0392b; font-weight: 700; font-size: 1rem; padding: 0; }
+ .mental-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; min-height: 44px; }
+ .mental-examples span {
+   background: #f1ecfb;
+diff --git a/public/js/teacher.js b/public/js/teacher.js
+index 94f5cc3..22b5728 100644
+--- a/public/js/teacher.js
++++ b/public/js/teacher.js
+@@ -836,8 +836,91 @@
+ 
+   // ---------------- Kopfrechenrunde ----------------
+   const MENTAL_SYMBOLS = { add: '+', sub: '−', mul: '·', div: ':' };
++  const MENTAL_OP_NAMES = { add: 'Plus', sub: 'Minus', mul: 'Mal', div: 'Geteilt' };
++  const MENTAL_OPS = ['add', 'sub', 'mul', 'div'];
++  const CARRY_LABELS = [['any', 'egal'], ['without', 'ohne'], ['with', 'nur mit']];
+   let editingMentalId = null;
+   let previewTimer = null;
++  let mentalCatalog = null; // { ranges, ops: { add: [{ key, ranges }] … } } vom Server
++  // Feineinstellung im Editor: je Rechenart gewählte Formate, Übergang, Reihen
++  let mentalDetail = {};
++
++  async function loadMentalCatalog() {
++    if (!mentalCatalog) mentalCatalog = await api('/api/mental/catalog');
++  }
++
++  function setMentalDetail(detail) {
++    mentalDetail = {};
++    for (const op of MENTAL_OPS) {
++      const d = (detail && detail[op]) || {};
++      mentalDetail[op] = { formats: new Set(d.formats || []), carry: d.carry || 'any', tables: new Set(d.tables || []) };
++    }
++  }
++
++  const currentMentalRange = () => {
++    const btn = document.querySelector('#mental-range .chip-toggle.on');
++    return btn ? Number(btn.dataset.value) : 20;
++  };
++  const activeMentalOps = () => [...document.querySelectorAll('#mental-ops .chip-toggle.on')].map((b) => b.dataset.value);
++
++  // Formate, die nach einem Zahlenraumwechsel nicht mehr passen, abwählen
++  function pruneMentalFormats() {
++    if (!mentalCatalog) return;
++    const range = currentMentalRange();
++    for (const op of MENTAL_OPS) {
++      for (const key of [...mentalDetail[op].formats]) {
++        const entry = mentalCatalog.ops[op].find((f) => f.key === key);
++        if (!entry || !entry.ranges.includes(range)) mentalDetail[op].formats.delete(key);
++      }
++    }
++  }
++
++  function chip(label, on, data) {
++    const b = Object.assign(document.createElement('button'), { type: 'button', className: `chip-toggle${on ? ' on' : ''}`, textContent: label });
++    Object.assign(b.dataset, data);
++    return b;
++  }
++
++  function renderMentalDetail() {
++    const box = $('mental-detail');
++    box.innerHTML = '';
++    if (!mentalCatalog) return;
++    const range = currentMentalRange();
++    for (const op of activeMentalOps()) {
++      const d = mentalDetail[op];
++      const block = Object.assign(document.createElement('div'), { className: 'mental-detail-block' });
++      block.appendChild(Object.assign(document.createElement('h4'), { textContent: `${MENTAL_SYMBOLS[op]} ${MENTAL_OP_NAMES[op]} – Aufgabenformate` }));
++      const fmts = Object.assign(document.createElement('div'), { className: 'chip-toggles' });
++      fmts.appendChild(chip('gemischt', !d.formats.size, { op, kind: 'mixed' }));
++      for (const f of mentalCatalog.ops[op]) {
++        if (f.ranges.includes(range)) fmts.appendChild(chip(f.key, d.formats.has(f.key), { op, kind: 'fmt', value: f.key }));
++      }
++      block.appendChild(fmts);
++
++      const plusMinus = op === 'add' || op === 'sub';
++      const disabled = !d.formats.size;
++      const label = Object.assign(document.createElement('div'), {
++        className: 'sub-label',
++        textContent: plusMinus ? 'Übergang' : 'Reihen (keine Auswahl = 2 bis 10)',
++      });
++      const row = Object.assign(document.createElement('div'), { className: 'chip-toggles' });
++      if (plusMinus) {
++        for (const [value, text] of CARRY_LABELS) row.appendChild(chip(text, d.carry === value, { op, kind: 'carry', value }));
++      } else {
++        for (let t = 1; t <= 10; t++) row.appendChild(chip(String(t), d.tables.has(t), { op, kind: 'table', value: String(t) }));
++      }
++      const wrap = Object.assign(document.createElement('div'), { className: disabled ? 'is-disabled' : '' });
++      wrap.append(label, row);
++      block.appendChild(wrap);
++      if (disabled) {
++        block.appendChild(Object.assign(document.createElement('p'), {
++          className: 'muted-note',
++          textContent: plusMinus ? 'Wähle Formate, um den Übergang festzulegen.' : 'Wähle Formate, um Reihen festzulegen.',
++        }));
++      }
++      box.appendChild(block);
++    }
++  }
+ 
+   function setSubject(sel, subject) {
+     if (subject && ![...sel.options].some((o) => o.value === subject)) sel.appendChild(new Option(subject, subject));
+@@ -845,13 +928,24 @@
+   }
+ 
+   function readMentalConfig() {
+-    const range = document.querySelector('#mental-range .chip-toggle.on');
+-    return {
++    const ops = activeMentalOps();
++    const cfg = {
+       count: Number($('mental-count').value),
+-      range: range ? Number(range.dataset.value) : 20,
+-      ops: [...document.querySelectorAll('#mental-ops .chip-toggle.on')].map((b) => b.dataset.value),
++      range: currentMentalRange(),
++      ops,
+       time: Number($('mental-time').value),
+     };
++    const detail = {};
++    for (const op of ops) {
++      const d = mentalDetail[op];
++      if (!d || !d.formats.size) continue;
++      const order = mentalCatalog ? mentalCatalog.ops[op].map((f) => f.key) : [...d.formats];
++      detail[op] = { formats: order.filter((k) => d.formats.has(k)) };
++      if (op === 'add' || op === 'sub') detail[op].carry = d.carry;
++      else detail[op].tables = [...d.tables].sort((a, b) => a - b);
++    }
++    if (Object.keys(detail).length) cfg.detail = detail;
++    return cfg;
+   }
+ 
+   function fillMentalForm(cfg) {
+@@ -860,6 +954,8 @@
+     document.querySelectorAll('#mental-range .chip-toggle').forEach((b) => b.classList.toggle('on', Number(b.dataset.value) === cfg.range));
+     document.querySelectorAll('#mental-ops .chip-toggle').forEach((b) => b.classList.toggle('on', cfg.ops.includes(b.dataset.value)));
+     $('mental-time').value = String(cfg.time);
++    setMentalDetail(cfg.detail);
++    renderMentalDetail();
+   }
+ 
+   async function refreshMentalPreview() {
+@@ -875,7 +971,8 @@
+       box.innerHTML = '';
+       for (const ex of examples) box.appendChild(Object.assign(document.createElement('span'), { textContent: ex }));
+     } catch (e) {
+-      box.textContent = e.message;
++      box.innerHTML = '';
++      box.appendChild(Object.assign(document.createElement('span'), { className: 'mental-preview-error', textContent: e.message }));
+     }
+   }
+   const schedulePreview = () => { clearTimeout(previewTimer); previewTimer = setTimeout(refreshMentalPreview, 150); };
+@@ -884,9 +981,15 @@
+     return `Kopfrechnen bis ${cfg.range} (${cfg.ops.map((o) => MENTAL_SYMBOLS[o]).join(' ')})`;
+   }
+ 
+-  function showMentalEditor() {
++  async function showMentalEditor() {
+     $('mental-error').classList.remove('show');
+     show('screen-mental-editor');
++    try {
++      await loadMentalCatalog();
++    } catch (e) {
++      flashError('mental-error', e.message);
++    }
++    renderMentalDetail();
+     refreshMentalPreview();
+     window.scrollTo({ top: 0 });
+   }
+@@ -915,12 +1018,30 @@
+     const btn = e.target.closest('.chip-toggle');
+     if (!btn) return;
+     document.querySelectorAll('#mental-range .chip-toggle').forEach((b) => b.classList.toggle('on', b === btn));
++    pruneMentalFormats();
++    renderMentalDetail();
+     schedulePreview();
+   });
+   $('mental-ops').addEventListener('click', (e) => {
+     const btn = e.target.closest('.chip-toggle');
+     if (!btn) return;
+     btn.classList.toggle('on');
++    renderMentalDetail();
++    schedulePreview();
++  });
++  $('mental-detail').addEventListener('click', (e) => {
++    const btn = e.target.closest('.chip-toggle');
++    if (!btn) return;
++    const { op, kind, value } = btn.dataset;
++    const d = mentalDetail[op];
++    if (kind === 'mixed') d.formats.clear();
++    if (kind === 'fmt') d.formats.has(value) ? d.formats.delete(value) : d.formats.add(value);
++    if (kind === 'carry') d.carry = value;
++    if (kind === 'table') {
++      const t = Number(value);
++      d.tables.has(t) ? d.tables.delete(t) : d.tables.add(t);
++    }
++    renderMentalDetail();
+     schedulePreview();
+   });
+   $('mental-reroll').addEventListener('click', refreshMentalPreview);
+diff --git a/public/teacher.html b/public/teacher.html
+index c2e184d..6a1841f 100644
+--- a/public/teacher.html
++++ b/public/teacher.html
+@@ -181,6 +181,9 @@
+           <button type="button" class="chip-toggle" data-value="div"><b>:</b> Geteilt</button>
+         </div>
+ 
++        <!-- Feineinstellung je Rechenart (Formate, Übergang, Reihen) – wird per JS gefüllt -->
++        <div id="mental-detail"></div>
++
+         <div class="q-settings" style="margin-top:18px;">
+           <div>
+             <label for="mental-time">Zeit pro Aufgabe</label>
+diff --git a/server/index.js b/server/index.js
+index c19f44f..4e1be92 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -317,6 +317,11 @@ app.post('/api/quizzes', auth.requireUser, (req, res) => {
+   }
+ });
+ 
++// Kopfrechenrunde: Formatkatalog (welche Formate in welchen Zahlenraum passen)
++app.get('/api/mental/catalog', auth.requireUser, (req, res) => {
++  res.json(mental.catalog());
++});
++
+ // Kopfrechenrunde: Beispielaufgaben für die Vorschau im Editor
+ app.post('/api/mental/preview', auth.requireUser, (req, res) => {
+   try {
+diff --git a/test/e2e.js b/test/e2e.js
+index 3d01ec5..b0585ce 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -463,6 +463,30 @@ async function main() {
+     r = await jsonReq('/api/mental/preview', { method: 'POST', cookie: adminCookie, body: { range: 10, ops: ['sub'] } });
+     check('Kopfrechnen: Vorschau liefert Beispielaufgaben', r.res.ok && r.data.examples.length === 8 && r.data.examples.every((e) => /^\d+ − \d+ = \d+$/.test(e)), JSON.stringify(r.data));
+ 
++    // Feineinstellung: Formate, Übergang, Reihen
++    r = await jsonReq('/api/mental/catalog', { cookie: adminCookie });
++    const zeE = r.res.ok && r.data.ops.add.find((f) => f.key === 'ZE+E');
++    check('Kopfrechnen: Formatkatalog abrufbar', zeE && zeE.ranges.join() === '20,100,1000', JSON.stringify(zeE));
++    r = await jsonReq('/api/quizzes', { method: 'POST', cookie: adminCookie, body: { mode: 'mental', title: 'x', mental: { range: 100, ops: ['add'], detail: { add: { formats: ['ZE+Z'], carry: 'with' } } } } });
++    check('Kopfrechnen: unmögliche Kombination abgelehnt', r.res.status === 400 && /keine Aufgabe/.test(r.data.error), JSON.stringify(r.data));
++    const fineDetail = { add: { formats: ['ZE+E'], carry: 'without' } };
++    r = await jsonReq('/api/mental/preview', { method: 'POST', cookie: adminCookie, body: { range: 100, ops: ['add'], detail: fineDetail } });
++    const fineOk = r.res.ok && r.data.examples.length === 8 && r.data.examples.every((e) => {
++      const [, a, b] = e.match(/^(\d+) \+ (\d+) = \d+$/) || [];
++      const [big, small] = [+a, +b].sort((x, y) => y - x);
++      return big >= 11 && big % 10 !== 0 && small >= 1 && small <= 9 && (big % 10) + small <= 10;
++    });
++    check('Kopfrechnen: Vorschau beachtet Format und Übergang', fineOk, JSON.stringify(r.data));
++    r = await jsonReq('/api/quizzes', { method: 'POST', cookie: adminCookie, body: { mode: 'mental', title: 'ZE+E', mental: { range: 100, ops: ['add', 'sub'], detail: fineDetail } } });
++    const fineId = r.data.id;
++    const fineListed = (await jsonReq('/api/quizzes', { cookie: adminCookie })).data.quizzes.find((q) => q.id === fineId);
++    check('Kopfrechnen: Liste zeigt Feineinstellung', fineListed && fineListed.mentalInfo === 'bis 100 · + (ZE+E, ohne Übergang) −', JSON.stringify(fineListed));
++    const fineExp = await (await fetch(`${BASE}/api/quizzes/${fineId}/export`, { headers: { Cookie: adminCookie } })).json();
++    check('Kopfrechnen: Export enthält Feineinstellung', fineExp.mental && JSON.stringify(fineExp.mental.detail) === JSON.stringify(fineDetail), JSON.stringify(fineExp.mental));
++    r = await jsonReq('/api/quizzes/import', { method: 'POST', cookie: adminCookie, body: fineExp });
++    const fineImp = r.res.ok && (await jsonReq(`/api/quizzes/${r.data.imported[0].id}`, { cookie: adminCookie })).data.quiz;
++    check('Kopfrechnen: Feineinstellung übersteht Re-Import', fineImp && JSON.stringify(fineImp.mental.detail) === JSON.stringify(fineDetail), JSON.stringify(r.data));
++
+     // Export / Import
+     const exp = await (await fetch(`${BASE}/api/quizzes/${mentalId}/export`, { headers: { Cookie: adminCookie } })).json();
+     check('Kopfrechnen: Export enthält Modus & Einstellungen', exp.mode === 'mental' && exp.mental.count === 10 && !exp.questions);
+-- 
+2.43.0
+
+
+From 3b2cb695332ad7c20f71e867dd9b91c2153e6672 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 12:38:43 +0100
+Subject: [PATCH 10/15] =?UTF-8?q?Kopfrechnen:=20Hunderter=C3=BCbergang=20a?=
+ =?UTF-8?q?uch=20bei=20362=20+=2040=20erkennen?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../2026-12-18-kopfrechnen-formate-design.md  | 13 ++++++-----
+ server/mentalformats.js                       | 10 ++++----
+ test/mental.js                                | 23 +++++++++++++++++++
+ 3 files changed, 34 insertions(+), 12 deletions(-)
+
+diff --git a/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md b/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md
+index 02e46d3..f6f7e0d 100644
+--- a/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md
++++ b/docs/superpowers/specs/2026-12-18-kopfrechnen-formate-design.md
+@@ -95,12 +95,12 @@ Festgelegt mit der Lehrkraft: **Genau auf einem Zehner landen oder von einem
+ glatten Zehner aus rechnen ist kein Übergang.** 7 + 3, 47 + 3, 60 + 40, 10 − 3 und
+ 50 − 3 sind alle „ohne Übergang“.
+ 
+-Regel für **Plus**, stellenweise von rechts gerechnet:
+-- **Einer:** Ist die Summe der Einer größer als 10, liegt ein Übergang vor.
+-  Bei genau 10 ist es kein Übergang (es entsteht aber trotzdem ein Übertrag in die
+-  Zehnerstelle).
+-- **Zehner:** Ist Zehner + Zehner + Übertrag größer als 10, liegt ein
+-  Hunderterübergang vor. Bei genau 10 ist es keiner.
++Regel für **Plus**:
++- **Zehnerübergang:** Die Einer zusammen ergeben mehr als 10.
++- **Hunderterübergang:** Zehner und Einer zusammen ergeben mehr als 100
++  (362 + 40 = 402).
++- Genau 10 bzw. genau 100 (auf dem Zehner bzw. Hunderter landen) ist kein
++  Übergang.
+ 
+ Beispiele:
+ 
+@@ -111,6 +111,7 @@ Beispiele:
+ | 46 + 54 = 100 | ohne |
+ | 380 + 50 | mit |
+ | 380 + 20 | ohne |
++| 362 + 40 | mit |
+ 
+ Regel für **Minus**: Eine Minusaufgabe hat genau dann einen Übergang, wenn ihre
+ Umkehraufgabe einen hat. a − b = c hat also einen Übergang, wenn c + b einen hat.
+diff --git a/server/mentalformats.js b/server/mentalformats.js
+index 2e10b69..b48aca9 100644
+--- a/server/mentalformats.js
++++ b/server/mentalformats.js
+@@ -64,13 +64,11 @@ function parseUncached(text) {
+   return { op, left: m[1], right: m[3], key };
+ }
+ 
+-// Plus-Übergang: Eine Stelle ergibt mehr als 10. Genau 10 (auf dem Zehner bzw.
+-// Hunderter landen) zählt nicht als Übergang, der Übertrag läuft aber weiter.
++// Plus-Übergang: Die Einer gehen über den nächsten Zehner hinaus, oder Zehner und
++// Einer zusammen über den nächsten Hunderter. Genau auf dem Zehner bzw. Hunderter
++// landen (47 + 3, 46 + 54 = 100) zählt nicht als Übergang; 362 + 40 = 402 schon.
+ function hasCarry(a, b) {
+-  const ones = (a % 10) + (b % 10);
+-  if (ones > 10) return true;
+-  const tens = Math.floor(a / 10) % 10 + Math.floor(b / 10) % 10 + (ones >= 10 ? 1 : 0);
+-  return tens > 10;
++  return (a % 10) + (b % 10) > 10 || (a % 100) + (b % 100) > 100;
+ }
+ 
+ // Minus hat einen Übergang, wenn die Umkehraufgabe einen hat (52 − 5 ↔ 47 + 5).
+diff --git a/test/mental.js b/test/mental.js
+index e9f0858..74278e7 100644
+--- a/test/mental.js
++++ b/test/mental.js
+@@ -29,6 +29,29 @@ check('Übergang: 52 − 5 mit', F.isCrossing('sub', 52, 5) === true);
+ check('Übergang: 50 − 3 ohne', F.isCrossing('sub', 50, 3) === false);
+ check('Übergang: 10 − 3 ohne', F.isCrossing('sub', 10, 3) === false);
+ check('Übergang: Plus über isCrossing', F.isCrossing('add', 47, 5) === true);
++check('Übergang: 362 + 40 = 402 mit (über den Hunderter)', F.hasCarry(362, 40) === true);
++check('Übergang: 362 + 43 mit', F.hasCarry(362, 43) === true);
++check('Übergang: 47 + 53 = 100 ohne', F.hasCarry(47, 53) === false);
++check('Übergang: 402 − 40 mit', F.isCrossing('sub', 402, 40) === true);
++
++// Unabhängige Gegenprobe: Bei Plus mit E bzw. Z liegt ein Übergang genau dann vor,
++// wenn der nächste Zehner bzw. Hunderter oberhalb der ersten Zahl überschritten
++// (nicht nur erreicht) wird.
++const nextAbove = (a, step) => (Math.floor(a / step) + 1) * step;
++let oracleOk = true;
++let oracleFail = '';
++for (const [fmt, step] of [['ZE+E', 10], ['HZE+E', 10], ['HZE+Z', 100], ['HZ+Z', 100]]) {
++  for (const carry of ['without', 'with']) {
++    const opts = { range: 1000, carry, tables: [] };
++    for (let i = 0; i < 300; i++) {
++      const t = F.makeFormatTask('add', fmt, opts);
++      const [big, small] = [t.a, t.b].sort((x, y) => y - x);
++      const crosses = nextAbove(big, step) < big + small;
++      if (crosses !== (carry === 'with')) { oracleOk = false; oracleFail = `${fmt} ${carry}: ${t.a} + ${t.b}`; }
++    }
++  }
++}
++check('Übergang: Gegenprobe über nächsten Zehner/Hunderter', oracleOk, oracleFail);
+ 
+ // ---------- Formate lesen ----------
+ const key = (t) => (F.parseFormat(t) || {}).key;
+-- 
+2.43.0
+
+
+From cb4ab4f459e72efcd8dca2d458fc54ab7d99247c Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 13:02:30 +0100
+Subject: [PATCH 11/15] Entwurf und Plan: Symbolsuche (BildWort)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../plans/2026-12-18-symbolsuche.md           | 53 ++++++++++++++
+ .../specs/2026-12-18-symbolsuche-design.md    | 73 +++++++++++++++++++
+ 2 files changed, 126 insertions(+)
+ create mode 100644 docs/superpowers/plans/2026-12-18-symbolsuche.md
+ create mode 100644 docs/superpowers/specs/2026-12-18-symbolsuche-design.md
+
+diff --git a/docs/superpowers/plans/2026-12-18-symbolsuche.md b/docs/superpowers/plans/2026-12-18-symbolsuche.md
+new file mode 100644
+index 0000000..2708c3e
+--- /dev/null
++++ b/docs/superpowers/plans/2026-12-18-symbolsuche.md
+@@ -0,0 +1,53 @@
++# Symbolsuche (BildWort) – Implementation Plan
++
++> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
++
++**Goal:** Im Medien-Fenster zwischen Fotos (pix) und Symbolen (BildWort) umschalten; Symbole mit Quellenangabe importieren und auf dem Beamer anzeigen.
++
++**Architecture:** Server-Proxy `/api/symbols` + `/api/symbols/import` analog zu `/api/gallery`; Medium bekommt optional `credit`; Host zeigt `credit` als `.media-credit`.
++
++**Tech Stack:** Node/Express, Vanilla JS; e2e-Test mit lokalem Mock-BildWort-Server (`http.createServer` im Test).
++
++**Spec:** `docs/superpowers/specs/2026-12-18-symbolsuche-design.md`
++
++## Global Constraints
++
++- Credit-Text exakt `Symbol: ${attribution} · CC BY 4.0`; `credit` ≤ 200 Zeichen, sonst 400 („ungültige Medienangabe.“).
++- Bild-URL von BildWort muss `^https?://…/images/[a-f0-9]{64}\.png$` entsprechen (im Test http für den Mock: Ruling unten).
++- Admin-Einstellung `symbols_url`, Standard `https://symbole.urff.app`.
++
++## Review Focus
++
++1. BildWort nicht erreichbar → 502 mit „Symbolarchiv nicht erreichbar (…)“, Editor zeigt die Meldung.
++2. Symbol ohne `transparentPngUrl` → `imageUrl` verwenden.
++3. Manipulierte `id` (`../`, URL) → 400.
++4. Antwortbilder mit gleichem Credit → eine Zeile, nicht vier.
++5. Altquizze ohne `credit` → keine leere Credit-Zeile.
++
++---
++
++### Task 1: Server (Credit im Medium, Proxy, Einstellung)
++
++**Files:** Modify `server/index.js`, `server/db.js`, `server/quizformat.js`, `public/admin.html`, `public/js/admin.js`; Test `test/e2e.js`
++
++- [ ] **Step 1: e2e-Checks** (vor dem Kopfrechen-Block):
++  - Mock-Server auf freiem Port: `/api/v1/search` → `{items:[{id:'hund',label:'Hund',license:'CC-BY-4.0',attribution:'symbole.urff.app',imageUrl:<mock>/images/<64hex>.png,transparentPngUrl:<mock>/images/<64hex2>.png}],nextOffset:null}`, `/api/v1/symbols/hund` → dasselbe Objekt, `/images/*.png` → kleines PNG.
++  - Admin setzt `symbols_url` auf Mock → ok; Einstellungen liefern `symbols_url`.
++  - `GET /api/symbols?q=hund` → `items[0]` `{id:'hund', title:'Hund', thumb:<transparent>}`, `hasMore:false`.
++  - `POST /api/symbols/import {id:'hund'}` → `kind:'image'`, `url` beginnt `/media/`, `credit === 'Symbol: symbole.urff.app · CC BY 4.0'`; Datei abrufbar (200).
++  - `POST /api/symbols/import {id:'../x'}` → 400.
++  - Quiz mit Frage-`media.credit` und Antwort-`media.credit` speichern → abrufen, beide `credit` erhalten; Export → Import erhält `credit`.
++  - Quiz mit 201-Zeichen-`credit` → 400.
++- [ ] **Step 2:** e2e laufen lassen → neue Checks ❌.
++- [ ] **Step 3:** Implementieren: `validMedia` prüft `credit` (optional, String ≤ 200); `normalizeQuestion` übernimmt `credit` bei Frage- und Antwortmedien (nur wenn vorhanden); `importMedia` übernimmt `credit` (String, auf 200 gekürzt), `importAnswer` reicht es durch; Setting `symbols_url` (db-Default, Admin-PUT analog `gallery_url` mit Meldung „Ungültige Symbol-URL.“, Admin-Seite Feld „Symbolarchiv-URL“); Routen laut Spec.
++- [ ] **Step 4:** e2e + unit grün.
++- [ ] **Step 5:** Commit.
++
++### Task 2: Editor-Umschalter und Anzeige auf dem Beamer
++
++**Files:** Modify `public/teacher.html`, `public/js/teacher.js`, `public/js/host.js`, `public/css/style.css`
++
++- [ ] **Step 1:** Umschalter `#gallery-source` (zwei `.chip-toggle`, `data-source="pix|symbols"`) über `.gallery-search`; Quelle in `localStorage['zackboing.gallerySource']`; `loadGallery` nutzt `/api/gallery` bzw. `/api/symbols`, Import `/api/gallery/import {file}` bzw. `/api/symbols/import {id}`; Platzhalter „Fotos durchsuchen …“ / „Symbole durchsuchen (z. B. hund, lesen, pause) …“; Quellenwechsel setzt Seite 1 und lädt neu.
++- [ ] **Step 2:** `host.js`: `renderMedia` hängt bei `media.credit` ein `div.media-credit` an; `answerGrid` gibt die eindeutigen Credits der Antwortbilder als eine `div.media-credit` unter dem Grid aus (Rückgabe bleibt ein Element: Wrapper). CSS: `.q-media` als Spalte, `.media-credit` klein (0.75rem), halbtransparent.
++- [ ] **Step 3:** Browser-Durchlauf mit Mock: umschalten, suchen, übernehmen, Quiz spielen, Credit unter Bild sichtbar; Screenshots prüfen.
++- [ ] **Step 4:** e2e + unit grün, Commit.
+diff --git a/docs/superpowers/specs/2026-12-18-symbolsuche-design.md b/docs/superpowers/specs/2026-12-18-symbolsuche-design.md
+new file mode 100644
+index 0000000..bfa7432
+--- /dev/null
++++ b/docs/superpowers/specs/2026-12-18-symbolsuche-design.md
+@@ -0,0 +1,73 @@
++# Bildersuche: zusätzlich Symbole von symbole.urff.app (BildWort)
++
++Stand: 2026-12-18 · Status: mit der Lehrkraft abgestimmt
++
++## Warum
++
++Für jüngere oder förderbedürftige Kinder sind Piktogramme oft verständlicher als
++Fotos. BildWort (symbole.urff.app) bietet rund 19.000 frei nutzbare Symbole
++(CC BY 4.0). Die Bildersuche im Quiz-Editor kennt bisher nur das Fotoarchiv
++pix.foerster.rocks.
++
++## Ziele
++
++- Im Medien-Fenster ein Umschalter **[ Fotos (pix) | Symbole (BildWort) ]** über
++  dem Suchfeld. Suchen, Blättern und Importieren funktionieren bei beiden gleich.
++- Der Browser merkt sich die zuletzt gewählte Quelle (`localStorage`).
++- Symbole werden als PNG mit transparentem Hintergrund lokal importiert, damit das
++  Quiz offline läuft.
++- **Namensnennung (CC BY):** Beim Import wird eine Quellenangabe am Medium
++  gespeichert. Auf dem Beamer steht sie als kleine Zeile unter dem Bild:
++  `Symbol: symbole.urff.app · CC BY 4.0`. Das gilt auch für Antwortbilder; dort
++  steht eine gemeinsame Zeile unter den Antworten.
++- Die Quellenangabe übersteht Speichern, Export/Import und Bibliothekskopie.
++- Admin-Einstellung `symbols_url`, Standard `https://symbole.urff.app`, analog zu
++  `gallery_url`.
++
++## Nicht-Ziele
++
++- Keine SVG-Einbindung, keine Sammlungs-Filter (Schule/Küche) im Editor.
++- Keine Quellenangabe für pix-Fotos oder eigene Uploads (unverändert).
++
++## Ansätze
++
++- **A) Server-Proxy wie bei pix (gewählt):** `/api/symbols` ruft die JSON-API
++  `api/v1/search` auf, `/api/symbols/import` lädt das PNG herunter. Das passt zum
++  bestehenden Muster und hält den Import serverseitig.
++- B) Browser fragt BildWort direkt ab. Verworfen: Der Import muss ohnehin über den
++  Server laufen, und zwei Wege wären uneinheitlich.
++
++## Technik (Entscheidungen Claude)
++
++- `GET /api/symbols?q=&page=`: Aufruf von `${symbols_url}/api/v1/search` mit
++  `q`, `offset=(page-1)*24` und `limit=24`. Ein leeres `q` liefert ebenfalls
++  Symbole (Stöbern). Antwort im selben Format wie `/api/gallery`:
++  `{ items: [{ id, title, thumb }], page, hasMore }`. `thumb` ist die
++  `transparentPngUrl` bzw. `imageUrl`, `hasMore` ergibt sich aus
++  `nextOffset !== null`.
++- `POST /api/symbols/import { id }`: Die ID wird geprüft (`^[\w.-]{1,150}$`).
++  Danach holt der Server `api/v1/symbols/{id}` und nimmt die
++  `transparentPngUrl` bzw. `imageUrl`. Die Bild-URL muss
++  `^https://[a-z0-9.-]+/images/[a-f0-9]{64}\.png$` entsprechen (gegen
++  SSRF). Das PNG wird gespeichert (Quelle `symbols` in der `media`-Tabelle).
++  Antwort: `{ url, kind: 'image', credit }`, mit
++  `credit = "Symbol: ${attribution} · CC BY 4.0"`. Die Lizenz kommt aus dem
++  Feld `license` (`CC-BY-4.0` wird zu `CC BY 4.0`).
++- **Medium-Objekt:** `{ url, kind, credit? }`. `credit` ist ein String mit
++  höchstens 200 Zeichen. Er wird in `validateAndNormalize` (Frage- und
++  Antwortmedien) und im Import (`quizformat.js`) übernommen.
++- **Host (Beamer):** `renderMedia` hängt bei `credit` eine `.media-credit`-Zeile
++  an. Unter den Antworten steht eine Zeile mit den eindeutigen Credits der
++  Antwortbilder.
++- **Editor:** Der Umschalter steuert, welche Route `loadGallery` nutzt. Die
++  Platzhaltertexte passen sich an.
++
++## Tests
++
++- e2e: Ein Quiz mit `credit` an Frage- und Antwortmedium speichern, abrufen und
++  exportieren/importieren. Der `credit` bleibt erhalten. Ein zu langer `credit`
++  wird mit 400 abgelehnt.
++- e2e: `/api/symbols/import` mit ungültiger ID ergibt 400. Live-Abfragen an
++  BildWort laufen nicht im Test, weil er offline laufen soll.
++- Manuell im Browser: umschalten, suchen, Symbol übernehmen, Credit auf dem
++  Beamer sehen.
+-- 
+2.43.0
+
+
+From 13171f39df7efe4ddfed5ef2011ffdeffb8728b4 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 13:06:18 +0100
+Subject: [PATCH 12/15] Symbolsuche: BildWort-Proxy, Quellenangabe am Medium,
+ Admin-Einstellung
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ public/admin.html    |  4 +++
+ public/js/admin.js   |  2 ++
+ server/db.js         |  1 +
+ server/index.js      | 64 ++++++++++++++++++++++++++++++++++++++--
+ server/quizformat.js | 13 ++++++---
+ test/e2e.js          | 69 ++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 146 insertions(+), 7 deletions(-)
+
+diff --git a/public/admin.html b/public/admin.html
+index ad06120..5b8edfb 100644
+--- a/public/admin.html
++++ b/public/admin.html
+@@ -32,6 +32,10 @@
+           <label class="inline" for="set-gallery" style="min-width:120px;">Bildarchiv-URL</label>
+           <input type="text" id="set-gallery" placeholder="https://pix.foerster.rocks">
+         </div>
++        <div class="settings-row">
++          <label class="inline" for="set-symbols" style="min-width:120px;">Symbolarchiv-URL</label>
++          <input type="text" id="set-symbols" placeholder="https://symbole.urff.app">
++        </div>
+         <div class="settings-row" style="align-items:flex-start;">
+           <label class="inline" for="set-subjects" style="min-width:120px; padding-top:12px;">Fächerliste</label>
+           <textarea id="set-subjects" rows="3" style="flex:1; min-width:260px; margin:0;" placeholder="Deutsch, Mathematik, Englisch, …"></textarea>
+diff --git a/public/js/admin.js b/public/js/admin.js
+index 3bd11a2..69bcbf7 100644
+--- a/public/js/admin.js
++++ b/public/js/admin.js
+@@ -28,6 +28,7 @@
+     const { settings } = await api('/api/admin/settings');
+     $('set-registration').checked = settings.registration_open === '1';
+     $('set-gallery').value = settings.gallery_url;
++    $('set-symbols').value = settings.symbols_url;
+     $('set-subjects').value = settings.subjects;
+   }
+ 
+@@ -38,6 +39,7 @@
+         body: {
+           registration_open: $('set-registration').checked ? '1' : '0',
+           gallery_url: $('set-gallery').value,
++          symbols_url: $('set-symbols').value,
+           subjects: $('set-subjects').value,
+         },
+       });
+diff --git a/server/db.js b/server/db.js
+index ca394b8..d5a1e15 100644
+--- a/server/db.js
++++ b/server/db.js
+@@ -77,6 +77,7 @@ if (!db.prepare("PRAGMA table_info(quizzes)").all().some((c) => c.name === 'mode
+ const SETTING_DEFAULTS = {
+   registration_open: '1',
+   gallery_url: 'https://pix.foerster.rocks',
++  symbols_url: 'https://symbole.urff.app',
+   subjects: [
+     'Deutsch', 'Mathematik', 'Englisch', 'Französisch', 'Spanisch', 'Latein',
+     'Biologie', 'Chemie', 'Physik', 'Informatik', 'Sachunterricht',
+diff --git a/server/index.js b/server/index.js
+index 4e1be92..2125a66 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -152,6 +152,55 @@ app.post('/api/gallery/import', auth.requireUser, async (req, res) => {
+   }
+ });
+ 
++// Symbolarchiv BildWort (symbole.urff.app, CC BY 4.0) durchsuchen – JSON-API über den Server
++const SYMBOLS_PER_PAGE = 24;
++const SYMBOL_IMAGE_RE = /^https?:\/\/[a-z0-9.-]+(:\d+)?\/images\/[a-f0-9]{64}\.png$/;
++
++app.get('/api/symbols', auth.requireUser, async (req, res) => {
++  const base = db.getSetting('symbols_url').replace(/\/+$/, '');
++  const q = String(req.query.q || '').trim().slice(0, 100);
++  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
++  const params = new URLSearchParams({ q, offset: String((page - 1) * SYMBOLS_PER_PAGE), limit: String(SYMBOLS_PER_PAGE) });
++  try {
++    const response = await fetch(`${base}/api/v1/search?${params}`, { signal: AbortSignal.timeout(15000) });
++    if (!response.ok) throw new Error(`HTTP ${response.status}`);
++    const data = await response.json();
++    const items = (Array.isArray(data.items) ? data.items : [])
++      .filter((s) => s && typeof s.id === 'string' && !s.unavailable)
++      .map((s) => ({ id: s.id, title: String(s.label || s.id), thumb: s.transparentPngUrl || s.imageUrl }));
++    res.json({ items, page, hasMore: data.nextOffset != null });
++  } catch (err) {
++    res.status(502).json({ error: `Symbolarchiv nicht erreichbar (${err.message}).` });
++  }
++});
++
++// Symbol lokal importieren; die Quellenangabe (CC BY) wird am Medium gespeichert.
++app.post('/api/symbols/import', auth.requireUser, async (req, res) => {
++  const id = String((req.body || {}).id || '');
++  if (!/^[\w-][\w.-]{0,149}$/.test(id) || id.includes('..')) return res.status(400).json({ error: 'Ungültige Symbol-ID.' });
++  const base = db.getSetting('symbols_url').replace(/\/+$/, '');
++  try {
++    const meta = await fetch(`${base}/api/v1/symbols/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15000) });
++    if (!meta.ok) throw new Error(`HTTP ${meta.status}`);
++    const symbol = await meta.json();
++    const imageUrl = [symbol.transparentPngUrl, symbol.imageUrl].find((u) => typeof u === 'string' && SYMBOL_IMAGE_RE.test(u));
++    if (!imageUrl) throw new Error('keine Bilddatei');
++    const response = await fetch(imageUrl, { signal: AbortSignal.timeout(20000) });
++    if (!response.ok) throw new Error(`HTTP ${response.status}`);
++    const buf = Buffer.from(await response.arrayBuffer());
++    if (buf.length > 15e6) throw new Error('Datei zu groß');
++    const filename = `${crypto.randomBytes(9).toString('hex')}.png`;
++    fs.writeFileSync(path.join(db.UPLOAD_DIR, filename), buf);
++    db.prepare('INSERT INTO media (user_id, filename, original_name, mime, size, source) VALUES (?, ?, ?, ?, ?, ?)')
++      .run(req.user.id, filename, String(symbol.label || id).slice(0, 120), 'image/png', buf.length, 'symbols');
++    const license = String(symbol.license || 'CC-BY-4.0').replace(/-/g, ' ');
++    const credit = `Symbol: ${String(symbol.attribution || 'symbole.urff.app').slice(0, 80)} · ${license}`.slice(0, 200);
++    res.json({ url: `/media/${filename}`, kind: 'image', credit });
++  } catch (err) {
++    res.status(502).json({ error: `Import fehlgeschlagen (${err.message}).` });
++  }
++});
++
+ // ---------------------------------------------------------------- Quizze
+ 
+ const TIMES = [5, 10, 20, 30, 60, 90, 120];
+@@ -160,9 +209,13 @@ function validMedia(media) {
+   if (media == null) return true;
+   if (typeof media !== 'object' || typeof media.url !== 'string') return false;
+   if (!['image', 'audio', 'video'].includes(media.kind)) return false;
++  if (media.credit != null && (typeof media.credit !== 'string' || media.credit.length > 200)) return false;
+   return media.url.startsWith('/media/') || /^https?:\/\//.test(media.url);
+ }
+ 
++// Quellenangabe (z. B. CC BY bei Symbolen) übernehmen, wenn vorhanden
++const withCredit = (media, src) => (src.credit ? { ...media, credit: src.credit.trim() } : media);
++
+ // Normalisiert und prüft eine Frage; wirft bei Fehlern einen String.
+ function normalizeQuestion(q, nr) {
+   const fail = (msg) => { throw `Frage ${nr}: ${msg}`; };
+@@ -183,14 +236,14 @@ function normalizeQuestion(q, nr) {
+     text: String(q.text).trim().slice(0, 200),
+     time: q.time,
+     points,
+-    media: q.media ? { url: q.media.url, kind: q.media.kind } : null,
++    media: q.media ? withCredit({ url: q.media.url, kind: q.media.kind }, q.media) : null,
+   };
+ 
+   // Antwortlisten normalisieren (Altbestand: reine Strings)
+   const answers = (q.answers || []).map((a) => (typeof a === 'string' ? { text: a } : a || {}))
+     .map((a) => ({
+       text: String(a.text || '').trim().slice(0, 90),
+-      media: validMedia(a.media) && a.media ? { url: a.media.url, kind: 'image' } : null,
++      media: validMedia(a.media) && a.media ? withCredit({ url: a.media.url, kind: 'image' }, a.media) : null,
+     }));
+ 
+   switch (type) {
+@@ -551,13 +604,18 @@ app.get('/api/admin/settings', auth.requireAdmin, (req, res) => {
+ });
+ 
+ app.put('/api/admin/settings', auth.requireAdmin, (req, res) => {
+-  const { registration_open, gallery_url, subjects } = req.body || {};
++  const { registration_open, gallery_url, symbols_url, subjects } = req.body || {};
+   if (registration_open !== undefined) db.setSetting('registration_open', registration_open === '1' || registration_open === true ? '1' : '0');
+   if (gallery_url !== undefined) {
+     const url = String(gallery_url).trim().replace(/\/+$/, '');
+     if (url && !/^https?:\/\/[\w.-]+/.test(url)) return res.status(400).json({ error: 'Ungültige Galerie-URL.' });
+     db.setSetting('gallery_url', url || 'https://pix.foerster.rocks');
+   }
++  if (symbols_url !== undefined) {
++    const url = String(symbols_url).trim().replace(/\/+$/, '');
++    if (url && !/^https?:\/\/[\w.-]+/.test(url)) return res.status(400).json({ error: 'Ungültige Symbol-URL.' });
++    db.setSetting('symbols_url', url || 'https://symbole.urff.app');
++  }
+   if (subjects !== undefined) {
+     const list = String(subjects).split(',').map((s) => s.trim().slice(0, 40)).filter(Boolean);
+     if (!list.length) return res.status(400).json({ error: 'Mindestens ein Fach angeben.' });
+diff --git a/server/quizformat.js b/server/quizformat.js
+index 53c19f7..9652727 100644
+--- a/server/quizformat.js
++++ b/server/quizformat.js
+@@ -99,9 +99,13 @@ function asList(value) {
+ 
+ function importMedia(raw, uploadDir, warn) {
+   if (raw == null || raw === '') return null;
+-  let url, kind;
++  let url, kind, credit;
+   if (typeof raw === 'string') url = raw.trim();
+-  else if (typeof raw === 'object') { url = String(raw.url || '').trim(); kind = raw.kind; }
++  else if (typeof raw === 'object') {
++    url = String(raw.url || '').trim();
++    kind = raw.kind;
++    if (raw.credit != null && String(raw.credit).trim()) credit = String(raw.credit).trim().slice(0, 200);
++  }
+   if (!url) return null;
+   if (!kind) {
+     const ext = (url.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i) || [])[1];
+@@ -114,14 +118,15 @@ function importMedia(raw, uploadDir, warn) {
+     warn(`Medienangabe „${url.slice(0, 60)}“ ist keine gültige URL – wurde weggelassen.`);
+     return null;
+   }
+-  return { url, kind };
++  return credit ? { url, kind, credit } : { url, kind };
+ }
+ 
+ function importAnswer(raw, uploadDir, warn) {
+   if (raw == null) return { text: '', media: null };
+   if (typeof raw !== 'object') return { text: String(raw), media: null };
+   const media = importMedia(raw.media || raw.image, uploadDir, warn);
+-  return { text: String(raw.text ?? raw.answer ?? raw.label ?? ''), media: media ? { url: media.url, kind: 'image' } : null };
++  const answerMedia = media ? { url: media.url, kind: 'image', ...(media.credit ? { credit: media.credit } : {}) } : null;
++  return { text: String(raw.text ?? raw.answer ?? raw.label ?? ''), media: answerMedia };
+ }
+ 
+ // Findet den Index der richtigen Antwort: Zahl (0-basiert) oder Antworttext
+diff --git a/test/e2e.js b/test/e2e.js
+index b0585ce..d00e70e 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -420,6 +420,75 @@ async function main() {
+   carla.disconnect();
+   dave.disconnect();
+ 
++  // ---------- Symbolsuche (BildWort) gegen einen lokalen Nachbau ----------
++  {
++    const http = require('http');
++    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
++    let mockBase = '';
++    const symbol = () => ({
++      id: 'hund', label: 'Hund', license: 'CC-BY-4.0', attribution: 'symbole.urff.app',
++      imageUrl: `${mockBase}/images/${'a'.repeat(64)}.png`,
++      transparentPngUrl: `${mockBase}/images/${'b'.repeat(64)}.png`,
++    });
++    const mock = http.createServer((req, res) => {
++      const u = new URL(req.url, 'http://x');
++      if (u.pathname === '/api/v1/search') {
++        res.setHeader('Content-Type', 'application/json');
++        return res.end(JSON.stringify({ items: [symbol()], total: 1, nextOffset: null, seenQuery: u.searchParams.get('q') }));
++      }
++      if (u.pathname === '/api/v1/symbols/hund') {
++        res.setHeader('Content-Type', 'application/json');
++        return res.end(JSON.stringify(symbol()));
++      }
++      if (/^\/images\/[ab]{64}\.png$/.test(u.pathname)) {
++        res.setHeader('Content-Type', 'image/png');
++        return res.end(PNG);
++      }
++      res.statusCode = 404;
++      res.end();
++    });
++    await new Promise((resolve) => mock.listen(0, '127.0.0.1', resolve));
++    mockBase = `http://127.0.0.1:${mock.address().port}`;
++
++    r = await jsonReq('/api/admin/settings', { method: 'PUT', cookie: adminCookie, body: { symbols_url: mockBase } });
++    check('Symbole: Archiv-URL einstellbar', r.res.ok);
++    r = await jsonReq('/api/admin/settings', { cookie: adminCookie });
++    check('Symbole: Einstellung abrufbar', r.data.settings.symbols_url === mockBase, JSON.stringify(r.data.settings));
++
++    r = await jsonReq('/api/symbols?q=hund', { cookie: adminCookie });
++    const it0 = r.res.ok && r.data.items[0];
++    check('Symbole: Suche liefert Treffer', it0 && it0.id === 'hund' && it0.title === 'Hund' && it0.thumb === symbol().transparentPngUrl && r.data.hasMore === false, JSON.stringify(r.data));
++
++    r = await jsonReq('/api/symbols/import', { method: 'POST', cookie: adminCookie, body: { id: 'hund' } });
++    check('Symbole: Import mit Quellenangabe', r.res.ok && r.data.kind === 'image' && r.data.url.startsWith('/media/') && r.data.credit === 'Symbol: symbole.urff.app · CC BY 4.0', JSON.stringify(r.data));
++    const symMedia = r.data;
++    const symFile = r.res.ok && await fetch(`${BASE}${symMedia.url}`);
++    check('Symbole: importierte Datei abrufbar', symFile && symFile.ok);
++    r = await jsonReq('/api/symbols/import', { method: 'POST', cookie: adminCookie, body: { id: '../x' } });
++    check('Symbole: ungültige ID abgelehnt', r.res.status === 400);
++
++    const creditQuiz = {
++      title: 'Symbole', subject: '', shared: false,
++      questions: [{
++        type: 'choice', text: 'Welches Tier?', time: 20, points: 'normal', media: symMedia, correct: 0,
++        answers: [{ text: 'Hund', media: { url: symMedia.url, kind: 'image', credit: symMedia.credit } }, { text: 'Katze' }],
++      }],
++    };
++    r = await jsonReq('/api/quizzes', { method: 'POST', cookie: adminCookie, body: creditQuiz });
++    const creditId = r.data.id;
++    const cq = r.res.ok && (await jsonReq(`/api/quizzes/${creditId}`, { cookie: adminCookie })).data.quiz.questions[0];
++    check('Symbole: Quellenangabe wird gespeichert', cq && cq.media.credit === symMedia.credit && cq.answers[0].media.credit === symMedia.credit && !('credit' in (cq.answers[1].media || {})), JSON.stringify(cq));
++    const cexp = await (await fetch(`${BASE}/api/quizzes/${creditId}/export`, { headers: { Cookie: adminCookie } })).json();
++    r = await jsonReq('/api/quizzes/import', { method: 'POST', cookie: adminCookie, body: cexp });
++    const cimp = r.res.ok && (await jsonReq(`/api/quizzes/${r.data.imported[0].id}`, { cookie: adminCookie })).data.quiz.questions[0];
++    check('Symbole: Quellenangabe übersteht Export/Import', cimp && cimp.media.credit === symMedia.credit && cimp.answers[0].media.credit === symMedia.credit, JSON.stringify(cimp));
++    const longCredit = JSON.parse(JSON.stringify(creditQuiz));
++    longCredit.questions[0].media.credit = 'x'.repeat(201);
++    r = await jsonReq('/api/quizzes', { method: 'POST', cookie: adminCookie, body: longCredit });
++    check('Symbole: zu lange Quellenangabe abgelehnt', r.res.status === 400);
++    mock.close();
++  }
++
+   // ---------- Kopfrechenrunde ----------
+   {
+     // Generator: Aufgaben korrekt, ganzzahlig, nicht negativ, im Zahlenraum
+-- 
+2.43.0
+
+
+From 31a589417d4e8248d61822db3b8e4ca345035c96 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 13:13:58 +0100
+Subject: [PATCH 13/15] Symbolsuche: Umschalter im Medien-Fenster,
+ Quellenangabe auf dem Beamer
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ public/css/style.css |  9 ++++++++-
+ public/js/host.js    | 11 ++++++++++-
+ public/js/teacher.js | 40 ++++++++++++++++++++++++++++++++++++----
+ public/teacher.html  |  6 +++++-
+ 4 files changed, 59 insertions(+), 7 deletions(-)
+
+diff --git a/public/css/style.css b/public/css/style.css
+index 646fa6a..e5fff61 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -584,6 +584,10 @@ input.pin-input {
+ .q-media img { max-height: 30vh; max-width: min(640px, 90vw); border-radius: 12px; box-shadow: var(--shadow); background: #fff; }
+ .q-media video { max-height: 32vh; max-width: min(720px, 90vw); border-radius: 12px; box-shadow: var(--shadow); }
+ .q-media audio { width: min(480px, 88vw); }
++.q-media { flex-direction: column; align-items: center; }
++.media-credit { font-size: 0.75rem; opacity: 0.7; text-align: center; margin-top: 4px; }
++.gallery-source { margin-bottom: 10px; }
++.gallery-source .chip-toggle { padding: 7px 12px; font-size: 0.95rem; border-width: 2px; }
+ .answer-btn img.answer-media { height: 3.2em; border-radius: 8px; background: #fff; padding: 2px; }
+ 
+ .type-badge {
+@@ -849,7 +853,10 @@ input.pin-input {
+   aspect-ratio: 1;
+ }
+ .gallery-grid button:hover { border-color: var(--accent); }
+-.gallery-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
++.gallery-grid { grid-auto-rows: max-content; align-content: start; }
++.gallery-grid img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
++.gallery-grid.symbols button { background: #fff; }
++.gallery-grid.symbols img { object-fit: contain; padding: 6px; box-sizing: border-box; }
+ .gallery-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+ .gallery-status { color: var(--muted); font-weight: 600; }
+ 
+diff --git a/public/js/host.js b/public/js/host.js
+index 45395cc..d24fc47 100644
+--- a/public/js/host.js
++++ b/public/js/host.js
+@@ -54,6 +54,9 @@
+     show('screen-error');
+   }
+ 
++  // Quellenangabe (z. B. „Symbol: symbole.urff.app · CC BY 4.0“) als kleine Zeile
++  const creditLine = (text) => el('div', 'media-credit', text);
++
+   function renderMedia(container, media, { autoplay = false } = {}) {
+     container.innerHTML = '';
+     if (!media) return;
+@@ -75,6 +78,7 @@
+       if (autoplay) video.autoplay = true;
+       container.appendChild(video);
+     }
++    if (media.credit) container.appendChild(creditLine(media.credit));
+   }
+ 
+   Sound.mountToggle();
+@@ -235,7 +239,12 @@
+       if (markCorrect === i) div.appendChild(el('span', 'checkmark', '✔'));
+       grid.appendChild(div);
+     });
+-    return grid;
++    // Quellenangaben der Antwortbilder gesammelt in einer Zeile unter den Antworten
++    const credits = [...new Set(answers.map((a) => a.media && a.media.credit).filter(Boolean))];
++    if (!credits.length) return grid;
++    const frag = document.createDocumentFragment();
++    frag.append(grid, creditLine(credits.join(' · ')));
++    return frag;
+   }
+ 
+   function buildQuestionStage(q) {
+diff --git a/public/js/teacher.js b/public/js/teacher.js
+index 22b5728..7491bf0 100644
+--- a/public/js/teacher.js
++++ b/public/js/teacher.js
+@@ -303,6 +303,33 @@
+   let mediaAllowAV = false;
+   let galleryPage = 1;
+   let galleryQuery = '';
++  let galleryRequest = 0;
++  // Bildquelle: Bildarchiv (pix) oder Symbolarchiv (BildWort); der Browser merkt sich die Wahl
++  const GALLERY_SOURCES = {
++    pix: {
++      search: '/api/gallery', import: '/api/gallery/import', body: (item) => ({ file: item.file }),
++      placeholder: 'Bilder durchsuchen (z. B. hund, wetter, sport) …', loading: 'Bildarchiv wird geladen …',
++    },
++    symbols: {
++      search: '/api/symbols', import: '/api/symbols/import', body: (item) => ({ id: item.id }),
++      placeholder: 'Symbole durchsuchen (z. B. hund, lesen, pause) …', loading: 'Symbole werden geladen …',
++    },
++  };
++  let gallerySource = GALLERY_SOURCES[localStorage.getItem('zackboing.gallerySource')] ? localStorage.getItem('zackboing.gallerySource') : 'pix';
++
++  function showGallerySource() {
++    document.querySelectorAll('#gallery-source .chip-toggle').forEach((b) => b.classList.toggle('on', b.dataset.source === gallerySource));
++    $('gallery-q').placeholder = GALLERY_SOURCES[gallerySource].placeholder;
++  }
++  $('gallery-source').addEventListener('click', (e) => {
++    const btn = e.target.closest('.chip-toggle');
++    if (!btn || btn.dataset.source === gallerySource) return;
++    gallerySource = btn.dataset.source;
++    localStorage.setItem('zackboing.gallerySource', gallerySource);
++    showGallerySource();
++    galleryPage = 1;
++    loadGallery();
++  });
+ 
+   function openMediaPicker({ allowAV = false, title = 'Medien auswählen' }, cb) {
+     mediaCallback = cb;
+@@ -316,6 +343,7 @@
+     galleryPage = 1;
+     galleryQuery = '';
+     $('gallery-q').value = '';
++    showGallerySource();
+     loadGallery();
+   }
+ 
+@@ -351,9 +379,13 @@
+   async function loadGallery() {
+     const grid = $('gallery-grid');
+     grid.innerHTML = '';
+-    $('gallery-status').textContent = 'Bildarchiv wird geladen …';
++    const source = GALLERY_SOURCES[gallerySource];
++    const request = ++galleryRequest; // nur die letzte Anfrage darf das Raster füllen
++    grid.classList.toggle('symbols', gallerySource === 'symbols');
++    $('gallery-status').textContent = source.loading;
+     try {
+-      const data = await api(`/api/gallery?q=${encodeURIComponent(galleryQuery)}&page=${galleryPage}`);
++      const data = await api(`${source.search}?q=${encodeURIComponent(galleryQuery)}&page=${galleryPage}`);
++      if (request !== galleryRequest) return; // inzwischen neu gesucht oder umgeschaltet
+       $('gallery-status').textContent = data.items.length
+         ? `Seite ${data.page} · Klick auf ein Bild übernimmt es`
+         : 'Nichts gefunden – anderes Suchwort probieren?';
+@@ -370,7 +402,7 @@
+         btn.addEventListener('click', async () => {
+           $('gallery-status').textContent = 'Bild wird importiert …';
+           try {
+-            const imported = await api('/api/gallery/import', { method: 'POST', body: { file: item.file } });
++            const imported = await api(source.import, { method: 'POST', body: source.body(item) });
+             const cb = mediaCallback;
+             closeMediaPicker();
+             cb(imported);
+@@ -381,7 +413,7 @@
+         grid.appendChild(btn);
+       }
+     } catch (e) {
+-      $('gallery-status').textContent = e.message;
++      if (request === galleryRequest) $('gallery-status').textContent = e.message;
+     }
+   }
+ 
+diff --git a/public/teacher.html b/public/teacher.html
+index 6a1841f..a996105 100644
+--- a/public/teacher.html
++++ b/public/teacher.html
+@@ -225,8 +225,12 @@
+         <button class="btn small green" id="media-upload-btn">📁 Datei hochladen</button>
+         <span class="muted-note" id="media-upload-hint"></span>
+       </div>
++      <div class="chip-toggles gallery-source" id="gallery-source" role="group" aria-label="Bildquelle">
++        <button type="button" class="chip-toggle" data-source="pix">🖼️ Bilder (pix)</button>
++        <button type="button" class="chip-toggle" data-source="symbols">🔣 Symbole (BildWort)</button>
++      </div>
+       <div class="gallery-search">
+-        <input type="text" id="gallery-q" placeholder="Bildarchiv durchsuchen (z. B. hund, wetter, sport) …">
++        <input type="text" id="gallery-q" placeholder="Bilder durchsuchen (z. B. hund, wetter, sport) …">
+         <button class="btn small" id="gallery-go">🔍</button>
+       </div>
+       <div class="gallery-grid" id="gallery-grid"></div>
+-- 
+2.43.0
+
+
+From 1369ea18a7268627517097c80f0d09a50e4b00d2 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Fri, 18 Dec 2026 13:19:03 +0100
+Subject: [PATCH 14/15] =?UTF-8?q?Symbolsuche:=20Bildadressen=20strenger=20?=
+ =?UTF-8?q?pr=C3=BCfen,=20keine=20Weiterleitungen=20folgen?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../specs/2026-12-18-symbolsuche-design.md    |  9 +++++----
+ server/index.js                               | 17 ++++++++++++----
+ test/e2e.js                                   | 20 +++++++++++++++++++
+ 3 files changed, 38 insertions(+), 8 deletions(-)
+
+diff --git a/docs/superpowers/specs/2026-12-18-symbolsuche-design.md b/docs/superpowers/specs/2026-12-18-symbolsuche-design.md
+index bfa7432..8c83ee8 100644
+--- a/docs/superpowers/specs/2026-12-18-symbolsuche-design.md
++++ b/docs/superpowers/specs/2026-12-18-symbolsuche-design.md
+@@ -11,7 +11,7 @@ pix.foerster.rocks.
+ 
+ ## Ziele
+ 
+-- Im Medien-Fenster ein Umschalter **[ Fotos (pix) | Symbole (BildWort) ]** über
++- Im Medien-Fenster ein Umschalter **[ Bilder (pix) | Symbole (BildWort) ]** über
+   dem Suchfeld. Suchen, Blättern und Importieren funktionieren bei beiden gleich.
+ - Der Browser merkt sich die zuletzt gewählte Quelle (`localStorage`).
+ - Symbole werden als PNG mit transparentem Hintergrund lokal importiert, damit das
+@@ -47,9 +47,10 @@ pix.foerster.rocks.
+   `nextOffset !== null`.
+ - `POST /api/symbols/import { id }`: Die ID wird geprüft (`^[\w.-]{1,150}$`).
+   Danach holt der Server `api/v1/symbols/{id}` und nimmt die
+-  `transparentPngUrl` bzw. `imageUrl`. Die Bild-URL muss
+-  `^https://[a-z0-9.-]+/images/[a-f0-9]{64}\.png$` entsprechen (gegen
+-  SSRF). Das PNG wird gespeichert (Quelle `symbols` in der `media`-Tabelle).
++  `transparentPngUrl` bzw. `imageUrl`. Die Bild-URL muss den Pfad
++  `/images/<64 hex>.png` haben und entweder https sein oder denselben Origin wie
++  `symbols_url` haben. Weiterleitungen werden nicht verfolgt (beides gegen
++  Anfragen ins interne Netz). Das PNG wird gespeichert (Quelle `symbols` in der `media`-Tabelle).
+   Antwort: `{ url, kind: 'image', credit }`, mit
+   `credit = "Symbol: ${attribution} · CC BY 4.0"`. Die Lizenz kommt aus dem
+   Feld `license` (`CC-BY-4.0` wird zu `CC BY 4.0`).
+diff --git a/server/index.js b/server/index.js
+index 2125a66..c0c2fb4 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -154,7 +154,16 @@ app.post('/api/gallery/import', auth.requireUser, async (req, res) => {
+ 
+ // Symbolarchiv BildWort (symbole.urff.app, CC BY 4.0) durchsuchen – JSON-API über den Server
+ const SYMBOLS_PER_PAGE = 24;
+-const SYMBOL_IMAGE_RE = /^https?:\/\/[a-z0-9.-]+(:\d+)?\/images\/[a-f0-9]{64}\.png$/;
++const SYMBOL_IMAGE_PATH_RE = /^\/images\/[a-f0-9]{64}\.png$/;
++
++// Bildadresse aus dem Archiv prüfen (gegen Anfragen ins interne Netz): Pfad /images/<hash>.png,
++// und entweder https oder derselbe Origin wie das eingestellte Archiv.
++function symbolImageAllowed(raw, base) {
++  let u;
++  try { u = new URL(raw); } catch { return false; }
++  if (!SYMBOL_IMAGE_PATH_RE.test(u.pathname) || u.search || u.username || u.password) return false;
++  return u.protocol === 'https:' || u.origin === new URL(base).origin;
++}
+ 
+ app.get('/api/symbols', auth.requireUser, async (req, res) => {
+   const base = db.getSetting('symbols_url').replace(/\/+$/, '');
+@@ -180,12 +189,12 @@ app.post('/api/symbols/import', auth.requireUser, async (req, res) => {
+   if (!/^[\w-][\w.-]{0,149}$/.test(id) || id.includes('..')) return res.status(400).json({ error: 'Ungültige Symbol-ID.' });
+   const base = db.getSetting('symbols_url').replace(/\/+$/, '');
+   try {
+-    const meta = await fetch(`${base}/api/v1/symbols/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15000) });
++    const meta = await fetch(`${base}/api/v1/symbols/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15000), redirect: 'error' });
+     if (!meta.ok) throw new Error(`HTTP ${meta.status}`);
+     const symbol = await meta.json();
+-    const imageUrl = [symbol.transparentPngUrl, symbol.imageUrl].find((u) => typeof u === 'string' && SYMBOL_IMAGE_RE.test(u));
++    const imageUrl = [symbol.transparentPngUrl, symbol.imageUrl].find((u) => typeof u === 'string' && symbolImageAllowed(u, base));
+     if (!imageUrl) throw new Error('keine Bilddatei');
+-    const response = await fetch(imageUrl, { signal: AbortSignal.timeout(20000) });
++    const response = await fetch(imageUrl, { signal: AbortSignal.timeout(20000), redirect: 'error' });
+     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+     const buf = Buffer.from(await response.arrayBuffer());
+     if (buf.length > 15e6) throw new Error('Datei zu groß');
+diff --git a/test/e2e.js b/test/e2e.js
+index d00e70e..0b1eb46 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -440,6 +440,22 @@ async function main() {
+         res.setHeader('Content-Type', 'application/json');
+         return res.end(JSON.stringify(symbol()));
+       }
++      // Bild auf fremdem http-Host (anderer Origin als das Archiv) – muss abgelehnt werden
++      if (u.pathname === '/api/v1/symbols/fremd') {
++        res.setHeader('Content-Type', 'application/json');
++        const port = mock.address().port;
++        return res.end(JSON.stringify({ ...symbol(), id: 'fremd', transparentPngUrl: null, imageUrl: `http://localhost:${port}/images/${'a'.repeat(64)}.png` }));
++      }
++      // Bild-URL leitet um – Weiterleitungen dürfen nicht verfolgt werden
++      if (u.pathname === '/api/v1/symbols/umleitung') {
++        res.setHeader('Content-Type', 'application/json');
++        return res.end(JSON.stringify({ ...symbol(), id: 'umleitung', transparentPngUrl: null, imageUrl: `${mockBase}/images/${'c'.repeat(64)}.png` }));
++      }
++      if (u.pathname === `/images/${'c'.repeat(64)}.png`) {
++        res.statusCode = 302;
++        res.setHeader('Location', `${mockBase}/images/${'a'.repeat(64)}.png`);
++        return res.end();
++      }
+       if (/^\/images\/[ab]{64}\.png$/.test(u.pathname)) {
+         res.setHeader('Content-Type', 'image/png');
+         return res.end(PNG);
+@@ -466,6 +482,10 @@ async function main() {
+     check('Symbole: importierte Datei abrufbar', symFile && symFile.ok);
+     r = await jsonReq('/api/symbols/import', { method: 'POST', cookie: adminCookie, body: { id: '../x' } });
+     check('Symbole: ungültige ID abgelehnt', r.res.status === 400);
++    r = await jsonReq('/api/symbols/import', { method: 'POST', cookie: adminCookie, body: { id: 'fremd' } });
++    check('Symbole: Bild über http von fremdem Host abgelehnt', r.res.status === 502, JSON.stringify(r.data));
++    r = await jsonReq('/api/symbols/import', { method: 'POST', cookie: adminCookie, body: { id: 'umleitung' } });
++    check('Symbole: Weiterleitung beim Bild nicht verfolgt', r.res.status === 502, JSON.stringify(r.data));
+ 
+     const creditQuiz = {
+       title: 'Symbole', subject: '', shared: false,
+-- 
+2.43.0
+
+
+From c5602492d4b977f8b75149ed88ec16499e05d691 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sun, 20 Dec 2026 12:49:10 +0100
+Subject: [PATCH 15/15] =?UTF-8?q?Abh=C3=A4ngigkeiten=20mit=20Sicherheitsko?=
+ =?UTF-8?q?rrekturen:=20engine.io=206.6.13,=20ws=208.23.4=20u.=20a.?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+npm update innerhalb der bestehenden Bereiche: engine.io 6.6.9 -> 6.6.13,
+ws 8.21.0 -> 8.23.4, socket.io 4.8.4, socket.io-parser 4.2.8,
+body-parser 1.20.9, proxy-addr 2.0.8, qs 6.16.3, semver 7.8.6, express
+4.22.3. Lockfile mit npm 10.9.9 aus dem Node-22-Basisimage. OSV danach
+ohne Meldung (150 Pakete).
+
+Geprüft: Runtime-Build, test/mental.js grün, test/e2e.js 132/132 gegen
+frische Datenbank (migrate.js, einmaliger Erstzugang).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ package-lock.json | 184 +++++++++++++++++++++++-----------------------
+ 1 file changed, 93 insertions(+), 91 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index 149c1f0..ab25725 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -36,31 +36,31 @@
+       }
+     },
+     "node_modules/@types/node": {
+-      "version": "26.1.1",
+-      "resolved": "https://registry.npmjs.org/@types/node/-/node-26.1.1.tgz",
+-      "integrity": "sha512-nxAkRSVkN1Y0JC1W8ky/fTfkGsMmcrRsbx+3XoZE+rMOX71kLYTV7fLXpqud1GpbpP5TuffXFqfX7fH2GgZREw==",
++      "version": "26.6.12",
++      "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz",
++      "integrity": "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==",
+       "license": "MIT",
+       "dependencies": {
+-        "undici-types": "~8.3.0"
++        "undici-types": "~8.9.0"
+       }
+     },
+     "node_modules/@types/ws": {
+-      "version": "8.18.1",
+-      "resolved": "https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz",
+-      "integrity": "sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==",
++      "version": "8.18.2",
++      "resolved": "https://registry.npmjs.org/@types/ws/-/ws-8.18.2.tgz",
++      "integrity": "sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==",
+       "license": "MIT",
+       "dependencies": {
+         "@types/node": "*"
+       }
+     },
+     "node_modules/accepts": {
+-      "version": "1.3.8",
+-      "resolved": "https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz",
+-      "integrity": "sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==",
++      "version": "1.3.9",
++      "resolved": "https://registry.npmjs.org/accepts/-/accepts-1.3.9.tgz",
++      "integrity": "sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==",
+       "license": "MIT",
+       "dependencies": {
+         "mime-types": "~2.1.34",
+-        "negotiator": "0.6.3"
++        "negotiator": "~0.6.5"
+       },
+       "engines": {
+         "node": ">= 0.6"
+@@ -116,15 +116,6 @@
+       ],
+       "license": "MIT"
+     },
+-    "node_modules/base64id": {
+-      "version": "2.0.0",
+-      "resolved": "https://registry.npmjs.org/base64id/-/base64id-2.0.0.tgz",
+-      "integrity": "sha512-lGe34o6EHj9y3Kts9R4ZYs/Gr+6N7MCaMlIFA3F1R2O5/m7K06AxfSeO5530PEERE6/WyEg3lsuyw4GHlPZHog==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": "^4.5.0 || >= 5.9"
+-      }
+-    },
+     "node_modules/better-sqlite3": {
+       "version": "11.10.0",
+       "resolved": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-11.10.0.tgz",
+@@ -157,9 +148,9 @@
+       }
+     },
+     "node_modules/body-parser": {
+-      "version": "1.20.6",
+-      "resolved": "https://registry.npmjs.org/body-parser/-/body-parser-1.20.6.tgz",
+-      "integrity": "sha512-p5tAzS57i5MV9fZFDj9LeIiTZEufbSe2eDozP+ElheSUq1m74CRq1jI4mYNDdVs9vQztXFLuk/Gd6BWTdwRJ5g==",
++      "version": "1.20.9",
++      "resolved": "https://registry.npmjs.org/body-parser/-/body-parser-1.20.9.tgz",
++      "integrity": "sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==",
+       "license": "MIT",
+       "dependencies": {
+         "bytes": "~3.1.2",
+@@ -170,7 +161,7 @@
+         "http-errors": "~2.0.1",
+         "iconv-lite": "~0.4.24",
+         "on-finished": "~2.4.1",
+-        "qs": "~6.15.1",
++        "qs": "~6.16.0",
+         "raw-body": "~2.5.3",
+         "type-is": "~1.6.18",
+         "unpipe": "~1.0.0"
+@@ -442,12 +433,16 @@
+       "license": "MIT"
+     },
+     "node_modules/encodeurl": {
+-      "version": "2.0.0",
+-      "resolved": "https://registry.npmjs.org/encodeurl/-/encodeurl-2.0.0.tgz",
+-      "integrity": "sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg==",
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/encodeurl/-/encodeurl-2.0.3.tgz",
++      "integrity": "sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w==",
+       "license": "MIT",
+       "engines": {
+         "node": ">= 0.8"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/express"
+       }
+     },
+     "node_modules/end-of-stream": {
+@@ -460,37 +455,36 @@
+       }
+     },
+     "node_modules/engine.io": {
+-      "version": "6.6.9",
+-      "resolved": "https://registry.npmjs.org/engine.io/-/engine.io-6.6.9.tgz",
+-      "integrity": "sha512-clKkw4C7nJ22mGgoVcCg6V/W/TxdNyIOTr89k2ONZu81qqkddPFDF0LXcbAwhzPD8DjkiRCjzuiO6Y+fkpD4vg==",
++      "version": "6.6.13",
++      "resolved": "https://registry.npmjs.org/engine.io/-/engine.io-6.6.13.tgz",
++      "integrity": "sha512-KoGsH77uceU1N1dyTEYgHTsEk9aEpwraBlzGtgph/OiCX5v3S27h/uwqKi8K2QLxWNoHDKWE/jW0bWbQrwwSmQ==",
+       "license": "MIT",
+       "dependencies": {
+         "@types/cors": "^2.8.12",
+         "@types/node": ">=10.0.0",
+         "@types/ws": "^8.5.12",
+         "accepts": "~1.3.4",
+-        "base64id": "2.0.0",
+         "cookie": "~0.7.2",
+         "cors": "~2.8.5",
+         "debug": "~4.4.1",
+         "engine.io-parser": "~5.2.1",
+-        "ws": "~8.21.0"
++        "ws": "^8.23.0"
+       },
+       "engines": {
+         "node": ">=10.2.0"
+       }
+     },
+     "node_modules/engine.io-client": {
+-      "version": "6.6.6",
+-      "resolved": "https://registry.npmjs.org/engine.io-client/-/engine.io-client-6.6.6.tgz",
+-      "integrity": "sha512-iY6QdftLQ9pyiPoX082bpf/u1UewnOaJrtJIF9T0++QB34lZrj0uP+Q/bj8AlUsAxqhnkTV2BS8SBZSxOmoV5Q==",
++      "version": "6.6.9",
++      "resolved": "https://registry.npmjs.org/engine.io-client/-/engine.io-client-6.6.9.tgz",
++      "integrity": "sha512-SW56tqPLLcpG30Jgq0wWmVrV7RPNmREu7H4u0OAxU8XBcuZW8QAZdILWX/tJlX1QrfzhbSU5Zdk5QQEuwuTqOQ==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "@socket.io/component-emitter": "~3.1.0",
+         "debug": "~4.4.1",
+         "engine.io-parser": "~5.2.1",
+-        "ws": "~8.21.0",
++        "ws": "^8.23.0",
+         "xmlhttprequest-ssl": "~2.1.1"
+       }
+     },
+@@ -606,9 +600,9 @@
+       }
+     },
+     "node_modules/express": {
+-      "version": "4.22.2",
+-      "resolved": "https://registry.npmjs.org/express/-/express-4.22.2.tgz",
+-      "integrity": "sha512-IuL+Elrou2ZvCFHs18/CIzy2Nzvo25nZ1/D2eIZlz7c+QUayAcYoiM2BthCjs+EBHVpjYjcuLDAiCWgeIX3X1Q==",
++      "version": "4.22.3",
++      "resolved": "https://registry.npmjs.org/express/-/express-4.22.3.tgz",
++      "integrity": "sha512-Bdcs4+3qlpVlx2NRn6fgX2Ue2/gGRaPeawebgclM0ERSCqDpA+owF1fdPwjJUTAJWMTuAaxjDf+hzb0/4eKvvw==",
+       "license": "MIT",
+       "dependencies": {
+         "accepts": "~1.3.8",
+@@ -630,9 +624,9 @@
+         "methods": "~1.1.2",
+         "on-finished": "~2.4.1",
+         "parseurl": "~1.3.3",
+-        "path-to-regexp": "~0.1.12",
++        "path-to-regexp": "~0.1.13",
+         "proxy-addr": "~2.0.7",
+-        "qs": "~6.15.1",
++        "qs": "~6.16.0",
+         "range-parser": "~1.2.1",
+         "safe-buffer": "5.2.1",
+         "send": "~0.19.0",
+@@ -1012,18 +1006,18 @@
+       "license": "MIT"
+     },
+     "node_modules/negotiator": {
+-      "version": "0.6.3",
+-      "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.3.tgz",
+-      "integrity": "sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==",
++      "version": "0.6.5",
++      "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.5.tgz",
++      "integrity": "sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==",
+       "license": "MIT",
+       "engines": {
+         "node": ">= 0.6"
+       }
+     },
+     "node_modules/node-abi": {
+-      "version": "3.94.0",
+-      "resolved": "https://registry.npmjs.org/node-abi/-/node-abi-3.94.0.tgz",
+-      "integrity": "sha512-W5ZNO5KRPB5TkYmGVD9F6YqhsglXJzE6etpbmT+f6EQElhiX/UTG551cnsRGvLG3fyZEg9HwaDmNmj5nwJ4z9g==",
++      "version": "3.106.0",
++      "resolved": "https://registry.npmjs.org/node-abi/-/node-abi-3.106.0.tgz",
++      "integrity": "sha512-+CZnaXAsONVtIsB75KZUvNNFnhyUsG8lpAO2Xq5zfLWFjEHNWSQNq6N+aBsqTX32gvCNCtCIrSZL9uNiU1rfJQ==",
+       "license": "MIT",
+       "dependencies": {
+         "semver": "^7.3.5"
+@@ -1042,9 +1036,9 @@
+       }
+     },
+     "node_modules/object-inspect": {
+-      "version": "1.13.4",
+-      "resolved": "https://registry.npmjs.org/object-inspect/-/object-inspect-1.13.4.tgz",
+-      "integrity": "sha512-W67iLl4J2EXEGTbfeHCffrjDfitvLANg0UlX3wFUUSTx92KXRFegMHUVgSqE+wvhAbi4WqjGg9czysTV2Epbew==",
++      "version": "1.14.0",
++      "resolved": "https://registry.npmjs.org/object-inspect/-/object-inspect-1.14.0.tgz",
++      "integrity": "sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ==",
+       "license": "MIT",
+       "engines": {
+         "node": ">= 0.4"
+@@ -1054,15 +1048,19 @@
+       }
+     },
+     "node_modules/on-finished": {
+-      "version": "2.4.1",
+-      "resolved": "https://registry.npmjs.org/on-finished/-/on-finished-2.4.1.tgz",
+-      "integrity": "sha512-oVlzkg3ENAhCk2zdv7IJwd/QUD4z2RxRwpkcGY8psCVcCYZNq4wYnVWALHM+brtuJjePWiYF/ClmuDr8Ch5+kg==",
++      "version": "2.4.2",
++      "resolved": "https://registry.npmjs.org/on-finished/-/on-finished-2.4.2.tgz",
++      "integrity": "sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ==",
+       "license": "MIT",
+       "dependencies": {
+         "ee-first": "1.1.1"
+       },
+       "engines": {
+         "node": ">= 0.8"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/express"
+       }
+     },
+     "node_modules/once": {
+@@ -1171,9 +1169,9 @@
+       }
+     },
+     "node_modules/proxy-addr": {
+-      "version": "2.0.7",
+-      "resolved": "https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.7.tgz",
+-      "integrity": "sha512-llQsMLSUDUPT44jdrU/O37qlnifitDP+ZwrmmZcoSKyLKvtZxpyV0n2/bD/N4tBAAZ/gJEdZU7KMraoK1+XYAg==",
++      "version": "2.0.8",
++      "resolved": "https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.8.tgz",
++      "integrity": "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==",
+       "license": "MIT",
+       "dependencies": {
+         "forwarded": "0.2.0",
+@@ -1181,6 +1179,10 @@
+       },
+       "engines": {
+         "node": ">= 0.10"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/express"
+       }
+     },
+     "node_modules/pump": {
+@@ -1211,9 +1213,9 @@
+       }
+     },
+     "node_modules/qs": {
+-      "version": "6.15.3",
+-      "resolved": "https://registry.npmjs.org/qs/-/qs-6.15.3.tgz",
+-      "integrity": "sha512-O9gl3zCl5h5blw1KGUzQKhA5oUXSl8rwUIM5o0S3nCXMliSvy5Dzx7/DJcI+SwgICv+IneSZwhBh1oSyEHA71A==",
++      "version": "6.16.3",
++      "resolved": "https://registry.npmjs.org/qs/-/qs-6.16.3.tgz",
++      "integrity": "sha512-sW09qAaIaVrB8p5tTWxx32sY5b0gZnF2tMBX/vwlv4iv5lvri8GnpYWKRKunDgrOF0YgjFZOPvUh8/QMmYhoww==",
+       "license": "BSD-3-Clause",
+       "dependencies": {
+         "es-define-property": "^1.0.1",
+@@ -1321,9 +1323,9 @@
+       "license": "MIT"
+     },
+     "node_modules/semver": {
+-      "version": "7.8.5",
+-      "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+-      "integrity": "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==",
++      "version": "7.8.6",
++      "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
++      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+       "license": "ISC",
+       "bin": {
+         "semver": "bin/semver.js"
+@@ -1507,13 +1509,12 @@
+       }
+     },
+     "node_modules/socket.io": {
+-      "version": "4.8.3",
+-      "resolved": "https://registry.npmjs.org/socket.io/-/socket.io-4.8.3.tgz",
+-      "integrity": "sha512-2Dd78bqzzjE6KPkD5fHZmDAKRNe3J15q+YHDrIsy9WEkqttc7GY+kT9OBLSMaPbQaEd0x1BjcmtMtXkfpc+T5A==",
++      "version": "4.8.4",
++      "resolved": "https://registry.npmjs.org/socket.io/-/socket.io-4.8.4.tgz",
++      "integrity": "sha512-9ZV9zg8vN8hO3Y25DhR7nUkJ1VDnBhq5O/JrXhFT9s6+F0gqytSASTHVfCFc2mJXaTfARroErplXlzFWwETZqQ==",
+       "license": "MIT",
+       "dependencies": {
+         "accepts": "~1.3.4",
+-        "base64id": "~2.0.0",
+         "cors": "~2.8.5",
+         "debug": "~4.4.1",
+         "engine.io": "~6.6.0",
+@@ -1525,13 +1526,13 @@
+       }
+     },
+     "node_modules/socket.io-adapter": {
+-      "version": "2.5.8",
+-      "resolved": "https://registry.npmjs.org/socket.io-adapter/-/socket.io-adapter-2.5.8.tgz",
+-      "integrity": "sha512-6Oy52pbg+kvdCVvjcN+FnY7BvxZ7cIHNScbvztT/It5d0vbwoJoVZmF2gjJmnV0/4WlXRfG15zc45ySk9Ah8bw==",
++      "version": "2.5.9",
++      "resolved": "https://registry.npmjs.org/socket.io-adapter/-/socket.io-adapter-2.5.9.tgz",
++      "integrity": "sha512-SEuWaysGaqPiGApa6nvwVI5u/7k0U6em6XF4A4RbR8GY1kZUbNDAzw6v9HK/cZ0UQFcdayjLjBYxKjaB1/yPQw==",
+       "license": "MIT",
+       "dependencies": {
+         "debug": "~4.4.1",
+-        "ws": "~8.21.0"
++        "ws": "^8.23.0"
+       }
+     },
+     "node_modules/socket.io-adapter/node_modules/debug": {
+@@ -1558,9 +1559,9 @@
+       "license": "MIT"
+     },
+     "node_modules/socket.io-client": {
+-      "version": "4.8.3",
+-      "resolved": "https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.3.tgz",
+-      "integrity": "sha512-uP0bpjWrjQmUt5DTHq9RuoCBdFJF10cdX9X+a368j/Ft0wmaVgxlrjvK3kjvgCODOMMOz9lcaRzxmso0bTWZ/g==",
++      "version": "4.8.4",
++      "resolved": "https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.4.tgz",
++      "integrity": "sha512-7wjKAvVXYOJsbmUgkWbnhPD4bFpkqrUR0++XOjpGFmqDqsqV1CI93VTraeExLxpjxEqrWgFoSRZu1ihjLWfkAA==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+@@ -1599,9 +1600,9 @@
+       "license": "MIT"
+     },
+     "node_modules/socket.io-parser": {
+-      "version": "4.2.6",
+-      "resolved": "https://registry.npmjs.org/socket.io-parser/-/socket.io-parser-4.2.6.tgz",
+-      "integrity": "sha512-asJqbVBDsBCJx0pTqw3WfesSY0iRX+2xzWEWzrpcH7L6fLzrhyF8WPI8UaeM4YCuDfpwA/cgsdugMsmtz8EJeg==",
++      "version": "4.2.8",
++      "resolved": "https://registry.npmjs.org/socket.io-parser/-/socket.io-parser-4.2.8.tgz",
++      "integrity": "sha512-MaEK2iu9n/P98lbHyfUbP5nOHpHjH263/awehFrMBuWGFtyc9p+UkdNDZ0/lk+YAJQQC10832Kn3KG2DXyGvwg==",
+       "license": "MIT",
+       "dependencies": {
+         "@socket.io/component-emitter": "~3.1.0",
+@@ -1667,9 +1668,9 @@
+       }
+     },
+     "node_modules/string_decoder": {
+-      "version": "1.3.0",
+-      "resolved": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.3.0.tgz",
+-      "integrity": "sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==",
++      "version": "1.4.0",
++      "resolved": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz",
++      "integrity": "sha512-r8azg21Y67ckRmeG0hHol5CeDXMs4ZFkFT6eXMO39hX7khvJcopBcYTCeWZ0rQXkMoPh8lVdbjmsOMGL8krxRQ==",
+       "license": "MIT",
+       "dependencies": {
+         "safe-buffer": "~5.2.0"
+@@ -1711,9 +1712,9 @@
+       }
+     },
+     "node_modules/tar-fs": {
+-      "version": "2.1.5",
+-      "resolved": "https://registry.npmjs.org/tar-fs/-/tar-fs-2.1.5.tgz",
+-      "integrity": "sha512-OboTd8mmMhZDNPV+UjQcK9yKAatXu2aJ+r1w4im1Otd4M4fl2hwvdoXUxIYHFTHWK/3y3FarBP70v3vwmGlOxw==",
++      "version": "2.1.6",
++      "resolved": "https://registry.npmjs.org/tar-fs/-/tar-fs-2.1.6.tgz",
++      "integrity": "sha512-vsdruOmnweDIXJXWpfc5aszWMVOj6qFI+dXxNuprh6Kt+WrGJh1MQL/2xYUEzI3EX86o9b2Rop8ziIF5Ol/UoQ==",
+       "license": "MIT",
+       "dependencies": {
+         "chownr": "^1.1.1",
+@@ -1773,9 +1774,9 @@
+       }
+     },
+     "node_modules/undici-types": {
+-      "version": "8.3.0",
+-      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.3.0.tgz",
+-      "integrity": "sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ==",
++      "version": "8.9.0",
++      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
++      "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
+       "license": "MIT"
+     },
+     "node_modules/unpipe": {
+@@ -1838,9 +1839,9 @@
+       "license": "ISC"
+     },
+     "node_modules/ws": {
+-      "version": "8.21.0",
+-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz",
+-      "integrity": "sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==",
++      "version": "8.23.4",
++      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
++      "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
+       "license": "MIT",
+       "engines": {
+         "node": ">=10.0.0"
+@@ -1859,10 +1860,11 @@
+       }
+     },
+     "node_modules/xmlhttprequest-ssl": {
+-      "version": "2.1.2",
+-      "resolved": "https://registry.npmjs.org/xmlhttprequest-ssl/-/xmlhttprequest-ssl-2.1.2.tgz",
+-      "integrity": "sha512-TEU+nJVUUnA4CYJFLvK5X9AOeH4KvDvhIfm0vV1GaQRtchnG0hgK5p8hw/xjv8cunWYCsiPCSDzObPyhEwq3KQ==",
++      "version": "2.1.3",
++      "resolved": "https://registry.npmjs.org/xmlhttprequest-ssl/-/xmlhttprequest-ssl-2.1.3.tgz",
++      "integrity": "sha512-M6UMVO8dVCAxBudZ02FsKGXXxp//bKBqockRsXq81w4jfpvJuODR/6ZusSFeKma+5ozKgH3zeUKWyytaAP9eAA==",
+       "dev": true,
++      "license": "MIT",
+       "engines": {
+         "node": ">=0.4.0"
+       }
 -- 
 2.43.0
 

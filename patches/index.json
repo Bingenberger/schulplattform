@@ -2,7 +2,7 @@
   {
     "app": "abgen",
     "baseCommit": "50db999ccc689cdad3a6b2c930d24dee650eaec2",
-    "implementationCommit": "1c4f26ed9e5d6af6d34baa9f7fb2c515800b7604",
+    "implementationCommit": "7cc723d845e262fbc58ae2a7b4f3d1b6ccb8baff",
     "patch": "patches/abgen/changes.patch"
   },
   {
@@ -20,7 +20,7 @@
   {
     "app": "zackboing",
     "baseCommit": "05e78a1e829a7634cd35deb5ab06c7c8a5e9d365",
-    "implementationCommit": "22fad5cce6eb329e01d6a28025a7d88c33be9b68",
+    "implementationCommit": "c5602492d4b977f8b75149ed88ec16499e05d691",
     "patch": "patches/zackboing/changes.patch"
   },
   {
@@ -32,7 +32,7 @@
   {
     "app": "leseflux",
     "baseCommit": "6ad61b28a31d41d98e03d3be835a6c678ad6e439",
-    "implementationCommit": "f02e9a2dd225fdce26e47ef06d482c8f7c547fc2",
+    "implementationCommit": "8b8645db443c8a470f512b78c1d50dfaea93c80c",
     "patch": "patches/leseflux/changes.patch"
   },
   {

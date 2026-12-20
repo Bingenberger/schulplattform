@@ -1,0 +1,36 @@
+{
+  "app": "zackboing",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/zackboing-image.json",
+      "sha256": "6e8bba20a73eebde5fa2afda0a20afb699615a77801ef56d5443bf2ed2b79e55"
+    }
+  ],
+  "images": {
+    "zackboing": "ghcr.io/bingenberger/zackboing:0.2.0@sha256:537fbda64e71f14a3d71570b189472f0ebc85d0aa5117f3ef4a0bea8dc2f76e5"
+  },
+  "inspection": {
+    "zackboing": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "c5602492d4b977f8b75149ed88ec16499e05d691",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/zackboing",
+        "org.opencontainers.image.version": "0.2.0"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "c5602492d4b977f8b75149ed88ec16499e05d691",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "c5602492d4b977f8b75149ed88ec16499e05d691"
+}

@@ -1,0 +1,12 @@
+{
+  "app": "zackboing",
+  "artifacts": [],
+  "images": {
+    "zackboing": "ghcr.io/bingenberger/zackboing:0.2.0@sha256:537fbda64e71f14a3d71570b189472f0ebc85d0aa5117f3ef4a0bea8dc2f76e5"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

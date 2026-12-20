@@ -1,0 +1,12 @@
+{
+  "app": "grundschulbuch",
+  "artifacts": [],
+  "images": {
+    "grundschulbuch": "ghcr.io/bingenberger/grundschulbuch:0.1.1@sha256:e5f9b06109fd467d0cdab6c456e04a194e4d2f10fbbc9e3bbcd261a4ac19604c"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

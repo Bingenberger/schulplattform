@@ -1,0 +1,12 @@
+{
+  "app": "losverkauf",
+  "artifacts": [],
+  "images": {
+    "losverkauf": "ghcr.io/bingenberger/losverkauf:0.1.2@sha256:62c2b24163ebf53ea1af7709be93cc399de3f161114955107c3b975bb974ee21"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

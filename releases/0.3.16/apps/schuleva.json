@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "d89209b75fae11efbc8d9a49a11513df917f39f4106730867bd300c14f1a1377",
+    "domainRollback": "3cabb4ca5875639a248ca9fef6d646ad461a63e3fbb6cb5c24e8f39bda692e19",
+    "licenses": "41d3523e01ca5184fdabbfaef4691fc87f7204165bb9d40a686bc1f0f8107b1c",
+    "negativeAccess": "72c40bb97540d8b54d70f2b826944dadea813b457b062dbb096e4dd554c32db2",
+    "restore": "a41752fb03486fe92ee5e3ac8a9d401111e19042cd80d728278d7422ca853a2a",
+    "sbom": "53d21b4965fdf3bb19f9af2e181d58e6cbb36cc9cecc7aa9f9195a3049ea0792",
+    "standalone": "e39223afe89188251821a5e63a6cc02857b6be316f3a596fd50058a41b4de2fb"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/schuleva/docker-compose.yml"
+  ],
+  "database": {
+    "account": "schuleva",
+    "engine": "sqlite",
+    "name": "schuleva"
+  },
+  "domainEnvironment": [
+    "BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "schuleva",
+  "image": "ghcr.io/bingenberger/schuleva:0.1.1@sha256:e9938663eeb5581616c08c1727e5bc1095dd648b38f1e38c9bbedf83b7bea7d5",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 512,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "6dfc6ea4d02d573aa53ac7a16757b9b29199a273"
+}

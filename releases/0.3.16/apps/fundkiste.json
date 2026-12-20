@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "df2e5c69bb9fa666ef6c53fe572080138b67e8dd2a512264e717a08a1a98b5bc",
+    "domainRollback": "4be08197e5c1de97640aaa2c69dbc4f6315b75a2a9eae62cc4e0d67f11a0b587",
+    "licenses": "413555dc64b3d7be937b39561122ca2ae15dade4c8c250476f472c3e202ce0ff",
+    "negativeAccess": "06168235d4218f0b445eb95fc629f39d171317005dfe4a21394739b46638a34b",
+    "restore": "adf9aca9b8b84130a64529b9e37e232bc589fe75e926a65b0f23e20057fe3f78",
+    "sbom": "95fae1732539c6821507353c20f84eb8649a27bc7a499cd3299fb6daf3facbe3",
+    "standalone": "f46932d833d5cab3e1aac01ced21d7dc3a9537131b147d9cb735dbe0e6370a27"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/fundkiste/docker-compose.yml"
+  ],
+  "database": {
+    "account": "fundkiste",
+    "engine": "sqlite",
+    "name": "fundkiste"
+  },
+  "domainEnvironment": [
+    "FUNDKISTE_BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "fundkiste",
+  "image": "ghcr.io/bingenberger/fundkiste:0.1.1@sha256:df3f5248aa18c224e481cebab1e3c024933e2088f8d54da9086bac5e6f427697",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 256,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "42aa5bb14978d125b0a937483f6646eff9f66924"
+}

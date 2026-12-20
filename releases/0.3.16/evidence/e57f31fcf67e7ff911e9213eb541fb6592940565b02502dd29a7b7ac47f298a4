@@ -1,0 +1,12 @@
+{
+  "app": "schulanmeldung",
+  "artifacts": [],
+  "images": {
+    "schulanmeldung": "ghcr.io/bingenberger/schulanmeldung:0.1.2@sha256:66dd186a5a64aeca2f0861f696a69dd36515708fb5033cc4eb8d0c19ed43c54d"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

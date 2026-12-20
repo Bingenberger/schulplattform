@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "5460f574b9ae2cd859f9bda925098fbfb51da02543ec726207b0f11f0edd2de9",
+    "domainRollback": "35aeb28db393d91b09a93dab31ce3186217fe0e700419aa2ed5c3229c5ffe16c",
+    "licenses": "47b2e0c14f9d1aa937d75c0b3408c340547dbfbe97497febe35f6ace3c379dee",
+    "negativeAccess": "f9af1de016fc97f61a0c06d42a8fc8dc3e5b45b505471ff6cfa62f89f374aec4",
+    "restore": "f4a4331a2a61c4ff4ff09237f41a95642d8b5943bf0f8412253eba576fc772e7",
+    "sbom": "2d5be9d67ff56b08b7d0f3c331761dbdbd298ad82f6ec4d8c6088e09b5f871d8",
+    "standalone": "97e788bd7b6d6bd7891a8301c20c61c2c9ed8895a9acd9d0997e0aae8f82c02b"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/losverkauf/docker-compose.yml"
+  ],
+  "database": {
+    "account": "losverkauf",
+    "engine": "sqlite",
+    "name": "losverkauf"
+  },
+  "domainEnvironment": [
+    "BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "losverkauf",
+  "image": "ghcr.io/bingenberger/losverkauf:0.1.2@sha256:62c2b24163ebf53ea1af7709be93cc399de3f161114955107c3b975bb974ee21",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 384,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "5f6f4e9d40c9a67e83c4bbeaa4a43e27a8c83974"
+}

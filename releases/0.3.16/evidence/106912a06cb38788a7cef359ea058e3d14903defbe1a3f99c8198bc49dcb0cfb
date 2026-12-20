@@ -1,0 +1,36 @@
+{
+  "app": "leseflux",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/leseflux-image.json",
+      "sha256": "2e878fba636e18205cc1d9e926f99d2d2514387bc49ecb3363b3ad8e97342b3d"
+    }
+  ],
+  "images": {
+    "leseflux": "ghcr.io/bingenberger/leseflux:0.1.1@sha256:c1b54cbed83eab4498a8a012f94b9f08597bc66d756d4b6a4bba793575c626bc"
+  },
+  "inspection": {
+    "leseflux": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "8b8645db443c8a470f512b78c1d50dfaea93c80c",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/leseflux",
+        "org.opencontainers.image.version": "0.1.1"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "8b8645db443c8a470f512b78c1d50dfaea93c80c",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "8b8645db443c8a470f512b78c1d50dfaea93c80c"
+}

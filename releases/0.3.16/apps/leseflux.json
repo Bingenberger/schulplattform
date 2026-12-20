@@ -1,0 +1,47 @@
+{
+  "acceptance": {
+    "amd64Build": "106912a06cb38788a7cef359ea058e3d14903defbe1a3f99c8198bc49dcb0cfb",
+    "domainRollback": "8bad16ef2815e7cb66790840750812c6c1666f307cb76ce638f27ba629bc72e8",
+    "licenses": "343e429dd6fe6cb6d7ea1e533bf30334ff47cdb6f6e35646601df583030d4a18",
+    "negativeAccess": "e8021d96ffee77ed4f03c47fd9241ff06195e9e415a21fa3a7415e2a42e45029",
+    "restore": "de95a0e39ebb41adbbd07b0bb69883f848dd1d499488d651c72a8b44948a2d11",
+    "sbom": "133e20bad1c7eaa04b0da1103b10431366d530c7e16a6291745e149f31d9dfe4",
+    "standalone": "243e0cc810a428597c7a48378c12a237e010fb85007dd5b7bef9e36c3e0f477b"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/leseflux/docker-compose.yml",
+    "compose/leseflux/docker/init-postgres.sh"
+  ],
+  "database": {
+    "account": "leseflux",
+    "engine": "postgres16",
+    "name": "leseflux"
+  },
+  "domainEnvironment": [
+    "CORS_ORIGIN"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "leseflux",
+  "image": "ghcr.io/bingenberger/leseflux:0.1.1@sha256:c1b54cbed83eab4498a8a012f94b9f08597bc66d756d4b6a4bba793575c626bc",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "postgres-data",
+      "mount": "/var/lib/postgresql/data",
+      "owner": "70:70"
+    }
+  ],
+  "port": 3001,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 0,
+    "memoryMiB": 768,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "8b8645db443c8a470f512b78c1d50dfaea93c80c"
+}

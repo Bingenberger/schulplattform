@@ -1,0 +1,12 @@
+{
+  "app": "leseflux",
+  "artifacts": [],
+  "images": {
+    "leseflux": "ghcr.io/bingenberger/leseflux:0.1.1@sha256:c1b54cbed83eab4498a8a012f94b9f08597bc66d756d4b6a4bba793575c626bc"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

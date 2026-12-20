@@ -1,0 +1,17 @@
+{
+  "app": "zackboing",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/zackboing-domains.json",
+      "sha256": "dea34c0ccf152fb38fb73fe8bc210f028ace49f184a01c655d69a3f73a559bcd"
+    }
+  ],
+  "item": "domainRollback",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "c5602492d4b977f8b75149ed88ec16499e05d691",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "domainRollback evidence from the local pilot work packages.",
+  "testedCommit": "c5602492d4b977f8b75149ed88ec16499e05d691"
+}

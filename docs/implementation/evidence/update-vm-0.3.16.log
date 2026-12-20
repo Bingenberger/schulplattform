@@ -1,0 +1,27 @@
+VM-Abnahme Update 0.3.15 -> 0.3.16 (20. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+Abhängigkeits-Release, Welle 2: leseflux 0.1.1 = 8b8645d (@fastify/jwt 10.2.9 mit fast-jwt 6.3.8, Fastify 5.12.10,
+axios 1.22.0, react-router 6.30.6 u. a.), zackboing 0.2.0 = c560249 (main mit Symbolsuche und Kopfrechen-Formaten;
+engine.io 6.6.13, ws 8.23.4, socket.io 4.8.4, body-parser 1.20.9, proxy-addr 2.0.8 u. a.), abgen 0.3.5 = 7cc723d
+(ws 8.23.4, fflate 0.8.4, cross-spawn 7.1.2, semver 7.8.6, vite 8.4.4). Host-Code unverändert (d430857).
+App-Tests: leseflux Build mit Typprüfung, 26/26; Laufzeitprobe alt/neu mit 13 Token-Fällen gleich, neu wird ein
+unbekannter crit-Header abgelehnt. zackboing test/mental.js grün, test/e2e.js 132/132. abgen Server 116/116 (mit
+PostgreSQL 18.7), Pakete grün, Web 362/364 (dieselben 3 Dateien scheitern auch vor der Änderung).
+Reduzierte platform.toml: zackboing, leseflux, abgen.
+
+Ausgangsstand: Host-Code d430857, Bundle 0.3.15
+$ ./install.sh apply --bundle 0.3.15 ...                                 -> completed, alle drei Apps healthy
+  leseflux: Lehrkraft angelegt, Anmeldung 200, /api/auth/me 200 (Cookie aufbewahrt)
+  zackboing: Erstzugang über issueBootstrap, /api/register 200, /api/me -> admin (Cookie aufbewahrt)
+  Prüfdatensatz sp_probe: abgen (PostgreSQL 18.7), leseflux (16.16)
+
+Update: Bundle 0.3.16
+$ ./install.sh plan --bundle 0.3.16 ...                                 -> signature-and-manifests-verified, deployable
+$ ./install.sh apply --bundle 0.3.16 ... --reconfigure                  -> completed (Release 0.3.16), alle Apps healthy
+  Images leseflux:0.1.1, zackboing:0.2.0, abgen:0.3.5, abgen-pdf:0.3.5; sp_probe in beiden Datenbanken erhalten
+  leseflux: Token von vor dem Update (fast-jwt 5) weiter gültig -> 200; neue Anmeldung 200; ohne Token 401
+  zackboing: alte Sitzung gültig (/api/me admin); /api/mental/catalog 200; /api/symbols ohne Anmeldung 401,
+    angemeldet Treffer aus dem Symbolarchiv; socket.io-Handshake ok, WebSocket-Upgrade über Caddy 101
+  HTTPS quiz/lesen/blaetter 200
+  backup --app leseflux|zackboing|abgen -> exit 0; restore-probe -> ok; schulplattform-backup.service -> success
+Nicht geprüft: echter Server, abgen-Austauschdateien (fflate) und PDF-Erzeugung über die Oberfläche,
+Quiz-Durchlauf mit Schülergeräten (nur e2e-Test lokal).

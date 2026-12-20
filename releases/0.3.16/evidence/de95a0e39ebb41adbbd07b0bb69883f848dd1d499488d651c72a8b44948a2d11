@@ -1,0 +1,17 @@
+{
+  "app": "leseflux",
+  "artifacts": [
+    {
+      "path": "docs/implementation/evidence/leseflux-restore.json",
+      "sha256": "7855ffec35407af7e15ff31303761e364b8e35a7f6608eb6b8016b3365973d77"
+    }
+  ],
+  "item": "restore",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "8b8645db443c8a470f512b78c1d50dfaea93c80c",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "restore evidence from the local pilot work packages.",
+  "testedCommit": "8b8645db443c8a470f512b78c1d50dfaea93c80c"
+}

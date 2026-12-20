@@ -1,0 +1,31 @@
+{
+  "app": "schuleva",
+  "artifacts": [],
+  "images": {
+    "schuleva": "ghcr.io/bingenberger/schuleva:0.1.1@sha256:e9938663eeb5581616c08c1727e5bc1095dd648b38f1e38c9bbedf83b7bea7d5"
+  },
+  "inspection": {
+    "schuleva": {
+      "architecture": "amd64",
+      "attestationPredicates": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "6dfc6ea4d02d573aa53ac7a16757b9b29199a273",
+        "org.opencontainers.image.source": "https://github.com/Bingenberger/schuleva",
+        "org.opencontainers.image.version": "0.1.1"
+      },
+      "os": "linux",
+      "user": "10001:10001"
+    }
+  },
+  "item": "amd64Build",
+  "note": "Evidence was produced from local builds of testedCommit; the release image was built by GitHub Actions from releaseCommit, which differs only by the release workflow file.",
+  "release": "0.1.0",
+  "releaseCommit": "6dfc6ea4d02d573aa53ac7a16757b9b29199a273",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "Published linux/amd64 image(s) with revision label, SBOM and provenance.",
+  "testedCommit": "6dfc6ea4d02d573aa53ac7a16757b9b29199a273"
+}

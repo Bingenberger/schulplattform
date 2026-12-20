@@ -1,0 +1,46 @@
+{
+  "acceptance": {
+    "amd64Build": "fff2330b4f834d30504a0d1c250a1ac7878291e07c1fd4c7dce77202bc859c50",
+    "domainRollback": "7556dc0d3abb7009a3363fba4c6bbc2f8fc767e4965b1b61712af0e3d93aeccc",
+    "licenses": "cb33b1062b92ab41d7201b5b6a1ffa1827d72b9be15422e2ab2175af05ee563b",
+    "negativeAccess": "6cd8b0df1ac9f9aa62899064a79755e1de31a0ca7341a95b9ca83b84624a17d6",
+    "restore": "5ed82f2ff0379686e9983216ce50e288a4771e36c41aa6a00c5763f387cad290",
+    "sbom": "e188b461971223fba0b02708f4a20deeea0add988c4a356a280ecdbbc30cd7bd",
+    "standalone": "7e2f66be26d0b08461c1ec9736ada0333b5c2fbc9120b0a2e01e695adc048755"
+  },
+  "buildTimePublicUrl": false,
+  "compose": [
+    "compose/schulhelfer/docker-compose.yml"
+  ],
+  "database": {
+    "account": "schulhelfer",
+    "engine": "sqlite",
+    "name": "schulhelfer"
+  },
+  "domainEnvironment": [
+    "BASE_URL"
+  ],
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "id": "schulhelfer",
+  "image": "ghcr.io/bingenberger/schulhelfer:0.1.3@sha256:4539df57eb89b9ad890d6be1a9b280eac39b3e1c463396b6653a490030fdaa4a",
+  "persistence": [
+    {
+      "backup": true,
+      "id": "data",
+      "mount": "/app/data",
+      "owner": "10001:10001"
+    }
+  ],
+  "port": 8000,
+  "resources": {
+    "cpus": 1.0,
+    "exportSlotsPerProcess": 1,
+    "memoryMiB": 384,
+    "workers": 1
+  },
+  "schemaVersion": 1,
+  "sourceCommit": "ddf86d7da483582b853fab9eae796df67b1e3da1"
+}
