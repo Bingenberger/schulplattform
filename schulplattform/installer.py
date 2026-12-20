@@ -351,6 +351,7 @@ def _main(argv=None):
                 result = service.backup_platform()
                 if not args.quiet:
                     print(json.dumps(result, ensure_ascii=False))
+                failures += _offsite_failed('Plattformsicherung', result)
             except Exception as exc:
                 failures += 1
                 print(f"Plattformsicherung fehlgeschlagen ({type(exc).__name__})", file=sys.stderr)
@@ -359,6 +360,7 @@ def _main(argv=None):
                 result = service.backup(app)
                 if not args.quiet:
                     print(json.dumps(result, ensure_ascii=False))
+                failures += _offsite_failed(app, result)
             except Exception as exc:
                 failures += 1
                 service._record(app, lastFailure=_now(), failure=type(exc).__name__)
@@ -441,6 +443,16 @@ def _restore_platform(archive, config_path, root, key_file=None):
             shutil.copyfile(Path(work) / 'dashboard.tar', pending)
             os.chmod(pending, 0o600)
     print('Plattformzustand wiederhergestellt. Nächster Schritt: ./install.sh apply --bundle … --trusted-key …')
+
+
+def _offsite_failed(name, result):
+    """The local archive exists, but a failed offsite copy must still fail the timer run."""
+    offsite = result.get("offsite") or {}
+    if offsite.get("status") != "fehler":
+        return 0
+    print(f"{name}: externe Kopie fehlgeschlagen ({offsite.get('detail', 'unbekannt')}); "
+          "lokales Archiv vorhanden", file=sys.stderr)
+    return 1
 
 
 def _now():
