@@ -43,3 +43,21 @@ def test_nextcloud_index_timer_runs_the_installer_every_15_minutes():
     assert "nextcloud-index --quiet" in unit_set["schulplattform-nextcloud-index.service"]
     assert "Type=oneshot" in unit_set["schulplattform-nextcloud-index.service"]
     assert "OnUnitActiveSec=15min" in unit_set["schulplattform-nextcloud-index.timer"]
+
+
+def test_docker_upgrade_refreshes_lists_and_may_change_held_packages(tmp_path, monkeypatch):
+    import schulplattform.host as host
+    monkeypatch.setattr(host, "DAEMON_JSON", tmp_path / "daemon.json")
+    calls = []
+
+    def run(argv, check=True, input=None, timeout=1800, env=None):
+        calls.append(list(argv))
+        return SimpleNamespace(returncode=0, stdout="")
+
+    Provisioner(tmp_path, runner=run).docker()
+    update = calls.index(["apt-get", "update", "-q"])
+    install = next(i for i, c in enumerate(calls) if c[:2] == ["apt-get", "install"])
+    assert update < install, "the pinned version must be known before installing it"
+    assert "--allow-change-held-packages" in calls[install]
+    assert f"docker-ce={host.DOCKER_PACKAGES_VERSION}" in calls[install]
+    assert calls[install + 1][:2] == ["apt-mark", "hold"]

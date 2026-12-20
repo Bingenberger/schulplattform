@@ -49,7 +49,7 @@ Infrastruktur auf dem Server:
 
 `install.sh` richtet beim ersten Aufruf selbst ein:
 - `python3-venv` und eine Python-Umgebung aus `requirements-host.lock`, mit Hash-Prüfung
-- Docker 29.1.3 samt Compose-Plugin aus der offiziellen Docker-Paketquelle; der Fingerabdruck des Repository-Schlüssels wird geprüft
+- Docker 29.10.2 samt Compose-Plugin 2.40.3 aus der offiziellen Docker-Paketquelle; der Fingerabdruck des Repository-Schlüssels wird geprüft
 - die Firewall (`ufw`)
 - die Systemdienste
 

@@ -40,9 +40,9 @@ RELEASE_IMAGES = {
 
 # Platform infrastructure images (pinned upstream digests, already used in the pilot).
 INFRASTRUCTURE = {
-    "postgres16": "postgres:16-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab",
-    "postgres18": "postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5",
-    "caddy": "caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5",
+    "postgres16": "postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+    "postgres18": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+    "caddy": "caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
     "mailpit": "axllent/mailpit:v1.33.0@sha256:9b3a463be15354c0f0eba91697d80e3e0d8a5623ef0e627cacc836bc17fd5231",
 }
 
@@ -327,6 +327,7 @@ secrets:
         setup=("exec", ("python", "-m", "app.kommandos", "systemadmin-anlegen", "{email}")),
         override="""services:
   db:
+    image: {postgres16}
     restart: unless-stopped
   app:
     image: {image_app}
@@ -354,6 +355,7 @@ secrets:
         setup=("run", ("node", "scripts/setup-admin.cjs", "{email}", "{display}")),
         override="""services:
   postgres:
+    image: {postgres16}
     restart: unless-stopped
   app:
     image: {image_app}

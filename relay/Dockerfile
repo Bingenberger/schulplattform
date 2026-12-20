@@ -1,7 +1,7 @@
 # Outbound-only mail relay for the platform: apps hand mail to this container on
 # their internal proxy network (no authentication, no internet listener); it
 # queues durably and delivers to the configured upstream with TLS and SASL.
-FROM debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
     && apt-get install -y --no-install-recommends postfix libsasl2-modules ca-certificates \

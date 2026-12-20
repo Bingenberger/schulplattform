@@ -18,7 +18,7 @@ DOCKER_GPG_URL = "https://download.docker.com/linux/ubuntu/gpg"
 DOCKER_GPG_FINGERPRINT = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
 DOCKER_KEYRING = Path("/etc/apt/keyrings/docker.asc")
 DOCKER_SOURCES = Path("/etc/apt/sources.list.d/docker.sources")
-DOCKER_PACKAGES_VERSION = "5:29.1.3-1~ubuntu.24.04~noble"
+DOCKER_PACKAGES_VERSION = "5:29.10.2-1~ubuntu.24.04~noble"
 COMPOSE_PLUGIN_VERSION = "2.40.3-1~ubuntu.24.04~noble"
 BASE_PACKAGES = ("ca-certificates", "curl", "gnupg", "python3-venv", "ufw", "sqlite3")
 DAEMON_JSON = Path("/etc/docker/daemon.json")
@@ -116,7 +116,11 @@ class Provisioner:
         if not DAEMON_JSON.exists():
             DAEMON_JSON.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
             DAEMON_JSON.write_text(json.dumps(DAEMON_CONFIG, indent=2) + "\n")
-        self.run(["apt-get", "install", "-y", "-q", "--no-install-recommends", *packages], env=APT_ENV)
+        # Also an upgrade of an existing host: the package lists must know the new pin, and the
+        # platform's own hold must not block moving to it (the hold is set again right after).
+        self.run(["apt-get", "update", "-q"], env=APT_ENV)
+        self.run(["apt-get", "install", "-y", "-q", "--no-install-recommends", "--allow-change-held-packages",
+                  *packages], env=APT_ENV)
         self.run(["apt-mark", "hold", "docker-ce", "docker-ce-cli", "docker-compose-plugin"])
         self.run(["systemctl", "enable", "--now", "docker.service"])
         self.mark(dockerInstalledByPlatform=True, dockerVersion=DOCKER_PACKAGES_VERSION)
