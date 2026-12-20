@@ -1,7 +1,7 @@
 From 66148e21ab6acb6b7c02aa5a1e4b10645380514f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 11:23:36 +0100
-Subject: [PATCH 1/6] Bind administrative login to a personal identity
+Subject: [PATCH 1/7] Bind administrative login to a personal identity
 
 ---
  PLATFORM.md                   | 10 ++++++++++
@@ -100,7 +100,7 @@ index fe8fb9f..0875fbe 100644
 From b0267aa458f9a8455dad63b541c8ad3ebb89f8b1 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 3 Nov 2026 06:28:26 +0100
-Subject: [PATCH 2/6] Add isolated ticket-sale runtime, explicit migrations and
+Subject: [PATCH 2/7] Add isolated ticket-sale runtime, explicit migrations and
  durable mail dispatcher
 
 ---
@@ -2814,7 +2814,7 @@ index 0000000..96984e5
 From 9b4e7762269bd54d96ba23426a218d9df38d5bb4 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Tue, 3 Nov 2026 06:37:14 +0100
-Subject: [PATCH 3/6] Add isolated ticket-sale runtime, explicit migrations and
+Subject: [PATCH 3/7] Add isolated ticket-sale runtime, explicit migrations and
  durable mail dispatcher
 
 ---
@@ -2872,7 +2872,7 @@ index 96984e5..c756ee8 100644
 From 4627267f3513794bd93327391a7194b900bcacc1 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 08:19:22 +0100
-Subject: [PATCH 4/6] Publish versioned amd64 release images to GHCR on version
+Subject: [PATCH 4/7] Publish versioned amd64 release images to GHCR on version
  tags
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -2950,7 +2950,7 @@ index 0000000..185ce46
 From df97c21f99f51c76a1d689923a56043c8beda663 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 12:13:37 +0100
-Subject: [PATCH 5/6] README: Installation im Rahmen der Schulplattform und
+Subject: [PATCH 5/7] README: Installation im Rahmen der Schulplattform und
  Standalone; veraltete Angaben korrigiert
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3008,7 +3008,7 @@ index 728310b..4e4e130 100644
 From b40e06da5b5f29fe984ab326dc5d546cf7d83d99 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Thu, 5 Nov 2026 14:51:14 +0100
-Subject: [PATCH 6/6] Referrer-Policy same-origin: admin login form was
+Subject: [PATCH 6/7] Referrer-Policy same-origin: admin login form was
  rejected with 403
 
 With no-referrer, browsers send 'Origin: null' on form submissions; the
@@ -3064,6 +3064,82 @@ index c756ee8..110e579 100644
 +    form={"csrf_token":nonce,"username":"synthetic.operator","pw":"synthetic-password"}
 +    assert client.post("/admin/login",data=form,headers={"Origin":"http://localhost"}).status_code==302
 +    assert client.post("/admin/login",data=form,headers={"Origin":"null"}).status_code==403
+-- 
+2.43.0
+
+
+From 5f6f4e9d40c9a67e83c4bbeaa4a43e27a8c83974 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sun, 20 Dec 2026 08:49:47 +0100
+Subject: [PATCH 7/7] =?UTF-8?q?CSV-Export:=20Formeln=20aus=20dem=20Elternf?=
+ =?UTF-8?q?ormular=20entsch=C3=A4rfen?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Zellen, die mit = + - @ Tab oder CR beginnen, bekommen ein
+vorangestelltes Apostroph, damit das Tabellenprogramm sie nicht als
+Formel auswertet (OWASP CSV Injection, Sicherheitsprüfung A17).
+Telefonnummern wie +49... behalten so auch ihr Plus.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ app.py                | 14 +++++++++++---
+ tests/test_runtime.py | 12 ++++++++++++
+ 2 files changed, 23 insertions(+), 3 deletions(-)
+
+diff --git a/app.py b/app.py
+index e98c438..9835508 100644
+--- a/app.py
++++ b/app.py
+@@ -583,6 +583,13 @@ def admin_bezirk(bid):
+     return zurueck(bid)
+ 
+ 
++def csv_zelle(wert):
++    """Eingaben aus dem Elternformular dürfen im Tabellenprogramm keine Formel werden (OWASP CSV Injection)."""
++    if isinstance(wert, str) and wert.startswith(("=", "+", "-", "@", "\t", "\r")):
++        return "'" + wert
++    return wert
++
++
+ @app.route("/admin/export.csv")
+ @admin_required
+ def admin_export():
+@@ -594,9 +601,10 @@ def admin_export():
+     for a in sorted(anmeldungen_laden(), key=lambda a: (a["bezirk_id"], a["created_at"])):
+         b = names.get(a["bezirk_id"], {})
+         for p in a["personen"]:
+-            w.writerow([a["bezirk_id"], b.get("name", ""), ", ".join(b.get("strassen", [])), a["id"],
+-                        "bestätigt" if a["status"] == "bestaetigt" else "offen", p["pos"], p["name"], p["klasse"],
+-                        p["telefon"], p["email"], datum(a["created_at"]), datum(a["bestaetigt_at"])])
++            w.writerow([csv_zelle(v) for v in (
++                a["bezirk_id"], b.get("name", ""), ", ".join(b.get("strassen", [])), a["id"],
++                "bestätigt" if a["status"] == "bestaetigt" else "offen", p["pos"], p["name"], p["klasse"],
++                p["telefon"], p["email"], datum(a["created_at"]), datum(a["bestaetigt_at"]))])
+     resp = make_response("﻿" + out.getvalue())
+     resp.headers["Content-Type"] = "text/csv; charset=utf-8"
+     resp.headers["Content-Disposition"] = "attachment; filename=losverkauf-anmeldungen.csv"
+diff --git a/tests/test_runtime.py b/tests/test_runtime.py
+index 110e579..6672cf4 100644
+--- a/tests/test_runtime.py
++++ b/tests/test_runtime.py
+@@ -214,3 +214,15 @@ def test_admin_login_form_post_as_a_browser_sends_it(installed):
+     form={"csrf_token":nonce,"username":"synthetic.operator","pw":"synthetic-password"}
+     assert client.post("/admin/login",data=form,headers={"Origin":"http://localhost"}).status_code==302
+     assert client.post("/admin/login",data=form,headers={"Origin":"null"}).status_code==403
++
++
++@pytest.mark.parametrize("name",['=HYPERLINK("https://x.example";"Klick")',"+1+1 Synthetic","@SUMME(A1) Synthetic","-2+3 Synthetic"])
++def test_csv_export_neutralizes_formula_cells(installed,name):
++    import csv,io
++    app=installed
++    owner,nonce=parent(app)
++    assert registration(owner,nonce,name=name).status_code==200
++    admin,_=login(app)
++    text=admin.get("/admin/export.csv").get_data(as_text=True).lstrip("\ufeff")
++    rows=list(csv.reader(io.StringIO(text),delimiter=";"))
++    assert rows[1][6]=="'"+name
 -- 
 2.43.0
 

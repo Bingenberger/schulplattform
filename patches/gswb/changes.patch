@@ -1,7 +1,7 @@
 From eebb0d6fb20eba632ae0a395b8957fb9d085ee23 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 11:23:36 +0100
-Subject: [PATCH 01/21] Close editor access and add isolated standalone
+Subject: [PATCH 01/22] Close editor access and add isolated standalone
  container
 
 ---
@@ -1378,7 +1378,7 @@ index 8fcd7d3a..3077808e 100644
 From aa0ea29f8209a4af575dfcac001e512fcbcd789d Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 08:19:22 +0100
-Subject: [PATCH 02/21] Publish versioned amd64 release images to GHCR on
+Subject: [PATCH 02/22] Publish versioned amd64 release images to GHCR on
  version tags
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -1456,7 +1456,7 @@ index 00000000..5f94d287
 From 7514a580ed6140ef2a9973deec698720f628abe7 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 12:06:52 +0100
-Subject: [PATCH 03/21] README: Installation im Rahmen der Schulplattform und
+Subject: [PATCH 03/22] README: Installation im Rahmen der Schulplattform und
  Standalone; veraltete Angaben korrigiert
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -1571,7 +1571,7 @@ index 8e9f8444..7f1b2d64 100644
 From 72363740b7912f4e159449533bb34ef72d57c15d Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20F=C3=B6rster?= <florian@foerster.rocks>
 Date: Sat, 7 Nov 2026 14:30:27 +0100
-Subject: [PATCH 04/21] =?UTF-8?q?Wortlisten-API=20f=C3=BCr=20Lese=C3=BCbun?=
+Subject: [PATCH 04/22] =?UTF-8?q?Wortlisten-API=20f=C3=BCr=20Lese=C3=BCbun?=
  =?UTF-8?q?gen=20(/api/words,=20/api/word-filters)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1976,7 +1976,7 @@ index 00000000..a055e760
 From 7c46741a56918f9c8dfd90d45ccc992734f87e45 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Sat, 7 Nov 2026 15:09:41 +0100
-Subject: [PATCH 05/21] WebP und MP3 mit korrektem Content-Type ausliefern
+Subject: [PATCH 05/22] WebP und MP3 mit korrektem Content-Type ausliefern
 
 Im Slim-Image fehlt /etc/mime.types; .webp kam als application/octet-stream
 und die Grundschultafel wies die Bilder ab.
@@ -2028,7 +2028,7 @@ index a055e760..fd4def75 100644
 From f129b9e920f3db5223c68c88ce357980a3414628 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 12:28:05 +0000
-Subject: [PATCH 06/21] =?UTF-8?q?Pr=C3=BCfskript=20f=C3=BCr=20Wort-JSON=20?=
+Subject: [PATCH 06/22] =?UTF-8?q?Pr=C3=BCfskript=20f=C3=BCr=20Wort-JSON=20?=
  =?UTF-8?q?und=20-ng-Ausnahme=20beim=20Verl=C3=A4ngerungswort?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2464,7 +2464,7 @@ index 858bd207..12ba2da5 100644
 From abe4efc5bb019842861f9d74b930d754c2c5c562 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 12:29:26 +0000
-Subject: [PATCH 07/21] =?UTF-8?q?Pr=C3=BCfskript:=20Doppelkonsonant=20an?=
+Subject: [PATCH 07/22] =?UTF-8?q?Pr=C3=BCfskript:=20Doppelkonsonant=20an?=
  =?UTF-8?q?=20Baustein-/Vorsilbengrenze=20ist=20kein=20K=C3=BCrzezeichen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2572,7 +2572,7 @@ index b90aac5e..5de05ac1 100644
 From 2cfaf84f922cecb86a3409aaa64cfe9cdd45e406 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 12:41:40 +0000
-Subject: [PATCH 08/21] =?UTF-8?q?Pr=C3=BCfbericht=20zu=20Wortdaten=20und?=
+Subject: [PATCH 08/22] =?UTF-8?q?Pr=C3=BCfbericht=20zu=20Wortdaten=20und?=
  =?UTF-8?q?=20Rechtschreibstrategien=20mit=20Korrekturvorschl=C3=A4gen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -44559,7 +44559,7 @@ index 00000000..1a2325ef
 From b8a76b8984ad55d2e2a0b4f3e6ee83d61238de94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 13:44:26 +0000
-Subject: [PATCH 09/21] =?UTF-8?q?Neue=20Kategorie=20'Merkwort=20mit=20?=
+Subject: [PATCH 09/22] =?UTF-8?q?Neue=20Kategorie=20'Merkwort=20mit=20?=
  =?UTF-8?q?=C3=A4',=20chs=20z=C3=A4hlt=20als=20'Merkwort=20mit=20X',=20Sch?=
  =?UTF-8?q?ulregeln=20im=20Prompt?=
 MIME-Version: 1.0
@@ -49662,7 +49662,7 @@ index 691ac495..5086b565 100644
 From 3a31147893c9e920e21c32c2dc457fc8c6d1c5a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 14:04:21 +0000
-Subject: [PATCH 10/21] =?UTF-8?q?Korrigierte=20Rechtschreibkategorien=20un?=
+Subject: [PATCH 10/22] =?UTF-8?q?Korrigierte=20Rechtschreibkategorien=20un?=
  =?UTF-8?q?d=20-strategien=20=C3=BCbernommen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94809,7 +94809,7 @@ index 1a2325ef..7228579a 100644
 From 9cd17cfcad595ff7af9dc251c42e55952576fecf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 14:09:37 +0000
-Subject: [PATCH 11/21] Wortdaten bereinigt, Lemmata korrigiert, Import und
+Subject: [PATCH 11/22] Wortdaten bereinigt, Lemmata korrigiert, Import und
  Generatoren abgesichert
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -183001,7 +183001,7 @@ index de8bd6ae..d0bd4c6a 100644
 From 4ded5f4c0e9852b9ad1f475a47ca52c313d7bfe9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 15:12:20 +0000
-Subject: [PATCH 12/21] Wortfamilien und Wortfelder nach Schulregeln bereinigen
+Subject: [PATCH 12/22] Wortfamilien und Wortfelder nach Schulregeln bereinigen
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -462368,7 +462368,7 @@ index d914dfc4..580cc43a 100644
 From e2f983612e9b237d047c8c4d888f0d95a0155ef1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 15:16:59 +0000
-Subject: [PATCH 13/21] =?UTF-8?q?Gebeugte=20Formen=20entfernen,=20Suche=20?=
+Subject: [PATCH 13/22] =?UTF-8?q?Gebeugte=20Formen=20entfernen,=20Suche=20?=
  =?UTF-8?q?findet=20Grundform=20=C3=BCber=20Beugungsformen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -475746,7 +475746,7 @@ index 3d80da5b..a6f15666 100644
 From 96d758b21f58c7992c30e154f88b92539d57c78d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 15:18:40 +0000
-Subject: [PATCH 14/21] =?UTF-8?q?Skript=20zum=20Pr=C3=BCfen=20fehlender=20?=
+Subject: [PATCH 14/22] =?UTF-8?q?Skript=20zum=20Pr=C3=BCfen=20fehlender=20?=
  =?UTF-8?q?und=20verwaister=20Bild-/Audiodateien?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -475863,7 +475863,7 @@ index 00000000..bc03a359
 From 89109505dffb0762c102d64271e14ad307a34f22 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 17:22:06 +0000
-Subject: [PATCH 15/21] =?UTF-8?q?Klassenstufe=20und=20Grundwortschatz=20NR?=
+Subject: [PATCH 15/22] =?UTF-8?q?Klassenstufe=20und=20Grundwortschatz=20NR?=
  =?UTF-8?q?W=20erg=C3=A4nzen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -557246,7 +557246,7 @@ index fd4def75..d05eca9c 100644
 From d9d4baab3ab8e661406bb90f05222a845034a164 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 18:10:07 +0000
-Subject: [PATCH 16/21] =?UTF-8?q?Fehlende=20W=C3=B6rter=20des=20Grundworts?=
+Subject: [PATCH 16/22] =?UTF-8?q?Fehlende=20W=C3=B6rter=20des=20Grundworts?=
  =?UTF-8?q?chatzes=20NRW=20anlegen?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -564434,7 +564434,7 @@ index ce41fdbf..1f099f3c 100644
 From 8e4da81f3bb754ec77f3b3c71da7074b63901630 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 18:34:21 +0000
-Subject: [PATCH 17/21] =?UTF-8?q?Wortlisten=20f=C3=BCr=20Lehrkr=C3=A4fte?=
+Subject: [PATCH 17/22] =?UTF-8?q?Wortlisten=20f=C3=BCr=20Lehrkr=C3=A4fte?=
  =?UTF-8?q?=20mit=20Link=20und=20QR-Code?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -565246,7 +565246,7 @@ index 00000000..54cd5e8b
 From 447b22d6c8b4965cb6c204daa9a908f30a5b43ae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 18:34:26 +0000
-Subject: [PATCH 18/21] Sperrdatei der Migration nicht versionieren
+Subject: [PATCH 18/22] Sperrdatei der Migration nicht versionieren
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01AHFEkCnx55F15NiUxcKCy7
@@ -565277,7 +565277,7 @@ index e69de29b..00000000
 From b496d31a27e8ff327354fff8f9fe40f5387113e0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 18:44:26 +0000
-Subject: [PATCH 19/21] =?UTF-8?q?=C3=9Cbungen=20zu=20den=20Rechtschreibstr?=
+Subject: [PATCH 19/22] =?UTF-8?q?=C3=9Cbungen=20zu=20den=20Rechtschreibstr?=
  =?UTF-8?q?ategien?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -566197,7 +566197,7 @@ index 54cd5e8b..d912b118 100644
 From 612f65fe2fa04fc0af348ddde6556750265f1150 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 19:50:58 +0000
-Subject: [PATCH 20/21] Fehler melden und Druckmaterial aus Wortlisten
+Subject: [PATCH 20/22] Fehler melden und Druckmaterial aus Wortlisten
 
 - Meldeformular unter jedem Wort, Meldungen in word_reports, Uebersicht
   /review/meldungen hinter dem Redaktions-Login
@@ -567043,7 +567043,7 @@ index 00000000..2fcbf4f5
 From d685cb4aeb5843e88c7a5635c7153dc98e3abdab Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Sat, 12 Dec 2026 10:18:49 +0100
-Subject: [PATCH 21/21] Image: Wortdaten als Vorlage und segno im Lockfile
+Subject: [PATCH 21/22] Image: Wortdaten als Vorlage und segno im Lockfile
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -567126,6 +567126,194 @@ index 571581a5..f4d0f4aa 100644
  sniffio==1.3.1 \
      --hash=sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2 \
      --hash=sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc
+-- 
+2.43.0
+
+
+From 369b7b5aad0c7bf94b83e3a9fbed56fed24bfab4 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sun, 20 Dec 2026 08:50:17 +0100
+Subject: [PATCH 22/22] Schreibprobe nur anzeigen, nie speichern
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Der öffentliche Handschrift-Check schrieb jedes hochgeladene Bild
+dauerhaft nach static/uploads und lieferte eine öffentliche URL.
+Jetzt bleibt das Bild im Speicher und erscheint nur als data:-URL in
+der Ergebnisseite. Neu: höchstens 8 MB und Bildtyp aus dem Inhalt
+(JPEG, PNG, WebP) statt aus Dateiname/Browserangabe.
+(Sicherheitsprüfung A16)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ grundschul_woerterbuch/routes.py | 40 +++++++++++-----------
+ templates/writing_check.html     |  2 +-
+ tests/test_writing_check.py      | 57 ++++++++++++++++++++++++++++++++
+ 3 files changed, 79 insertions(+), 20 deletions(-)
+ create mode 100644 tests/test_writing_check.py
+
+diff --git a/grundschul_woerterbuch/routes.py b/grundschul_woerterbuch/routes.py
+index 668f5ab4..3d4f0a59 100644
+--- a/grundschul_woerterbuch/routes.py
++++ b/grundschul_woerterbuch/routes.py
+@@ -1,9 +1,8 @@
++import base64
+ import json
+-import secrets
+ from pathlib import Path
+ 
+ from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
+-from werkzeug.utils import secure_filename
+ 
+ from .editor_auth import check_csrf
+ from .services.handwriting_service import enrich_handwriting_analysis
+@@ -352,6 +351,7 @@ def exercises():
+ @bp.route("/writing-check", methods=["GET", "POST"])
+ def writing_check():
+     analysis = None
++    image_data_url = None
+     error_message = None
+     handwriting_service = current_app.extensions["handwriting_service"]
+ 
+@@ -361,13 +361,12 @@ def writing_check():
+             error_message = "Bitte wähle zuerst ein Bild aus."
+         else:
+             try:
+-                image_bytes = upload.read()
++                image_bytes = upload.read(MAX_WRITING_SAMPLE_BYTES + 1)
+                 if not image_bytes:
+                     raise ValueError("Das Bild ist leer.")
+-                mime_type = upload.mimetype or "image/jpeg"
+-                filename, public_url = save_uploaded_image(
+-                    upload.filename, image_bytes, current_app.config["HANDWRITING_UPLOAD_DIR"]
+-                )
++                if len(image_bytes) > MAX_WRITING_SAMPLE_BYTES:
++                    raise ValueError("Das Bild ist zu groß (höchstens 8 MB).")
++                mime_type = image_mime_type(image_bytes)
+                 repository = current_app.extensions["word_repository"]
+                 search_service = current_app.extensions["search_service"]
+                 raw_analysis = handwriting_service.analyze(image_bytes, mime_type)
+@@ -375,14 +374,15 @@ def writing_check():
+                 for error in analysis["errors"]:
+                     lemma = error.pop("word_lemma", None)
+                     error["word_url"] = url_for("main.word_page", lemma=lemma) if lemma else None
+-                analysis["image_url"] = public_url
+-                analysis["stored_filename"] = filename
++                # Schreibproben von Kindern werden nur angezeigt, nie gespeichert.
++                image_data_url = f"data:{mime_type};base64,{base64.b64encode(image_bytes).decode('ascii')}"
+             except Exception as exc:
+                 error_message = str(exc)
+ 
+     return render_template(
+         "writing_check.html",
+         analysis=analysis,
++        image_data_url=image_data_url,
+         analysis_json=json.dumps(analysis or {}, ensure_ascii=False),
+         error_message=error_message,
+         handwriting_mode=current_app.config.get("HANDWRITING_MODE", "mock"),
+@@ -629,13 +629,15 @@ def _public_word_payload(word):
+     }
+ 
+ 
+-def save_uploaded_image(original_filename, image_bytes, upload_dir):
+-    upload_path = Path(upload_dir)
+-    upload_path.mkdir(parents=True, exist_ok=True)
+-    safe_name = secure_filename(original_filename) or "schreibprobe.jpg"
+-    extension = Path(safe_name).suffix.lower() or ".jpg"
+-    if extension not in {".jpg", ".jpeg", ".png", ".webp"}:
+-        extension = ".jpg"
+-    filename = f"{secrets.token_hex(8)}{extension}"
+-    (upload_path / filename).write_bytes(image_bytes)
+-    return filename, url_for("static", filename=f"uploads/{filename}")
++MAX_WRITING_SAMPLE_BYTES = 8 * 1024 * 1024
++_IMAGE_SIGNATURES = ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"))
++
++
++def image_mime_type(image_bytes):
++    """Bildtyp aus dem Inhalt, nicht aus Dateiname oder Browserangabe."""
++    for signature, mime_type in _IMAGE_SIGNATURES:
++        if image_bytes.startswith(signature):
++            return mime_type
++    if image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
++        return "image/webp"
++    raise ValueError("Die Datei ist kein Bild (erlaubt sind JPEG, PNG und WebP).")
+diff --git a/templates/writing_check.html b/templates/writing_check.html
+index 9a8847a3..665d6002 100644
+--- a/templates/writing_check.html
++++ b/templates/writing_check.html
+@@ -50,7 +50,7 @@
+ 
+         <div class="writing-stage" data-writing-stage>
+             <div class="writing-image-frame">
+-                <img src="{{ analysis.image_url }}" alt="Hochgeladene Schreibprobe" class="writing-image">
++                <img src="{{ image_data_url }}" alt="Hochgeladene Schreibprobe" class="writing-image">
+                 <div class="writing-markers-layer" data-writing-markers>
+                     {% for error in analysis.errors %}
+                     <button
+diff --git a/tests/test_writing_check.py b/tests/test_writing_check.py
+new file mode 100644
+index 00000000..1d4062a4
+--- /dev/null
++++ b/tests/test_writing_check.py
+@@ -0,0 +1,57 @@
++"""Schreibproben (Handschrift-Check) werden nur ausgewertet, nie öffentlich abgelegt."""
++import io
++import tempfile
++import unittest
++from pathlib import Path
++
++from grundschul_woerterbuch import create_app
++from grundschul_woerterbuch.db import init_db
++
++PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
++
++
++class WritingCheckTest(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        base = Path(self.tmp.name)
++        db = base / "test.sqlite3"
++        init_db(str(db))
++        self.uploads = base / "uploads"
++        app = create_app({
++            "TESTING": True, "SECRET_KEY": "x" * 40, "DATABASE": str(db), "IMPORT_DIR": str(base / "import"),
++            "MEDIA_IMAGE_DIR": str(base / "images"), "MEDIA_AUDIO_DIR": str(base / "audio"),
++            "HANDWRITING_UPLOAD_DIR": str(self.uploads), "HANDWRITING_MODE": "mock",
++        })
++        self.client = app.test_client()
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def post(self, data, name="probe.png"):
++        return self.client.post("/writing-check", data={"image": (io.BytesIO(data), name)},
++                                content_type="multipart/form-data")
++
++    def stored(self):
++        return [p for p in self.uploads.rglob("*") if p.is_file()] if self.uploads.exists() else []
++
++    def test_sample_is_shown_but_never_stored(self):
++        response = self.post(PNG)
++        self.assertEqual(response.status_code, 200)
++        page = response.get_data(as_text=True)
++        self.assertIn('src="data:image/png;base64,', page)
++        self.assertNotIn("/static/uploads/", page)
++        self.assertEqual(self.stored(), [])
++
++    def test_non_image_is_refused(self):
++        page = self.post(b"<html><script>alert(1)</script></html>", "x.png").get_data(as_text=True)
++        self.assertIn("kein Bild", page)
++        self.assertEqual(self.stored(), [])
++
++    def test_oversized_upload_is_refused(self):
++        page = self.post(PNG + b"\x00" * (10 * 1024 * 1024)).get_data(as_text=True)
++        self.assertIn("zu groß", page)
++        self.assertEqual(self.stored(), [])
++
++
++if __name__ == "__main__":
++    unittest.main()
 -- 
 2.43.0
 

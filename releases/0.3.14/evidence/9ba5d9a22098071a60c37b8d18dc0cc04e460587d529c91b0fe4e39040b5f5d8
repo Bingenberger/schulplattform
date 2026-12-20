@@ -1,0 +1,13 @@
+{
+  "app": "abgen",
+  "artifacts": [],
+  "images": {
+    "abgen": "ghcr.io/bingenberger/abgen:0.3.4@sha256:3d643a990e242c4ffdb360f07d12d8906b1c7160e34e65f271c497ef7b581ac3",
+    "abgen-pdf": "ghcr.io/bingenberger/abgen-pdf:0.3.4@sha256:21b8c00c4f27f36e58635a3c704cc5c4913ed6b71e2d8240eb2fe9864fc49066"
+  },
+  "item": "sbom",
+  "release": "0.1.0",
+  "schemaVersion": 1,
+  "status": "passed",
+  "summary": "SPDX SBOM and SLSA provenance attestations attached to the published image index."
+}

@@ -1,7 +1,7 @@
 From 9b2237162956d80c32befa05c6ab08a24092444f Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 21:18:09 +0100
-Subject: [PATCH 1/7] Add isolated standalone runtime, explicit migrations and
+Subject: [PATCH 1/8] Add isolated standalone runtime, explicit migrations and
  private local setup
 
 ---
@@ -1844,7 +1844,7 @@ index 9079df5..3e854bb 100644
 From 721563454b9362f15ddca1e1ae4a810d865161a4 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Mon, 2 Nov 2026 21:23:19 +0100
-Subject: [PATCH 2/7] Add isolated standalone runtime, explicit migrations and
+Subject: [PATCH 2/8] Add isolated standalone runtime, explicit migrations and
  private local setup
 
 ---
@@ -1942,7 +1942,7 @@ index 904655d..a848d6a 100644
 From 7df1e3793736e9556b483d8d1e144691a563bcda Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 08:19:22 +0100
-Subject: [PATCH 3/7] Publish versioned amd64 release images to GHCR on version
+Subject: [PATCH 3/8] Publish versioned amd64 release images to GHCR on version
  tags
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -2020,7 +2020,7 @@ index 0000000..932fa63
 From 71e10ee8108a0c19902faf4caa4d9427263946b7 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Wed, 4 Nov 2026 12:12:35 +0100
-Subject: [PATCH 4/7] README: Installation im Rahmen der Schulplattform und
+Subject: [PATCH 4/8] README: Installation im Rahmen der Schulplattform und
  Standalone; veraltete Angaben korrigiert
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -2078,7 +2078,7 @@ index ea6c5a0..28be7eb 100644
 From a30453e4c6a298d296a0ff6bc9899ad839b4d980 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Thu, 5 Nov 2026 20:26:24 +0100
-Subject: [PATCH 5/7] Migration: adopt create_all databases of the old version
+Subject: [PATCH 5/8] Migration: adopt create_all databases of the old version
  after an exact structure check
 
 The old release built its tables with create_all and never stamped
@@ -2249,7 +2249,7 @@ index a848d6a..dd02af5 100644
 From 7327c7cfe614f1d5b594c11c7edaa3c3e58a37b8 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Fri, 6 Nov 2026 20:30:34 +0100
-Subject: [PATCH 6/7] Tests: BASE_URL und SECRET_KEY vor dem App-Import
+Subject: [PATCH 6/8] Tests: BASE_URL und SECRET_KEY vor dem App-Import
  festlegen
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2302,7 +2302,7 @@ index 3e854bb..8216ad2 100644
 From c3bfdb7fed1c6547284eee5a245560a922273813 Mon Sep 17 00:00:00 2001
 From: rheidter <florian@emrich.in>
 Date: Fri, 6 Nov 2026 23:04:10 +0100
-Subject: [PATCH 7/7] =?UTF-8?q?Optische=20=C3=9Cberarbeitung=20mit=20lokal?=
+Subject: [PATCH 7/8] =?UTF-8?q?Optische=20=C3=9Cberarbeitung=20mit=20lokal?=
  =?UTF-8?q?=20eingebundenen=20Phosphor-Icons?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -27581,6 +27581,93 @@ index 15fc131..a59d330 100644
  </p>
  
  {% endblock %}
+-- 
+2.43.0
+
+
+From ddf86d7da483582b853fab9eae796df67b1e3da1 Mon Sep 17 00:00:00 2001
+From: rheidter <florian@emrich.in>
+Date: Sun, 20 Dec 2026 08:49:47 +0100
+Subject: [PATCH 8/8] =?UTF-8?q?CSV-Export:=20Formeln=20aus=20dem=20=C3=B6f?=
+ =?UTF-8?q?fentlichen=20Formular=20entsch=C3=A4rfen?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Namen und andere Felder aus dem öffentlichen Formular landeten
+unverändert im Verwaltungs-Export. Zellen, die mit = + - @ Tab oder CR
+beginnen, bekommen jetzt ein vorangestelltes Apostroph, damit das
+Tabellenprogramm sie nicht als Formel auswertet (OWASP CSV Injection,
+Sicherheitsprüfung A17).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ app/routers/admin.py | 20 +++++++++++++++++++-
+ tests/test_admin.py  | 13 +++++++++++++
+ 2 files changed, 32 insertions(+), 1 deletion(-)
+
+diff --git a/app/routers/admin.py b/app/routers/admin.py
+index 3421255..72ad285 100644
+--- a/app/routers/admin.py
++++ b/app/routers/admin.py
+@@ -925,6 +925,24 @@ async def event_resend(
+ 
+ # ─── Export ───────────────────────────────────────────────────────────────────
+ 
++_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
++
++
++def _csv_cell(value):
++    """Felder aus dem öffentlichen Formular dürfen im Tabellenprogramm keine Formel werden (OWASP CSV Injection)."""
++    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
++        return "'" + value
++    return value
++
++
++class _FormulaSafeWriter:
++    def __init__(self, writer):
++        self._writer = writer
++
++    def writerow(self, row):
++        self._writer.writerow([_csv_cell(value) for value in row])
++
++
+ @router.get("/events/{event_id}/export.csv")
+ async def export_csv(
+     event_id: int,
+@@ -945,7 +963,7 @@ async def export_csv(
+     ).scalars().all()
+ 
+     output = io.StringIO()
+-    writer = csv.writer(output, dialect="excel", delimiter=";")
++    writer = _FormulaSafeWriter(csv.writer(output, dialect="excel", delimiter=";"))
+     writer.writerow(["Name", "E-Mail", "Klasse", "Typ", "Station", "Detail", "Datum/Zeit"])
+ 
+     for p in participants:
+diff --git a/tests/test_admin.py b/tests/test_admin.py
+index d0c9ee5..2e2015c 100644
+--- a/tests/test_admin.py
++++ b/tests/test_admin.py
+@@ -40,6 +40,19 @@ def test_ak8_csv_export(admin_client, client, db):
+     assert "p@test.de" in r.text
+ 
+ 
++# A17: Namen aus dem öffentlichen Formular werden im CSV nicht als Formel ausgewertet
++@pytest.mark.parametrize("name", ["=HYPERLINK(\"https://x.example\";\"Klick\")", "+1+1 Test", "@SUMME(A1) Test", "-2+3 Test"])
++def test_csv_export_neutralizes_formula_cells(admin_client, client, db, name):
++    book_participant(client, db, name=name)
++    event_id = get_event_id(db)
++
++    r = admin_client.get(f"/admin/events/{event_id}/export.csv")
++    import csv as _csv
++    rows = list(_csv.reader(io.StringIO(r.text.lstrip("\ufeff")), delimiter=";"))
++    assert rows[1][0] == "'" + name
++    assert rows[1][1] == "p@test.de"
++
++
+ # AK8: PDF-Export
+ def test_ak8_pdf_export(admin_client, db):
+     event_id = get_event_id(db)
 -- 
 2.43.0
 

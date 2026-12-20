@@ -14,7 +14,7 @@
   {
     "app": "gswb",
     "baseCommit": "7c2875b0439395487431ffaf543b0bbb3f37a8bf",
-    "implementationCommit": "d685cb4aeb5843e88c7a5635c7153dc98e3abdab",
+    "implementationCommit": "369b7b5aad0c7bf94b83e3a9fbed56fed24bfab4",
     "patch": "patches/gswb/changes.patch"
   },
   {
@@ -50,19 +50,19 @@
   {
     "app": "schulhelfer",
     "baseCommit": "01fb181a120a215d8ec9935a05ade3abbcba3309",
-    "implementationCommit": "c3bfdb7fed1c6547284eee5a245560a922273813",
+    "implementationCommit": "ddf86d7da483582b853fab9eae796df67b1e3da1",
     "patch": "patches/schulhelfer/changes.patch"
   },
   {
     "app": "losverkauf",
     "baseCommit": "2e471ea8abc5fb6acac8acabb292d8e99ede2787",
-    "implementationCommit": "b40e06da5b5f29fe984ab326dc5d546cf7d83d99",
+    "implementationCommit": "5f6f4e9d40c9a67e83c4bbeaa4a43e27a8c83974",
     "patch": "patches/losverkauf/changes.patch"
   },
   {
     "app": "fundkiste",
     "baseCommit": "c93781b3eb22b1724ee96ae9a3b3a25bd7a25c81",
-    "implementationCommit": "08d222d288a17a4c68280b91dc84e94311396608",
+    "implementationCommit": "42aa5bb14978d125b0a937483f6646eff9f66924",
     "patch": "patches/fundkiste/changes.patch"
   },
   {

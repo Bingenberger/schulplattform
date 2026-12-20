@@ -1,0 +1,30 @@
+VM-Abnahme Update 0.3.13 -> 0.3.14 (20. Dezember 2026), Ubuntu 24.04 (QEMU), Test-CA Pebble, Test-DNS *.schule.test
+Sicherheits-Release nach SICHERHEITSPRUEFUNG.md: fundkiste 0.1.1 = 42aa5bb (A01), schulhelfer 0.1.3 = ddf86d7 (A17),
+losverkauf 0.1.2 = 5f6f4e9 (A17), gswb 0.2.1 = 369b7b5 (A16, Zweig release-0.2 ab d685cb4; die Inhalts-Commits
+von gswb main sind bewusst nicht enthalten). Host-Code: Backup-Timer schlägt bei gescheiterter externer Kopie fehl (P05).
+Keine Migrationen, keine neuen Variablen, Compose unverändert.
+App-Tests: fundkiste 9/9, schulhelfer 68/68, losverkauf 21/21, gswb 37/37 (gswb main mit Fix: 94/94); Plattform 247/247.
+Reduzierte platform.toml: gswb, schulhelfer, losverkauf, fundkiste.
+
+Ausgangsstand: Host-Code 53a028f, Bundle 0.3.13
+$ ./install.sh apply --bundle 0.3.13 ...                                 -> completed, alle vier Apps healthy
+  fundkiste: Fundstück angelegt (Team-Schlüssel), öffentliche Abholmeldung "Synthetische Mutter 2a"
+    -> öffentliches /api/items enthält claimed_by (Befund A01 reproduziert)
+  gswb: POST /writing-check mit PNG -> 200, Datei f3d64c….png im Volume sp-gswb_uploads (Befund A16 reproduziert)
+  Offsite-Ziel durch Datei ersetzt: backup --app fundkiste --quiet -> exit 0, Status offsite "fehler" (Befund P05 reproduziert)
+
+Update: Host-Code 0.3.14-Stand, Bundle 0.3.14
+$ ./install.sh plan --bundle 0.3.14 ...                                 -> signature-and-manifests-verified, deployable
+$ ./install.sh apply --bundle 0.3.14 ... --reconfigure                  -> completed, Images fundkiste:0.1.1, gswb:0.2.1,
+                                                                           losverkauf:0.1.2, schulhelfer:0.1.3 healthy
+  fundkiste: Fundstück und Abholmeldung erhalten; öffentlich ohne claimed_by, mit X-Team-Key "Synthetische Mutter 2a";
+    ausgeliefertes team.js sendet X-Team-Key beim Laden
+  gswb: /writing-check zeigt das Bild als data:image/png, keine neue Datei im Volume (weiter 1 alte Datei);
+    HTML als .png -> "kein Bild (erlaubt sind JPEG, PNG und WebP)."
+  schulhelfer (im Container): _csv_cell('=HYPERLINK(1)') -> "'=HYPERLINK(1)", 'Petra' unverändert
+  losverkauf (im Container): csv_zelle('+49 123') -> "'+49 123", 'Synthetic' unverändert
+  Offsite-Ziel durch Datei ersetzt: backup --app fundkiste --quiet -> exit 1, Meldung "externe Kopie fehlgeschlagen
+    …; lokales Archiv vorhanden"; systemctl start schulplattform-backup.service -> failed (Plattform und alle Apps gemeldet)
+  Offsite-Ziel repariert: backup -> exit 0, Dienst inactive (ok), alle Archive im Ziel
+Nicht geprüft: echter Server, CSV-Export über die Admin-Oberfläche (nur Funktion im Container und App-Tests).
+Alte Schreibproben bleiben im Volume sp-gswb_uploads, bis sie jemand löscht.
